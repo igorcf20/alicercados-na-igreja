@@ -1,6 +1,8 @@
 import {
   avisosIniciais,
   bannersIniciais,
+  EU,
+  type Aviso,
   ministeriosIniciais,
   type Banner,
   type GrupoId,
@@ -19,6 +21,10 @@ import {
 import { useArmazem } from './armazem'
 import { formulariosIniciais, respostasIniciais, type Formulario, type RespostaDeFormulario } from './formularios'
 import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PequenoGrupo } from './grupos'
+import { diasDesde, recebe } from './avisos'
+import { criancasIniciais, entradasIniciais, novoCodigo, salaPara, type Crianca, type Entrada, type Entradas } from './criancas'
+import { chaveDoDia } from './datas'
+import { proximaEtapa, visitantesIniciais, type EtapaId, type Visitante } from './visitantes'
 
 /*
   Ganchos de dados da demonstração. Cada um lê os dados iniciais e aplica por cima
@@ -215,14 +221,102 @@ export function useGrupos() {
 }
 
 export function useAvisos() {
+  const [lista, setLista] = useArmazem<Aviso[]>('avisos', avisosIniciais)
   const [lidos, setLidos] = useArmazem<string[]>('avisos-lidos', [])
+  const { porId } = useMembros()
+  const eu = porId(EU)
+  const todos = lista.map((a) => ({ ...a, diasAtras: diasDesde(a) })).sort((a, b) => a.diasAtras - b.diasAtras)
+  // o portal mostra só o que foi enviado para a pessoa que está usando
+  const meus = todos.filter((a) => eu && recebe(eu, a.publico, gruposDe)).map((a) => ({ ...a, lido: lidos.includes(a.id) }))
   return {
-    avisos: avisosIniciais.map((a) => ({ ...a, lido: lidos.includes(a.id) })),
-    naoLidos: avisosIniciais.filter((a) => !lidos.includes(a.id)).length,
-    marcarLido: (id: string) => setLidos((lista) => (lista.includes(id) ? lista : [...lista, id])),
-    marcarTodos: () => setLidos(avisosIniciais.map((a) => a.id)),
+    todos,
+    avisos: meus,
+    naoLidos: meus.filter((a) => !a.lido).length,
+    porId: (id: string | undefined) => lista.find((a) => a.id === id),
+    marcarLido: (id: string) => setLidos((l) => (l.includes(id) ? l : [...l, id])),
+    marcarTodos: () => setLidos((l) => [...new Set([...l, ...meus.map((a) => a.id)])]),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (a: Omit<Aviso, 'id' | 'diasAtras'> & { id?: string }) => {
+      const id = a.id ?? `av-${Date.now()}`
+      const aviso: Aviso = { ...a, id, diasAtras: 0, em: a.em ?? new Date().toISOString() }
+      setLista((l) => (l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? aviso : x)) : [aviso, ...l]))
+      return id
+    },
+    remover: (id: string) => setLista((l) => l.filter((a) => a.id !== id)),
+    restaurar: (a: Aviso) => setLista((l) => [a, ...l]),
+  }
+}
+
+export function useCriancas() {
+  const [criancas, setCriancas] = useArmazem<Crianca[]>('criancas', criancasIniciais)
+  const [entradas, setEntradas] = useArmazem<Entradas>('entradas-infantil', entradasIniciais())
+  const hoje = chaveDoDia(new Date())
+  const deHoje = entradas[hoje] ?? {}
+  const mudarHoje = (f: (dia: Record<string, Entrada>) => Record<string, Entrada>) => setEntradas((t) => ({ ...t, [hoje]: f(t[hoje] ?? {}) }))
+  return {
+    criancas,
+    entradas,
+    deHoje,
+    porId: (id: string | undefined) => criancas.find((c) => c.id === id),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (c: Omit<Crianca, 'id'> & { id?: string }) => {
+      const id = c.id ?? `c-${Date.now()}`
+      setCriancas((l) => (l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? { ...c, id } : x)) : [...l, { ...c, id }]))
+      return id
+    },
+    remover: (id: string) => setCriancas((l) => l.filter((c) => c.id !== id)),
+    /** entrada de várias crianças da mesma família com um código só; devolve o código */
+    entrar: (ids: string[], quem: string) => {
+      const codigo = novoCodigo(Object.values(deHoje).map((e) => e.codigo))
+      const agora = new Date().toISOString()
+      mudarHoje((dia) => ({
+        ...dia,
+        ...Object.fromEntries(
+          ids.map((id) => {
+            const c = criancas.find((x) => x.id === id)!
+            return [id, { crianca: id, codigo, quem, entrada: agora, sala: salaPara(c.nascimento)?.id ?? 'juniores' }]
+          }),
+        ),
+      }))
+      return codigo
+    },
+    sair: (id: string) => mudarHoje((dia) => ({ ...dia, [id]: { ...dia[id], saida: new Date().toISOString(), chamado: undefined } })),
+    desfazerSaida: (id: string) => mudarHoje((dia) => ({ ...dia, [id]: { ...dia[id], saida: undefined } })),
+    chamar: (id: string, sim: boolean) => mudarHoje((dia) => ({ ...dia, [id]: { ...dia[id], chamado: sim ? new Date().toISOString() : undefined } })),
+  }
+}
+
+export function useVisitantes() {
+  const [visitantes, setVisitantes] = useArmazem<Visitante[]>('visitantes', visitantesIniciais())
+  const mudar = (id: string, f: (v: Visitante) => Partial<Visitante>) => setVisitantes((l) => l.map((v) => (v.id === id ? { ...v, ...f(v) } : v)))
+  const agora = () => new Date().toISOString()
+  return {
+    visitantes,
+    porId: (id: string | undefined) => visitantes.find((v) => v.id === id),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (v: Omit<Visitante, 'id' | 'etapa' | 'historico' | 'notas'> & { id?: string }) => {
+      const id = v.id ?? `v-${Date.now()}`
+      setVisitantes((l) =>
+        l.some((x) => x.id === id)
+          ? l.map((x) => (x.id === id ? { ...x, ...v, id } : x))
+          : [{ ...v, id, etapa: 'visitou', historico: [{ em: `${v.primeiraVisita}T12:00:00.000Z`, etapa: 'visitou' }], notas: [] }, ...l],
+      )
+      return id
+    },
+    avancar: (id: string, extra: Partial<Visitante> = {}) =>
+      mudar(id, (v) => {
+        const etapa = proximaEtapa(v.etapa)
+        return etapa ? { ...extra, etapa, historico: [...v.historico, { em: agora(), etapa }] } : {}
+      }),
+    voltar: (id: string, etapa: EtapaId) => mudar(id, (v) => ({ etapa, historico: [...v.historico, { em: agora(), etapa }] })),
+    anotar: (id: string, texto: string) => mudar(id, (v) => ({ notas: [...v.notas, { em: agora(), texto }] })),
+    acompanhar: (id: string, responsavel: string) => mudar(id, () => ({ responsavel })),
+    encerrar: (id: string, motivo: string) => mudar(id, () => ({ encerrado: { em: agora(), motivo } })),
+    retomar: (id: string) => mudar(id, () => ({ encerrado: undefined })),
+    ligarAoCadastro: (id: string, membro: string) => mudar(id, () => ({ membro })),
   }
 }
 
 export type Visita = { nome: string; culto: string; pessoas: number }
 export const useVisitas = () => useArmazem<Visita[]>('visitas', [])[0]
+export const useAgendaDeVisitas = () => useArmazem<Visita[]>('visitas', [])

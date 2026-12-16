@@ -76,7 +76,11 @@ export function Dialogo({
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (aberto && !d.open) d.showModal()
+    if (aberto && !d.open) {
+      d.showModal()
+      // o showModal leva o foco ao primeiro botão (fechar); quem pediu um campo inicial recebe o foco
+      d.querySelector<HTMLElement>('[data-foco-inicial]')?.focus()
+    }
     if (!aberto && d.open) d.close()
   }, [aberto])
   return (

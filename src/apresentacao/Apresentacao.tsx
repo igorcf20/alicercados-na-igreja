@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, GithubLogo } from '@phosphor-icons/react'
+import { ArrowRight, ArrowUpRight, Check, GithubLogo } from '@phosphor-icons/react'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
@@ -115,7 +115,7 @@ export default function Apresentacao() {
             <article data-revela className="flex flex-col overflow-hidden rounded-cartao bg-acento-claro text-noite lg:col-span-5">
               <div className="p-6 md:p-10">
                 <h3 className="text-2xl font-semibold md:text-3xl">Portal do membro</h3>
-                <p className="mt-2 max-w-md leading-relaxed text-noite/80">Feito para o celular: escala da semana, Bíblia, devocionais, inscrições, pedidos de oração e a chamada do pequeno grupo.</p>
+                <p className="mt-2 max-w-md leading-relaxed text-noite/80">Feito para o celular: escala da semana, Bíblia, devocionais, inscrições, avisos do seu grupo, pedidos de oração e a chamada do pequeno grupo.</p>
                 <Link to="/membro" className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-noite underline underline-offset-4">
                   Abrir o portal <ArrowUpRight size={16} weight="bold" />
                 </Link>
@@ -142,7 +142,7 @@ export default function Apresentacao() {
             <article data-revela className="overflow-hidden rounded-cartao bg-tom lg:col-span-7">
               <div className="p-6 md:p-10">
                 <h3 className="text-2xl font-semibold md:text-3xl">Painel de gestão</h3>
-                <p className="mt-2 max-w-md leading-relaxed text-suave">Membros, pequenos grupos com chamada, pedidos de oração, formulários, agenda, escalas e finanças. Os cadastros guardam rascunho sozinhos.</p>
+                <p className="mt-2 max-w-md leading-relaxed text-suave">Membros, visitantes, pequenos grupos, entrada segura das crianças, oração, formulários, avisos por grupo, escalas e finanças. Os cadastros guardam rascunho sozinhos.</p>
                 <Link to="/painel" className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primaria">
                   Abrir o painel <ArrowUpRight size={16} weight="bold" />
                 </Link>
@@ -189,8 +189,21 @@ export default function Apresentacao() {
               Quer o sistema com a cara da sua igreja?
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-suave">
-              A KodeMI instala, coloca as cores, as fotos e o conteúdo da sua igreja, liga a um banco de dados com login de verdade e publica no seu domínio.
+              A KodeMI instala e entrega o sistema pronto para a sua equipe usar no domingo.
             </p>
+            <ul className="mt-6 grid max-w-lg gap-3">
+              {[
+                'As cores, as fotos e os textos da sua igreja',
+                'Banco de dados com login e permissões para secretaria, pastores, líderes e membros',
+                'Publicação no domínio da igreja',
+                'Ajustes e módulos sob medida para o jeito da sua igreja trabalhar',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <Check size={20} weight="bold" className="mt-0.5 shrink-0 text-primaria" />
+                  <span className="leading-relaxed">{item}</span>
+                </li>
+              ))}
+            </ul>
             <a href={KODEMI} target="_blank" rel="noreferrer" className="botao botao-cheio mt-8 h-13 px-7 text-base">
               Falar com a KodeMI <ArrowUpRight size={18} weight="bold" />
             </a>

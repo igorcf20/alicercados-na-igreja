@@ -570,6 +570,12 @@ export type Aviso = {
   texto: string
   diasAtras: number
   tipo: 'escala' | 'evento' | 'recado' | 'oracao'
+  /** ISO; avisos escritos no painel guardam a data e contam os dias a partir dela */
+  em?: string
+  /** para quem vai; ausente = toda a igreja */
+  publico?: { acesso: GrupoId[]; pequenos: string[] }
+  /** quem escreveu, no painel */
+  autor?: string
 }
 
 export const avisosIniciais: Aviso[] = [
@@ -597,9 +603,34 @@ export const avisosIniciais: Aviso[] = [
   {
     id: 'a4',
     titulo: 'Pedido de oração do seu pequeno grupo',
-    texto: 'Helena pediu oração pela cirurgia da mãe, marcada para quinta-feira.',
+    texto: 'Noemi pediu oração pelo pai, que começa a fisioterapia na segunda-feira.',
     diasAtras: 3,
     tipo: 'oracao',
+    publico: { acesso: [], pequenos: ['Jardim Primavera'] },
+  },
+  {
+    id: 'a5',
+    titulo: 'Reunião de líderes na quinta',
+    texto: 'Traga a agenda do seu ministério para o primeiro trimestre. Vamos fechar o calendário e o orçamento.',
+    diasAtras: 4,
+    tipo: 'evento',
+    publico: { acesso: ['lideres'], pequenos: [] },
+  },
+  {
+    id: 'a6',
+    titulo: 'Escala do Natal está aberta',
+    texto: 'Quem serve nos ministérios pode escolher os horários dos cultos de 24 e 25 de dezembro até domingo.',
+    diasAtras: 6,
+    tipo: 'escala',
+    publico: { acesso: ['voluntarios'], pequenos: [] },
+  },
+  {
+    id: 'a7',
+    titulo: 'Grupo Vila Nova muda de casa',
+    texto: 'A partir desta quinta, a reunião será na casa da Bianca, Rua dos Ipês, 88.',
+    diasAtras: 5,
+    tipo: 'recado',
+    publico: { acesso: [], pequenos: ['Vila Nova'] },
   },
 ]
 

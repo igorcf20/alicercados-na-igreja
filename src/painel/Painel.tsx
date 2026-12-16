@@ -1,10 +1,13 @@
-import { CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, House, HouseLine, UsersThree, UserList, ArrowSquareOut, Browsers } from '@phosphor-icons/react'
+import { ArrowSquareOut, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
 import { Avatar } from '../componentes/ui'
 import { igreja } from '../data/igreja'
 import { Agenda } from './Agenda'
+import { AvisoForm, AvisosPainel } from './Avisos'
+import { CadastroDeCriancas, CriancaDetalhe, CriancaForm, Criancas } from './Criancas'
+import { VisitanteDetalhe, VisitanteForm, Visitantes } from './Visitantes'
 import { Escalas } from './Escalas'
 import { Financas } from './Financas'
 import { FormularioForm } from './FormularioForm'
@@ -26,9 +29,12 @@ const itens = [
   { para: '/painel/agenda', nome: 'Agenda', Icone: CalendarDots },
   { para: '/painel/escalas', nome: 'Escalas', Icone: UserList },
   { para: '/painel/membros', nome: 'Membros', Icone: UsersThree },
+  { para: '/painel/visitantes', nome: 'Visitantes', Icone: HandWaving },
   { para: '/painel/grupos', nome: 'Grupos', Icone: HouseLine },
+  { para: '/painel/criancas', nome: 'Crianças', Icone: Baby },
   { para: '/painel/oracao', nome: 'Oração', Icone: HandsPraying },
   { para: '/painel/formularios', nome: 'Formulários', Icone: ClipboardText },
+  { para: '/painel/avisos', nome: 'Avisos', Icone: Megaphone },
   { para: '/painel/financas', nome: 'Finanças', Icone: ChartPieSlice },
   { para: '/painel/site', nome: 'Site', Icone: Browsers },
 ]
@@ -48,7 +54,7 @@ export default function Painel() {
               <ArrowSquareOut size={16} />
             </Link>
           </div>
-          <nav aria-label="Painel" className="sem-barra flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:px-4 lg:pb-0">
+          <nav aria-label="Painel" className="sem-barra flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:min-h-0 lg:content-start lg:gap-0.5 lg:overflow-y-auto lg:px-4 lg:pb-0">
             {itens.map(({ para, fim, nome, Icone }) => (
               <NavLink
                 key={para}
@@ -98,6 +104,18 @@ export default function Painel() {
             <Route path="grupos/novo" element={<GrupoForm />} />
             <Route path="grupos/:id" element={<GrupoDetalhe />} />
             <Route path="grupos/:id/editar" element={<GrupoForm />} />
+            <Route path="visitantes" element={<Visitantes />} />
+            <Route path="visitantes/novo" element={<VisitanteForm />} />
+            <Route path="visitantes/:id" element={<VisitanteDetalhe />} />
+            <Route path="visitantes/:id/editar" element={<VisitanteForm />} />
+            <Route path="criancas" element={<Criancas />} />
+            <Route path="criancas/cadastro" element={<CadastroDeCriancas />} />
+            <Route path="criancas/nova" element={<CriancaForm />} />
+            <Route path="criancas/:id" element={<CriancaDetalhe />} />
+            <Route path="criancas/:id/editar" element={<CriancaForm />} />
+            <Route path="avisos" element={<AvisosPainel />} />
+            <Route path="avisos/novo" element={<AvisoForm />} />
+            <Route path="avisos/:id" element={<AvisoForm />} />
             <Route path="oracao" element={<Oracao />} />
             <Route path="formularios" element={<Formularios />} />
             <Route path="formularios/novo" element={<FormularioForm />} />

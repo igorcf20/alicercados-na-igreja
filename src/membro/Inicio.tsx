@@ -7,7 +7,8 @@ import { Avatar, Etiqueta } from '../componentes/ui'
 import { devocionais, EU } from '../data/igreja'
 import { Banners } from '../componentes/banner'
 import { rotuloDeAcesso } from '../componentes/evento'
-import { gruposDe, podeVer, useBanners, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos } from '../lib/dados'
+import { gruposDe, podeVer, useBanners, useCriancas, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos } from '../lib/dados'
+import { SALAS } from '../lib/criancas'
 import { situacaoDe } from '../lib/formularios'
 import { chaveDaChamada, encontrosPassados, proximoEncontro } from '../lib/grupos'
 import { diaDoAno, formatar, relativo, saudacao } from '../lib/datas'
@@ -37,6 +38,9 @@ export function Inicio() {
   const chamadaPendente = meuGrupo?.lider === EU && ultimoEncontro && !chamadas[chaveDaChamada(meuGrupo.id, ultimoEncontro)]
   const { formularios, respostas } = useFormularios()
   const formulariosAbertos = formularios.filter((f) => situacaoDe(f) === 'aberto' && !respostas.some((r) => r.formulario === f.id && r.membro === EU))
+  const { criancas, deHoje } = useCriancas()
+  const meusFilhos = criancas.filter((c) => c.responsaveis.includes(EU) && deHoje[c.id] && !deHoje[c.id].saida)
+  const chamandoPor = meusFilhos.find((c) => deHoje[c.id].chamado)
   const reservados = eventos.filter((e) => e.restrito?.length && podeVer(e, meusGrupos) && e.inicio > new Date())
 
   return (
@@ -54,6 +58,33 @@ export function Inicio() {
       </header>
 
       <Banners banners={ativos} compacto />
+
+      {meusFilhos.length > 0 && (
+        <section aria-labelledby="t-filhos" className={`rounded-cartao p-5 ${chamandoPor ? 'bg-acento-claro text-noite' : 'bg-tom'}`}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id="t-filhos" className="font-semibold">
+                {chamandoPor ? `A equipe do ${SALAS.find((s) => s.id === deHoje[chamandoPor.id].sala)?.nome} está chamando você` : meusFilhos.length === 1 ? `${meusFilhos[0].nome.split(' ')[0]} está na sala` : 'Suas crianças estão nas salas'}
+              </h2>
+              <ul className="mt-1 text-sm">
+                {meusFilhos.map((c) => {
+                  const sala = SALAS.find((s) => s.id === deHoje[c.id].sala)
+                  return (
+                    <li key={c.id}>
+                      {c.nome.split(' ')[0]}: {sala?.nome}, {sala?.local}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+            <p className="shrink-0 text-right">
+              <span className="block text-xs">Código</span>
+              <span className="num font-display text-3xl leading-none font-semibold">{deHoje[meusFilhos[0].id].codigo}</span>
+            </p>
+          </div>
+          <p className="mt-3 text-sm">{chamandoPor ? 'Vá até a sala com a sua etiqueta.' : 'Para buscar, mostre a etiqueta com este código na porta da sala.'}</p>
+        </section>
+      )}
 
       {reservados.length > 0 && (
         <section aria-labelledby="titulo-reservados">

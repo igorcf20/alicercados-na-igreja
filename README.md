@@ -6,6 +6,8 @@ O evento criado no painel aparece no site, abre inscrição no portal e entra na
 
 ![Site público da igreja de demonstração](public/prints/site.jpg)
 
+**Veja funcionando:** [alicercados-igreja.62-129-141-82.sslip.io](https://alicercados-igreja.62-129-141-82.sslip.io). É a demonstração completa, com uma igreja fictícia. O que você altera fica só no seu navegador, e o endereço ainda é provisório.
+
 > **Estado do projeto:** esta versão é uma demonstração completa da interface. Ela roda inteira no navegador, com uma igreja fictícia, e guarda o que você altera só no seu aparelho. Ainda não há servidor, login nem banco de dados. Veja [O que falta](#o-que-falta).
 
 ## Sumário
@@ -48,10 +50,13 @@ Endereço na demonstração: `/painel`
 - **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando ao grupo, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, ficha completa de cada pessoa e cadastro em página própria.
+- **Visitantes:** cada pessoa que visita a igreja tem alguém que acompanha, da primeira visita até ser recebida como membro.
 - **Escalas:** quem serve em cada culto e quem ainda não confirmou.
 - **Pequenos grupos:** cada grupo com líder, dia, endereço, chamada e frequência. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
+- **Ministério infantil:** entrada das crianças com código da família, salas por idade, alergias à vista e saída só com o código.
 - **Formulários:** a igreja monta as perguntas, publica no site ou no portal e vê as respostas, com resumo e planilha.
+- **Avisos:** recados para a igreja toda ou só para alguns grupos, com a prévia de como chegam ao celular.
 - **Finanças:** entradas e saídas por mês, categorias e últimos lançamentos.
 - **Site:** banners e páginas dos ministérios, com capa e galeria.
 
@@ -89,6 +94,28 @@ Cada grupo tem líder, dia, horário e endereço. O líder faz a chamada pelo ce
 | --- | --- |
 | ![Lista de pequenos grupos](public/prints/grupos.jpg) | ![Chamada de um grupo no painel](public/prints/grupo-chamada.jpg) |
 
+#### Visitantes até virarem membros
+
+Quem visita entra numa trilha de seis passos: primeira visita, contato feito, voltou à igreja, num pequeno grupo, classe de novos membros e membro. Cada visitante tem uma pessoa da equipe que acompanha. O painel avisa quem está sem contato há três dias, quem não voltou em duas semanas e quem ficou sem ninguém. Ao entrar num pequeno grupo, a pessoa passa a constar no cadastro e na chamada do grupo; ao ser recebida como membro, o cadastro muda sozinho. Quem marcou a visita pelo site aparece numa lista própria e, no domingo, um toque em "Chegou ao culto" já abre o acompanhamento.
+
+| Trilha e alertas | Histórico de um visitante |
+| --- | --- |
+| ![Lista de visitantes com alertas](public/prints/visitantes.jpg) | ![Detalhe de um visitante com histórico](public/prints/visitante.jpg) |
+
+#### Entrada segura das crianças
+
+Na recepção, a equipe procura a família pelo nome da criança, do responsável ou pelos últimos quatro números do telefone, marca quem vai entrar e recebe um código de três caracteres. O código vai na etiqueta de cada criança e na do responsável. Cada criança vai para a sala da sua idade, e quem tem alergia aparece em destaque. Na saída, a criança só é entregue com o código certo. Se for preciso chamar o responsável durante o culto, o código (nunca o nome da criança) aparece numa faixa no telão, e o responsável também vê o chamado no portal.
+
+| Código da família | Telão chamando um responsável |
+| --- | --- |
+| ![Entrada de uma criança com o código da família](public/prints/criancas.jpg) | ![Telão com a faixa do ministério infantil](public/prints/telao-criancas.jpg) |
+
+#### Avisos por grupo
+
+O aviso pode ir para a igreja toda ou só para quem está em certos grupos: membros, líderes, voluntários ou um pequeno grupo. Enquanto escreve, a secretaria vê quantas pessoas vão receber e como o aviso aparece no celular. No portal, cada pessoa vê só os avisos dela.
+
+![Novo aviso para os voluntários, com o alcance e a prévia](public/prints/aviso-novo.jpg)
+
 #### Pedidos de oração com acompanhamento
 
 O membro escolhe se o pedido é para a igreja toda orar ou só para a equipe pastoral. No painel, cada pedido novo espera alguém assumir. Quem acompanha anota o que foi feito (ligação, visita, notícia) e, no fim, marca a oração como respondida, com um testemunho opcional que aparece no portal. As anotações ficam só no painel.
@@ -109,11 +136,11 @@ Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
-- Início com a escala da semana, banners, o pequeno grupo da pessoa e os eventos reservados aos grupos dela.
+- Início com a escala da semana, banners, o pequeno grupo da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
 - Devocionais com passagem, anotação pessoal e marcação de leitura.
 - Eventos com inscrição e cancelamento.
-- Avisos da igreja.
+- Avisos da igreja e dos grupos da pessoa.
 - Pedidos de oração, públicos ou só para a equipe pastoral.
 - Inscrições e formulários abertos pela igreja.
 - Pequeno grupo: próxima reunião, endereço e, para o líder, a chamada.
@@ -183,11 +210,11 @@ Para voltar a demonstração ao estado inicial, use o botão **Demonstração** 
 src/
   apresentacao/   página inicial do projeto
   site/           site público e páginas de evento e ministério
-  painel/         gestão: agenda, membros, grupos, oração, formulários, escalas, finanças, site
+  painel/         gestão: agenda, membros, visitantes, grupos, crianças, oração, formulários, avisos, escalas, finanças, site
   membro/         portal do membro
   culto/          central do operador e telão
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
-  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, rascunhos, imagens, Bíblia
+  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
 public/
   biblia/         os 66 livros em JSON
@@ -199,7 +226,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As três têm testes ao lado (`*.test.ts`).
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, e quem recebe cada aviso em `src/lib/avisos.ts`. Todas têm testes (`*.test.ts`).
 
 ## O que falta
 
@@ -215,7 +242,12 @@ Não coloque dados reais de pessoas nesta versão.
 
 ## Quer isto pronto para a sua igreja?
 
-Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão personalizada: cores, fotos e conteúdo da sua igreja, banco de dados com login, e publicação no seu domínio.
+Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão personalizada e entregamos pronta para a equipe usar no domingo:
+
+- as cores, as fotos e os textos da sua igreja;
+- banco de dados com login e permissões para secretaria, pastores, líderes e membros;
+- publicação no domínio da igreja;
+- ajustes e módulos sob medida para o jeito da sua igreja trabalhar.
 
 [Falar com a KodeMI](https://www.kodemi.pt/)
 
@@ -227,4 +259,4 @@ Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão
 
 **Dados:** a Igreja Alicerçados, as pessoas, os valores e os eventos da demonstração são fictícios.
 
-**Código:** GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later). Você pode usar, estudar, modificar e distribuir. Se oferecer uma versão modificada como serviço na internet, precisa disponibilizar o código dessa versão. Veja o arquivo [LICENSE](LICENSE).
+**Código:** GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later). Você pode usar, estudar, modificar e distribuir. Se oferecer uma versão modificada como serviço na internet, precisa disponibilizar o código dessa versão. O texto integral da licença está em [LICENSE](LICENSE), e o aviso de licença em português, com a exceção do texto bíblico, em [LICENCA.md](LICENCA.md).

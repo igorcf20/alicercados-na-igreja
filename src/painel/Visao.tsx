@@ -1,9 +1,11 @@
-import { ArrowRight, Cake, CaretRight, ClipboardText, HandWaving, HandsPraying, HouseLine } from '@phosphor-icons/react'
+import { ArrowRight, Baby, Cake, CaretRight, ClipboardText, HandWaving, HandsPraying, HouseLine } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { Avatar, Etiqueta } from '../componentes/ui'
 import { useToque } from '../componentes/Toque'
 import { financas } from '../data/igreja'
-import { useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos, useVisitas } from '../lib/dados'
+import { useCriancas, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos, useVisitantes, useVisitas } from '../lib/dados'
+import { alerta } from '../lib/visitantes'
+import { presentes } from '../lib/criancas'
 import { diasEntre, formatar, relativo, saudacao } from '../lib/datas'
 import { numero, reaisCurto } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
@@ -36,8 +38,16 @@ export function Visao() {
   const { pedidos } = usePedidos()
   const { grupos, chamadas } = useGrupos()
   const { respostas } = useFormularios()
+  const { visitantes } = useVisitantes()
+  const { deHoje } = useCriancas()
   const resumos = grupos.map((g) => resumoDoGrupo(g, membros, chamadas))
   const cuidado = [
+    {
+      para: '/painel/visitantes',
+      Icone: HandWaving,
+      valor: visitantes.filter((v) => alerta(v)).length,
+      texto: (n: number) => (n === 1 ? 'visitante precisando de contato ou de alguém para acompanhar' : 'visitantes precisando de contato ou de alguém para acompanhar'),
+    },
     {
       para: '/painel/oracao',
       Icone: HandsPraying,
@@ -61,6 +71,12 @@ export function Visao() {
       Icone: ClipboardText,
       valor: respostas.filter((r) => diasEntre(new Date(r.em), hoje) <= 7).length,
       texto: (n: number) => (n === 1 ? 'resposta de formulário nesta semana' : 'respostas de formulário nesta semana'),
+    },
+    {
+      para: '/painel/criancas',
+      Icone: Baby,
+      valor: presentes(deHoje).length,
+      texto: (n: number) => (n === 1 ? 'criança nas salas do ministério infantil agora' : 'crianças nas salas do ministério infantil agora'),
     },
   ].filter((c) => c.valor > 0)
 
