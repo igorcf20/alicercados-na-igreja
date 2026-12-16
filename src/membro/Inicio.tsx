@@ -15,6 +15,15 @@ import { chaveDaChamada, encontrosPassados, proximoEncontro } from '../lib/grupo
 import { diaDoAno, formatar, relativo, saudacao } from '../lib/datas'
 import { referenciaDoDia, usePassagem } from '../lib/igreja'
 
+/** "hoje", "amanhã" ou "no domingo, 20/12" */
+function quandoServe(d: Date) {
+  const hoje = new Date()
+  if (d.toDateString() === hoje.toDateString()) return 'hoje'
+  if (d.toDateString() === new Date(hoje.getTime() + 864e5).toDateString()) return 'amanhã'
+  const dia = formatar.diaSemana(d)
+  return `${/^(sábado|domingo)/i.test(dia) ? 'no' : 'na'} ${dia.toLowerCase()}, ${formatar.dataCurta(d)},`
+}
+
 export function Inicio() {
   const eu = useMembros().porId(EU)
   const { escalas, ajustar } = useEscalas()
@@ -63,6 +72,65 @@ export function Inicio() {
       </header>
 
       <Banners banners={ativos} compacto />
+
+      {minhas.length > 0 && (
+        <section aria-labelledby="t-escala">
+          <h2 id="t-escala" className="text-lg font-semibold">
+            Sua escala
+          </h2>
+          <ul className="mt-3 grid gap-3">
+            {minhas.filter((f) => !jaPassou(f.escala)).map((f) => (
+              <li key={`${f.escala.id}-${f.indice}`} className="cartao p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-lg font-semibold first-letter:uppercase">
+                      {f.resposta === 'recusou' ? 'Você não vai servir' : 'Você serve'} {quandoServe(f.escala.inicio)} na equipe {equipePorId(f.escala.equipe)?.nome ?? ''}
+                    </p>
+                    <p className="text-sm font-medium text-primaria">{f.funcao}</p>
+                    <p className="num text-sm text-suave">
+                      {f.escala.culto}, {formatar.hora(f.escala.inicio)} · {relativo(f.escala.inicio)}
+                    </p>
+                  </div>
+                  {f.resposta === 'confirmado' && <Etiqueta tom="ok">Confirmado</Etiqueta>}
+                  {f.resposta === 'recusou' && <Etiqueta tom="erro">Você avisou que não pode</Etiqueta>}
+                </div>
+                {f.resposta === 'pendente' ? (
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      className="botao botao-cheio"
+                      onClick={() => {
+                        ajustar(f.escala.id, f.indice, { resposta: 'confirmado' })
+                        avisar('Presença confirmada', () => ajustar(f.escala.id, f.indice, { resposta: 'pendente' }))
+                      }}
+                    >
+                      <Check size={18} weight="bold" /> Confirmar
+                    </button>
+                    <button
+                      type="button"
+                      className="botao botao-contorno"
+                      onClick={() => {
+                        ajustar(f.escala.id, f.indice, { resposta: 'recusou' })
+                        avisar('A liderança foi avisada', () => ajustar(f.escala.id, f.indice, { resposta: 'pendente' }))
+                      }}
+                    >
+                      <X size={18} weight="bold" /> Não posso
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="mt-3 text-sm font-medium text-primaria underline decoration-linha underline-offset-4"
+                    onClick={() => ajustar(f.escala.id, f.indice, { resposta: 'pendente' })}
+                  >
+                    Mudar resposta
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {meusFilhos.length > 0 && (
         <section aria-labelledby="t-filhos" className={`rounded-cartao p-5 ${chamandoPor ? 'bg-acento-claro text-noite' : 'bg-tom'}`}>
@@ -127,63 +195,6 @@ export function Inicio() {
           </span>
           <CaretRight size={18} className="shrink-0 text-suave transition-transform group-hover:translate-x-0.5" />
         </Link>
-      )}
-
-      {minhas.length > 0 && (
-        <section aria-labelledby="t-escala">
-          <h2 id="t-escala" className="text-lg font-semibold">
-            Você está na escala
-          </h2>
-          <ul className="mt-3 grid gap-3">
-            {minhas.map((f) => (
-              <li key={`${f.escala.id}-${f.indice}`} className="cartao p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-lg font-semibold">{f.funcao}</p>
-                    <p className="text-sm font-medium text-primaria">Equipe {equipePorId(f.escala.equipe)?.nome ?? ''}</p>
-                    <p className="num text-sm text-suave">
-                      {f.escala.culto} · {formatar.diaSemanaCurto(f.escala.inicio)}, {formatar.hora(f.escala.inicio)} · {relativo(f.escala.inicio)}
-                    </p>
-                  </div>
-                  {f.resposta === 'confirmado' && <Etiqueta tom="ok">Confirmado</Etiqueta>}
-                  {f.resposta === 'recusou' && <Etiqueta tom="erro">Você avisou que não pode</Etiqueta>}
-                </div>
-                {f.resposta === 'pendente' ? (
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      className="botao botao-cheio"
-                      onClick={() => {
-                        ajustar(f.escala.id, f.indice, { resposta: 'confirmado' })
-                        avisar('Presença confirmada', () => ajustar(f.escala.id, f.indice, { resposta: 'pendente' }))
-                      }}
-                    >
-                      <Check size={18} weight="bold" /> Confirmar
-                    </button>
-                    <button
-                      type="button"
-                      className="botao botao-contorno"
-                      onClick={() => {
-                        ajustar(f.escala.id, f.indice, { resposta: 'recusou' })
-                        avisar('A liderança foi avisada', () => ajustar(f.escala.id, f.indice, { resposta: 'pendente' }))
-                      }}
-                    >
-                      <X size={18} weight="bold" /> Não posso
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="mt-3 text-sm font-medium text-primaria underline decoration-linha underline-offset-4"
-                    onClick={() => ajustar(f.escala.id, f.indice, { resposta: 'pendente' })}
-                  >
-                    Mudar resposta
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
 
       {!meuGrupo && (

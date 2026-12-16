@@ -1,5 +1,6 @@
 import { Check, MapPin } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
+import { AvisoDeServico } from '../componentes/AvisoDeServico'
 import { SeloDeAcesso } from '../componentes/evento'
 import { EU } from '../data/igreja'
 import { Foto } from '../componentes/Foto'
@@ -53,6 +54,7 @@ export function Inscricoes() {
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-suave">
                   <MapPin size={16} /> {e.local}
                 </p>
+                <AvisoDeServico dia={e.inicio} className="mt-3" />
                 <p className="mt-3 line-clamp-2 leading-relaxed">{e.descricao}</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
                   <p className="num text-lg font-semibold">{e.valor ? reaisCurto(e.valor) : 'Gratuito'}</p>
@@ -94,6 +96,7 @@ export function Inscricoes() {
               <span className="num shrink-0 text-sm text-suave">
                 {formatar.diaSemanaCurto(e.inicio)}, {formatar.dataCurta(e.inicio)} · {formatar.hora(e.inicio)}
               </span>
+              <AvisoDeServico dia={e.inicio} className="w-full" />
             </Link>
           </li>
         ))}

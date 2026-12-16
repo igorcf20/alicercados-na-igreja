@@ -67,3 +67,11 @@ export const rotulosDeResposta: Record<Resposta, { texto: string; tom: 'ok' | 'a
   pendente: { texto: 'Aguardando', tom: 'alerta', quadro: 'bg-alerta/70' },
   recusou: { texto: 'Não pode', tom: 'erro', quadro: 'bg-erro' },
 }
+
+/** em que escalas a pessoa serve num dia, com as divisões; quem recusou não conta */
+export function servicosNoDia(escalas: Escala[], membro: string, dia: Date) {
+  return escalas
+    .filter((e) => e.inicio.toDateString() === dia.toDateString())
+    .map((escala) => ({ escala, divisoes: escala.funcoes.filter((f) => f.membro === membro && f.resposta !== 'recusou').map((f) => f.funcao) }))
+    .filter((s) => s.divisoes.length > 0)
+}

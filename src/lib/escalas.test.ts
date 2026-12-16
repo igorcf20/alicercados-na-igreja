@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Equipe, Escala } from '../data/igreja'
-import { agruparPorCulto, choquesCom, jaPassou, porDivisao, repetidosNa, resumoDaEscala } from './escalas'
+import { agruparPorCulto, choquesCom, jaPassou, porDivisao, repetidosNa, resumoDaEscala, servicosNoDia } from './escalas'
 
 const domingo = new Date('2026-12-20T10:00:00')
 const escala = (id: string, funcoes: Escala['funcoes'], inicio = domingo): Escala => ({ id, equipe: 'midia', culto: 'Culto da família', inicio, funcoes })
@@ -55,5 +55,15 @@ describe('escalas', () => {
     const b = { ...escala('b', []), equipe: 'louvor' }
     const c = escala('c', [], new Date('2026-12-20T18:30:00'))
     expect(agruparPorCulto([a, b, c]).map((g) => g.escalas.map((e) => e.id))).toEqual([['a', 'b'], ['c']])
+  })
+
+  it('diz onde a pessoa serve no dia, sem contar recusa nem outro dia', () => {
+    const a = escala('a', [
+      { funcao: 'Reels', membro: '3', resposta: 'pendente' },
+      { funcao: 'Vídeos', membro: '3', resposta: 'confirmado' },
+    ])
+    const b = escala('b', [{ funcao: 'Violão', membro: '3', resposta: 'recusou' }])
+    const c = escala('c', [{ funcao: 'Violão', membro: '3', resposta: 'confirmado' }], new Date('2026-12-27T10:00:00'))
+    expect(servicosNoDia([a, b, c], '3', new Date('2026-12-20T18:30:00')).map((s) => [s.escala.id, s.divisoes])).toEqual([['a', ['Reels', 'Vídeos']]])
   })
 })

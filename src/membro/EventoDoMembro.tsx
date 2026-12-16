@@ -1,5 +1,6 @@
 import { ArrowLeft, Check } from '@phosphor-icons/react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { AvisoDeServico } from '../componentes/AvisoDeServico'
 import { CorpoDoEvento } from '../componentes/evento'
 import { useToque } from '../componentes/Toque'
 import { EU } from '../data/igreja'
@@ -21,6 +22,7 @@ export function EventoDoMembro() {
       <Link to="/membro/inscricoes" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-suave hover:text-tinta">
         <ArrowLeft size={18} /> Eventos
       </Link>
+      <AvisoDeServico dia={e.inicio} className="mb-4" />
       <CorpoDoEvento evento={e}>
         {e.vagas ? (
           <>

@@ -185,6 +185,7 @@ Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
+- **Você serve nesse dia:** quem está escalado vê o aviso com a equipe e a divisão ("Você serve no domingo, 20/12, na equipe Mídia"), no início, nos eventos do mesmo dia e, para o líder, na lista de cultos.
 - Início com a escala da semana (com a equipe de cada função), banners, a célula da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
 - Devocionais com passagem, anotação pessoal e marcação de leitura.

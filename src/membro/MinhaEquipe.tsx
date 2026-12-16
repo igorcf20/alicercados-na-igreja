@@ -1,5 +1,6 @@
 import { ArrowLeft, CalendarPlus, CaretRight, PaperPlaneTilt } from '@phosphor-icons/react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { AvisoDeServico } from '../componentes/AvisoDeServico'
 import { QuadroDaEscala } from '../componentes/QuadroDaEscala'
 import { useToque } from '../componentes/Toque'
 import { Etiqueta } from '../componentes/ui'
@@ -86,6 +87,7 @@ export function MinhaEquipe() {
                       </button>
                     </div>
                   )}
+                  <AvisoDeServico dia={c.inicio} culto className="-mt-1 px-4 pb-3" />
                 </li>
               )
             })}
