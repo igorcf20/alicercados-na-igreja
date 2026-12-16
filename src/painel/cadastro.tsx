@@ -86,7 +86,7 @@ export function Secao({ titulo, nota, children }: { titulo: string; nota?: strin
     <section className="cartao p-5 md:p-6">
       <h2 className="text-lg font-semibold">{titulo}</h2>
       {nota && <p className="mt-1 text-sm text-suave">{nota}</p>}
-      <div className="mt-5 grid gap-5">{children}</div>
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5">{children}</div>
     </section>
   )
 }

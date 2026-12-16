@@ -1,14 +1,15 @@
-import { PencilSimple, Plus, Trash, UsersThree } from '@phosphor-icons/react'
+import { CaretRight, Checks, Copy, PaperPlaneTilt, PencilSimple, Plus, Trash, UsersThree } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useToque } from '../componentes/Toque'
-import { Avatar, Campo, Dialogo, Segmentado } from '../componentes/ui'
+import { Avatar, Campo, Dialogo, Etiqueta, Segmentado } from '../componentes/ui'
 import { GRUPOS, type Aviso, type GrupoId } from '../data/igreja'
-import { descreverPublico, paraTodos, recebe, type Publico } from '../lib/avisos'
+import { descreverPublico, diasDesde, paraTodos, recebe, type Publico } from '../lib/avisos'
+import { formatar } from '../lib/datas'
 import { gruposDe, useAvisos, useGrupos, useMembros } from '../lib/dados'
 import { useRascunho, useTemRascunho } from '../lib/rascunho'
 import { CartaoDeAviso, IconeDeAviso } from '../membro/Avisos'
-import { AvisoDeRascunho, PaginaDeCadastro, Secao } from './cadastro'
+import { AvisoDeRascunho, PaginaDeCadastro, Secao, TopoDeDetalhe } from './cadastro'
 
 const TIPOS: { valor: Aviso['tipo']; rotulo: string }[] = [
   { valor: 'recado', rotulo: 'Recado' },
@@ -20,12 +21,21 @@ const TIPOS: { valor: Aviso['tipo']; rotulo: string }[] = [
 const quando = (dias: number) => (dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`)
 
 export function AvisosPainel() {
-  const { todos, remover, restaurar } = useAvisos()
+  const { todos, leitores } = useAvisos()
   const { membros } = useMembros()
-  const avisar = useToque()
   const rascunho = useTemRascunho('aviso:novo')
-  const [excluir, setExcluir] = useState<Aviso | null>(null)
-  const alcance = (a: Aviso) => membros.filter((m) => recebe(m, a.publico, gruposDe)).length
+  const [tipo, setTipo] = useState<Aviso['tipo'] | 'todos'>('todos')
+  const [busca, setBusca] = useState('')
+  const termo = busca.trim().toLocaleLowerCase('pt-BR')
+  const lista = todos.filter((a) => (tipo === 'todos' || a.tipo === tipo) && (!termo || `${a.titulo} ${a.texto}`.toLocaleLowerCase('pt-BR').includes(termo)))
+  const numeros = (a: Aviso) => {
+    const recebem = membros.filter((m) => recebe(m, a.publico, gruposDe))
+    const leram = leitores(a).filter((id) => recebem.some((m) => m.id === id)).length
+    return { recebem: recebem.length, leram }
+  }
+  const semana = todos.filter((a) => a.diasAtras < 7).length
+  const somas = todos.map(numeros).reduce((t, n) => ({ recebem: t.recebem + n.recebem, leram: t.leram + n.leram }), { recebem: 0, leram: 0 })
+  const leitura = somas.recebem ? `${Math.round((somas.leram / somas.recebem) * 100)}%` : '–'
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
@@ -41,57 +51,200 @@ export function AvisosPainel() {
 
       <AvisoDeRascunho em={rascunho} texto="Você começou um aviso e não enviou" para="/painel/avisos/novo" />
 
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-cartao border border-linha bg-linha lg:grid-cols-4">
+        {[
+          { rotulo: 'Avisos enviados', valor: String(todos.length) },
+          { rotulo: 'Nos últimos 7 dias', valor: String(semana) },
+          { rotulo: 'Para a igreja toda', valor: String(todos.filter((a) => paraTodos(a.publico)).length) },
+          { rotulo: 'Leitura média', valor: leitura },
+        ].map((n) => (
+          <div key={n.rotulo} className="bg-superficie p-5">
+            <dt className="text-sm text-suave">{n.rotulo}</dt>
+            <dd className="num mt-1 text-2xl font-semibold">{n.valor}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="sem-barra max-w-full overflow-x-auto">
+          <Segmentado rotulo="Tipo de aviso" opcoes={[{ valor: 'todos' as const, rotulo: 'Todos' }, ...TIPOS]} valor={tipo} aoMudar={setTipo} />
+        </div>
+        <label className="sr-only" htmlFor="busca-avisos">
+          Buscar avisos
+        </label>
+        <input id="busca-avisos" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar no título ou no texto" className="campo w-full sm:ml-auto sm:w-72" />
+      </div>
+
       {todos.length === 0 ? (
         <p className="rounded-cartao border border-dashed border-linha p-8 text-center text-suave">Nenhum aviso enviado. Escreva o primeiro.</p>
+      ) : lista.length === 0 ? (
+        <p className="rounded-cartao border border-dashed border-linha p-8 text-center text-suave">Nenhum aviso com esse filtro.</p>
       ) : (
         <ul className="cartao divide-y divide-linha">
-          {todos.map((a) => {
-            const n = alcance(a)
+          {lista.map((a) => {
+            const n = numeros(a)
             return (
-              <li key={a.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 p-4 md:p-5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tom text-primaria">
-                  <IconeDeAviso tipo={a.tipo} size={20} />
-                </span>
-                <div className="min-w-0 flex-1 basis-60">
-                  <p className="font-semibold">{a.titulo}</p>
-                  <p className="line-clamp-2 text-sm leading-relaxed text-suave">{a.texto}</p>
-                  <p className="num mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="flex items-center gap-1.5 font-medium text-primaria">
-                      <UsersThree size={16} /> {descreverPublico(a.publico)}
+              <li key={a.id}>
+                <Link to={`/painel/avisos/${a.id}`} className="flex flex-wrap items-start gap-x-4 gap-y-2 p-4 transition-colors hover:bg-superficie-2 md:p-5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tom text-primaria">
+                    <IconeDeAviso tipo={a.tipo} size={20} />
+                  </span>
+                  <span className="min-w-0 flex-1 basis-60">
+                    <span className="block font-semibold">{a.titulo}</span>
+                    <span className="line-clamp-2 text-sm leading-relaxed text-suave">{a.texto}</span>
+                    <span className="num mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      <span className="flex items-center gap-1.5 font-medium text-primaria">
+                        <UsersThree size={16} /> {descreverPublico(a.publico)}
+                      </span>
+                      <span className="text-suave">
+                        {n.leram} de {n.recebem} leram · {quando(a.diasAtras)}
+                      </span>
                     </span>
-                    <span className="text-suave">
-                      {n} {n === 1 ? 'pessoa' : 'pessoas'} · {quando(a.diasAtras)}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex gap-1">
-                  <Link to={`/painel/avisos/${a.id}`} aria-label={`Editar “${a.titulo}”`} className="grid size-11 place-items-center rounded-campo text-suave hover:bg-superficie-2 hover:text-tinta">
-                    <PencilSimple size={18} />
-                  </Link>
-                  <button type="button" aria-label={`Excluir “${a.titulo}”`} onClick={() => setExcluir(a)} className="grid size-11 place-items-center rounded-campo text-suave hover:bg-superficie-2 hover:text-erro">
-                    <Trash size={18} />
-                  </button>
-                </div>
+                  </span>
+                  <CaretRight size={18} className="mt-2.5 shrink-0 text-suave" aria-hidden="true" />
+                </Link>
               </li>
             )
           })}
         </ul>
       )}
+    </div>
+  )
+}
 
-      <Dialogo aberto={!!excluir} aoFechar={() => setExcluir(null)} titulo="Excluir este aviso?">
-        <p className="leading-relaxed text-suave">“{excluir?.titulo}” sai do portal de quem recebeu.</p>
+export function AvisoDetalhe() {
+  const { id } = useParams()
+  const { porId, remover, restaurar, leitores } = useAvisos()
+  const { membros } = useMembros()
+  const avisar = useToque()
+  const navegar = useNavigate()
+  const [excluir, setExcluir] = useState(false)
+  const [vista, setVista] = useState<'todos' | 'leram' | 'faltam'>('todos')
+  const a = porId(id)
+  if (!a) return <Navigate to="/painel/avisos" replace />
+
+  const dias = diasDesde(a)
+  const recebem = membros.filter((m) => recebe(m, a.publico, gruposDe)).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'))
+  const leram = new Set(leitores(a))
+  const quantosLeram = recebem.filter((m) => leram.has(m.id)).length
+  const faltam = recebem.length - quantosLeram
+  const pessoas = recebem.filter((m) => (vista === 'leram' ? leram.has(m.id) : vista === 'faltam' ? !leram.has(m.id) : true))
+  const tipo = TIPOS.find((t) => t.valor === a.tipo)?.rotulo
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
+      <TopoDeDetalhe voltar="/painel/avisos" rotuloVoltar="Avisos">
+        <Link to={`/painel/avisos/novo?de=${a.id}`} className="botao botao-quieto">
+          <Copy size={18} /> Duplicar
+        </Link>
+        <Link to={`/painel/avisos/${a.id}/editar`} className="botao botao-contorno">
+          <PencilSimple size={18} /> Editar
+        </Link>
+      </TopoDeDetalhe>
+
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <article className="grid h-fit gap-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Etiqueta tom="primaria">{tipo}</Etiqueta>
+            <Etiqueta>{descreverPublico(a.publico)}</Etiqueta>
+          </div>
+          <h1 className="text-3xl font-semibold md:text-4xl">{a.titulo}</h1>
+          <p className="max-w-2xl text-lg leading-relaxed whitespace-pre-line">{a.texto}</p>
+          <p className="num text-sm text-suave">
+            {a.autor ? `Escrito por ${a.autor}, ` : 'Enviado '}
+            {a.em ? `em ${formatar.dataCompleta(new Date(a.em))}, às ${formatar.hora(new Date(a.em))}` : quando(dias)}
+          </p>
+
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-cartao border border-linha bg-linha">
+            {[
+              { rotulo: 'Já leram', valor: `${quantosLeram} de ${recebem.length}` },
+              { rotulo: 'Ainda não', valor: String(faltam) },
+            ].map((n) => (
+              <div key={n.rotulo} className="bg-superficie p-4 md:p-5">
+                <dt className="text-sm text-suave">{n.rotulo}</dt>
+                <dd className="num mt-1 text-2xl font-semibold">{n.valor}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section aria-labelledby="t-quem" className="grid gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="t-quem" className="text-xl font-semibold">
+                Quem recebe
+              </h2>
+              <button type="button" disabled={faltam === 0} className="botao botao-contorno disabled:opacity-50" onClick={() => avisar(`Lembrete enviado a ${faltam} ${faltam === 1 ? 'pessoa' : 'pessoas'}`)}>
+                <PaperPlaneTilt size={18} /> Lembrar quem não leu
+              </button>
+            </div>
+            <div className="sem-barra max-w-full overflow-x-auto">
+              <Segmentado
+                rotulo="Mostrar"
+                opcoes={[
+                  { valor: 'todos' as const, rotulo: `Todos (${recebem.length})` },
+                  { valor: 'leram' as const, rotulo: `Leram (${quantosLeram})` },
+                  { valor: 'faltam' as const, rotulo: `Ainda não (${faltam})` },
+                ]}
+                valor={vista}
+                aoMudar={setVista}
+              />
+            </div>
+            {pessoas.length === 0 ? (
+              <p className="rounded-cartao border border-dashed border-linha p-6 text-center text-suave">{vista === 'faltam' ? 'Todo mundo já leu.' : 'Ninguém aqui ainda.'}</p>
+            ) : (
+              <ul className="cartao grid divide-y divide-linha">
+                {pessoas.map((m) => (
+                  <li key={m.id}>
+                    <Link to={`/painel/membros/${m.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-superficie-2 md:px-5">
+                      <Avatar nome={m.nome} tamanho={34} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{m.nome}</span>
+                        <span className="block truncate text-sm text-suave">{m.grupo ? `Célula ${m.grupo}` : 'Sem célula'}</span>
+                      </span>
+                      {leram.has(m.id) ? (
+                        <span className="flex items-center gap-1 text-sm font-medium text-ok">
+                          <Checks size={18} /> Leu
+                        </span>
+                      ) : (
+                        <span className="text-sm text-suave">Ainda não</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </article>
+
+        <aside className="grid h-fit gap-4">
+          <section className="cartao p-5">
+            <h2 className="font-semibold">Como aparece no portal</h2>
+            <div className="mt-4">
+              <CartaoDeAviso aviso={{ ...a, diasAtras: dias }} lido={false} />
+            </div>
+          </section>
+          <section className="cartao p-5">
+            <h2 className="font-semibold">Excluir</h2>
+            <p className="mt-1 text-sm text-suave">O aviso sai do portal de quem recebeu.</p>
+            <button type="button" className="botao botao-quieto mt-3 text-erro" onClick={() => setExcluir(true)}>
+              <Trash size={18} /> Excluir aviso
+            </button>
+          </section>
+        </aside>
+      </div>
+
+      <Dialogo aberto={excluir} aoFechar={() => setExcluir(false)} titulo="Excluir este aviso?">
+        <p className="leading-relaxed text-suave">“{a.titulo}” sai do portal de {recebem.length} {recebem.length === 1 ? 'pessoa' : 'pessoas'}.</p>
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" className="botao botao-quieto" onClick={() => setExcluir(null)}>
+          <button type="button" className="botao botao-quieto" onClick={() => setExcluir(false)}>
             Manter
           </button>
           <button
             type="button"
             className="botao bg-erro text-neve hover:opacity-90"
             onClick={() => {
-              const a = excluir!
               remover(a.id)
-              setExcluir(null)
               avisar('Aviso excluído', () => restaurar(a))
+              navegar('/painel/avisos')
             }}
           >
             Excluir
@@ -106,14 +259,17 @@ type Ficha = { titulo: string; texto: string; tipo: Aviso['tipo']; publico: Publ
 
 export function AvisoForm() {
   const { id: idDoAviso } = useParams()
+  const [busca] = useSearchParams()
   const { porId, salvar } = useAvisos()
   const { membros } = useMembros()
   const { grupos } = useGrupos()
   const existente = porId(idDoAviso)
+  const origem = existente ? undefined : porId(busca.get('de') ?? undefined)
+  const base = existente ?? origem
   const rascunho = useRascunho<Ficha>(
-    `aviso:${idDoAviso ?? 'novo'}`,
-    existente
-      ? { titulo: existente.titulo, texto: existente.texto, tipo: existente.tipo, publico: existente.publico ?? { acesso: [], pequenos: [] } }
+    existente ? `aviso:${existente.id}` : origem ? `aviso:novo:${origem.id}` : 'aviso:novo',
+    base
+      ? { titulo: base.titulo, texto: base.texto, tipo: base.tipo, publico: base.publico ?? { acesso: [], pequenos: [] } }
       : { titulo: '', texto: '', tipo: 'recado', publico: { acesso: [], pequenos: [] } },
   )
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -138,10 +294,10 @@ export function AvisoForm() {
     if (recebem.length === 0) achados.publico = 'Ninguém do cadastro está nos grupos escolhidos.'
     setErros(achados)
     if (Object.keys(achados).length) return
-    salvar({ id: idDoAviso, titulo: f.titulo.trim(), texto: f.texto.trim(), tipo: f.tipo, publico: f.publico, em: existente?.em, autor: 'Cláudia Moura' })
+    const salvo = salvar({ id: existente?.id, titulo: f.titulo.trim(), texto: f.texto.trim(), tipo: f.tipo, publico: f.publico, em: existente?.em, autor: 'Cláudia Moura' })
     rascunho.descartar()
     avisar(existente ? 'Aviso atualizado' : `Aviso enviado para ${recebem.length} ${recebem.length === 1 ? 'pessoa' : 'pessoas'}`)
-    navegar('/painel/avisos')
+    navegar(`/painel/avisos/${salvo}`)
   }
 
   const caixa = (marcado: boolean, rotulo: string, nota: string, aoMudar: () => void) => (
@@ -156,9 +312,9 @@ export function AvisoForm() {
 
   return (
     <PaginaDeCadastro
-      voltar="/painel/avisos"
-      rotuloVoltar="Avisos"
-      titulo={existente ? 'Editar aviso' : 'Novo aviso'}
+      voltar={existente ? `/painel/avisos/${existente.id}` : '/painel/avisos'}
+      rotuloVoltar={existente ? existente.titulo : 'Avisos'}
+      titulo={existente ? 'Editar aviso' : origem ? 'Duplicar aviso' : 'Novo aviso'}
       guardadoEm={rascunho.guardadoEm}
       aoDescartar={() => {
         rascunho.descartar()

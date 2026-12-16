@@ -5,10 +5,10 @@ import { ProvedorDeToque } from '../componentes/Toque'
 import { Avatar } from '../componentes/ui'
 import { igreja } from '../data/igreja'
 import { Agenda } from './Agenda'
-import { AvisoForm, AvisosPainel } from './Avisos'
+import { AvisoDetalhe, AvisoForm, AvisosPainel } from './Avisos'
 import { CadastroDeCriancas, CriancaDetalhe, CriancaForm, Criancas } from './Criancas'
 import { VisitanteDetalhe, VisitanteForm, Visitantes } from './Visitantes'
-import { Escalas } from './Escalas'
+import { EscalaDetalhe, EscalaForm, Escalas } from './Escalas'
 import { Financas } from './Financas'
 import { FormularioForm } from './FormularioForm'
 import { FormularioDetalhe, Formularios } from './Formularios'
@@ -96,6 +96,9 @@ export default function Painel() {
             <Route path="agenda/:id" element={<EventoDetalhe />} />
             <Route path="agenda/:id/editar" element={<EventoForm />} />
             <Route path="escalas" element={<Escalas />} />
+            <Route path="escalas/nova" element={<EscalaForm />} />
+            <Route path="escalas/:id" element={<EscalaDetalhe />} />
+            <Route path="escalas/:id/editar" element={<EscalaForm />} />
             <Route path="membros" element={<Membros />} />
             <Route path="membros/novo" element={<MembroForm />} />
             <Route path="membros/:id" element={<MembroDetalhe />} />
@@ -115,7 +118,8 @@ export default function Painel() {
             <Route path="criancas/:id/editar" element={<CriancaForm />} />
             <Route path="avisos" element={<AvisosPainel />} />
             <Route path="avisos/novo" element={<AvisoForm />} />
-            <Route path="avisos/:id" element={<AvisoForm />} />
+            <Route path="avisos/:id" element={<AvisoDetalhe />} />
+            <Route path="avisos/:id/editar" element={<AvisoForm />} />
             <Route path="oracao" element={<Oracao />} />
             <Route path="formularios" element={<Formularios />} />
             <Route path="formularios/novo" element={<FormularioForm />} />

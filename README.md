@@ -51,12 +51,12 @@ Endereço na demonstração: `/painel`
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
-- **Escalas:** quem serve em cada culto e quem ainda não confirmou.
+- **Escalas:** montar a escala de cada culto (ou duplicar a da semana anterior), trocar quem serve, registrar quem confirmou por telefone e ver na hora quem precisa de substituto.
 - **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
 - **Ministério infantil:** entrada das crianças com código da família, salas por idade, alergias à vista e saída só com o código.
 - **Formulários:** a igreja monta as perguntas, publica no site ou no portal e vê as respostas, com resumo e planilha.
-- **Avisos:** recados para a igreja toda ou só para alguns grupos, com a prévia de como chegam ao celular.
+- **Avisos:** recados para a igreja toda ou só para alguns grupos, com a prévia de como chegam ao celular; página de cada aviso com quem já leu e lembrete para quem não leu.
 - **Finanças:** entradas e saídas por mês, categorias e últimos lançamentos.
 - **Site:** banners e páginas dos ministérios, com capa e galeria.
 
@@ -90,9 +90,15 @@ A ficha de cada pessoa reúne a célula e a presença nas últimas reuniões, as
 
 ![Gestão dos banners](public/prints/banners.jpg)
 
-| Escalas | Finanças |
+#### Escalas
+
+Cada culto tem a sua escala: as funções (direção, louvor, som, projeção, recepção, sala das crianças...) e quem serve em cada uma. A pessoa recebe o convite no portal e confirma por lá. Se alguém avisou por telefone, a secretaria marca a resposta no painel. Quem não pode aparece no topo da lista como "precisa de substituto", e o painel avisa quando a mesma pessoa ficou em duas funções do mesmo culto ou em dois cultos no mesmo horário. Uma escala pode começar copiando outra, e duplicar já traz a data da semana seguinte.
+
+| Escalas da semana | Escala de um culto |
 | --- | --- |
-| ![Escalas](public/prints/escalas.jpg) | ![Finanças](public/prints/financas.jpg) |
+| ![Escalas com quem precisa de substituto](public/prints/escalas.jpg) | ![Escala de um culto com as respostas de cada função](public/prints/escala.jpg) |
+
+![Finanças](public/prints/financas.jpg)
 
 #### Células e chamada
 
@@ -141,7 +147,11 @@ Na recepção, a equipe procura a família pelo nome da criança, do responsáve
 
 O aviso pode ir para a igreja toda ou só para quem está em certos grupos: membros, líderes, voluntários ou uma célula. Enquanto escreve, a secretaria vê quantas pessoas vão receber e como o aviso aparece no celular. No portal, cada pessoa vê só os avisos dela.
 
-![Novo aviso para os voluntários, com o alcance e a prévia](public/prints/aviso-novo.jpg)
+Cada aviso tem a sua página: quem recebe, quem já leu e quem ainda não leu, com um botão para lembrar quem falta. Dá para duplicar um aviso para reaproveitar o texto, editar e excluir, com desfazer.
+
+| Novo aviso | Quem já leu |
+| --- | --- |
+| ![Novo aviso para os voluntários, com o alcance e a prévia](public/prints/aviso-novo.jpg) | ![Página de um aviso com quem já leu](public/prints/aviso.jpg) |
 
 #### Pedidos de oração com acompanhamento
 
@@ -243,7 +253,7 @@ src/
   membro/         portal do membro
   culto/          central do operador e telão
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
-  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, rascunhos, imagens, Bíblia
+  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, escalas, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
 public/
   biblia/         os 66 livros em JSON
@@ -255,7 +265,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, e quem recebe cada aviso em `src/lib/avisos.ts`. Todas têm testes (`*.test.ts`).
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, e as contas e alertas das escalas em `src/lib/escalas.ts`. Todas têm testes (`*.test.ts`).
 
 ## O que falta
 

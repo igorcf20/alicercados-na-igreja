@@ -576,6 +576,8 @@ export type Aviso = {
   publico?: { acesso: GrupoId[]; pequenos: string[] }
   /** quem escreveu, no painel */
   autor?: string
+  /** ids de quem já abriu o aviso no portal */
+  lidoPor?: string[]
 }
 
 export const avisosIniciais: Aviso[] = [
@@ -592,6 +594,7 @@ export const avisosIniciais: Aviso[] = [
     texto: 'Restam poucas vagas. A classe de preparação acontece no domingo, após o culto da manhã.',
     diasAtras: 1,
     tipo: 'evento',
+    lidoPor: ['1', '2', '4', '5', '7', '9', '11', '14', '15', '20'],
   },
   {
     id: 'a3',
@@ -599,6 +602,7 @@ export const avisosIniciais: Aviso[] = [
     texto: 'O estacionamento da Rua das Acácias fica reservado para idosos e gestantes aos domingos.',
     diasAtras: 2,
     tipo: 'recado',
+    lidoPor: ['1', '2', '5', '6', '9', '10', '12', '14', '18', '19', '22'],
   },
   {
     id: 'a4',
@@ -607,6 +611,7 @@ export const avisosIniciais: Aviso[] = [
     diasAtras: 3,
     tipo: 'oracao',
     publico: { acesso: [], pequenos: ['Jardim Primavera'] },
+    lidoPor: ['4', '8'],
   },
   {
     id: 'a5',
@@ -615,6 +620,7 @@ export const avisosIniciais: Aviso[] = [
     diasAtras: 4,
     tipo: 'evento',
     publico: { acesso: ['lideres'], pequenos: [] },
+    lidoPor: ['1', '2', '7'],
   },
   {
     id: 'a6',
@@ -623,6 +629,7 @@ export const avisosIniciais: Aviso[] = [
     diasAtras: 6,
     tipo: 'escala',
     publico: { acesso: ['voluntarios'], pequenos: [] },
+    lidoPor: ['5', '6', '13', '15', '20'],
   },
   {
     id: 'a7',

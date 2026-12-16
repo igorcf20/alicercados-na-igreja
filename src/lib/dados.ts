@@ -67,19 +67,35 @@ export function usePedidosDeCelula() {
 }
 
 type Ajuste = { membro?: string; resposta?: Resposta }
+type EscalaGuardada = Omit<Escala, 'inicio'> & { inicio: string }
+
+const guardarEscala = (e: Escala): EscalaGuardada => ({ ...e, inicio: e.inicio.toISOString() })
 
 export function useEscalas() {
-  const [ajustes, setAjustes] = useArmazem<Record<string, Ajuste>>('escalas', {})
-  const escalas: Escala[] = escalasIniciais.map((e) => ({
-    ...e,
-    funcoes: e.funcoes.map((f, i) => ({ ...f, ...ajustes[`${e.id}:${i}`] })),
-  }))
+  const [lista, setLista] = useArmazem<EscalaGuardada[]>('escalas-lista', escalasIniciais.map(guardarEscala))
+  const escalas: Escala[] = lista.map((e) => ({ ...e, inicio: new Date(e.inicio) })).sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
+  const mudarEscala = (id: string, f: (e: EscalaGuardada) => EscalaGuardada) => setLista((l) => l.map((e) => (e.id === id ? f(e) : e)))
   const ajustar = (escalaId: string, indice: number, ajuste: Ajuste) =>
-    setAjustes((atual) => {
-      const chave = `${escalaId}:${indice}`
-      return { ...atual, [chave]: { ...atual[chave], ...ajuste } }
-    })
-  return { escalas, ajustar }
+    mudarEscala(escalaId, (e) => ({ ...e, funcoes: e.funcoes.map((f, i) => (i === indice ? { ...f, ...ajuste } : f)) }))
+  return {
+    escalas,
+    ajustar,
+    porId: (id: string | undefined) => escalas.find((e) => e.id === id),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (e: Omit<Escala, 'id'> & { id?: string }) => {
+      const id = e.id ?? `esc-${Date.now()}`
+      const nova = guardarEscala({ ...e, id })
+      setLista((l) => (l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? nova : x)) : [...l, nova]))
+      return id
+    },
+    acrescentarFuncao: (escalaId: string, funcao: string, membro: string) =>
+      mudarEscala(escalaId, (e) => ({ ...e, funcoes: [...e.funcoes, { funcao, membro, resposta: 'pendente' }] })),
+    tirarFuncao: (escalaId: string, indice: number) => mudarEscala(escalaId, (e) => ({ ...e, funcoes: e.funcoes.filter((_, i) => i !== indice) })),
+    devolverFuncao: (escalaId: string, indice: number, f: Escala['funcoes'][number]) =>
+      mudarEscala(escalaId, (e) => ({ ...e, funcoes: [...e.funcoes.slice(0, indice), f, ...e.funcoes.slice(indice)] })),
+    remover: (id: string) => setLista((l) => l.filter((e) => e.id !== id)),
+    restaurar: (e: Escala) => setLista((l) => (l.some((x) => x.id === e.id) ? l : [...l, guardarEscala(e)])),
+  }
 }
 
 type EventoGuardado = Omit<Evento, 'inicio'> & { inicio: string }
@@ -250,12 +266,15 @@ export function useAvisos() {
     avisos: meus,
     naoLidos: meus.filter((a) => !a.lido).length,
     porId: (id: string | undefined) => lista.find((a) => a.id === id),
+    /** ids de quem já abriu o aviso; a leitura de quem usa este navegador conta também */
+    leitores: (a: Aviso) => [...new Set([...(a.lidoPor ?? []), ...(lidos.includes(a.id) ? [EU] : [])])],
     marcarLido: (id: string) => setLidos((l) => (l.includes(id) ? l : [...l, id])),
     marcarTodos: () => setLidos((l) => [...new Set([...l, ...meus.map((a) => a.id)])]),
     /** cria (sem id) ou atualiza (com id) e devolve o id */
     salvar: (a: Omit<Aviso, 'id' | 'diasAtras'> & { id?: string }) => {
       const id = a.id ?? `av-${Date.now()}`
-      const aviso: Aviso = { ...a, id, diasAtras: 0, em: a.em ?? new Date().toISOString() }
+      const antes = lista.find((x) => x.id === id)
+      const aviso: Aviso = { ...a, id, diasAtras: 0, em: a.em ?? new Date().toISOString(), lidoPor: a.lidoPor ?? antes?.lidoPor }
       setLista((l) => (l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? aviso : x)) : [aviso, ...l]))
       return id
     },
