@@ -15,16 +15,16 @@ const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
 export function Horarios() {
   return (
-    <section aria-label="Horários dos cultos" className="border-b border-linha">
+    <section aria-label="Horários dos cultos" className="bg-primaria text-sobre-primaria">
       <div className={`${container} grid grid-cols-2 lg:grid-cols-4`}>
         {igreja.cultos.map((culto, i) => (
           <div
             key={culto.nome}
             data-revela
-            className={`py-8 md:py-10 ${i % 2 === 1 ? 'pl-6 lg:pl-8' : 'lg:pl-8'} ${i === 0 ? 'lg:pl-0' : ''} ${i > 0 ? 'lg:border-l lg:border-linha' : ''} ${i % 2 === 1 ? 'max-lg:border-l max-lg:border-linha' : ''} ${i > 1 ? 'max-lg:border-t max-lg:border-linha' : ''}`}
+            className={`py-8 md:py-10 ${i % 2 === 1 ? 'pl-6 lg:pl-8' : 'lg:pl-8'} ${i === 0 ? 'lg:pl-0' : ''} ${i > 0 ? 'lg:border-l lg:border-sobre-primaria/20' : ''} ${i % 2 === 1 ? 'max-lg:border-l max-lg:border-sobre-primaria/20' : ''} ${i > 1 ? 'max-lg:border-t max-lg:border-sobre-primaria/20' : ''}`}
           >
-            <p className="text-sm text-suave">{culto.dia}</p>
-            <p className="num mt-1 text-4xl font-semibold tracking-tight md:text-5xl">{culto.hora}</p>
+            <p className="text-base font-medium opacity-80">{culto.dia}</p>
+            <p className="num mt-1 font-display text-5xl font-bold tracking-[-0.03em] md:text-6xl">{culto.hora}</p>
             <p className="mt-2 text-base font-medium">{culto.nome}</p>
           </div>
         ))}
@@ -36,9 +36,9 @@ export function Horarios() {
 export function VersiculoDoDia() {
   const carga = usePassagem(referenciaDoDia())
   return (
-    <section data-versiculo className="py-24 md:py-36" aria-labelledby="titulo-versiculo">
+    <section data-versiculo className="bg-acento-claro py-20 text-noite md:py-28" aria-labelledby="titulo-versiculo">
       <div className={`${container} max-w-5xl`}>
-        <h2 id="titulo-versiculo" className="text-sm font-semibold text-acento">
+        <h2 id="titulo-versiculo" className="font-sans text-base font-semibold tracking-normal">
           Versículo do dia
         </h2>
         {carga.estado === 'carregando' && (
@@ -49,13 +49,13 @@ export function VersiculoDoDia() {
           </div>
         )}
         {carga.estado === 'erro' && (
-          <p className="mt-8 text-lg text-suave">
+          <p className="mt-8 text-lg">
             Não foi possível carregar o versículo agora. Recarregue a página para tentar de novo.
           </p>
         )}
         {carga.estado === 'pronto' && (
           <figure className="mt-8">
-            <blockquote className="versiculo text-[clamp(1.75rem,4.2vw,3.5rem)] leading-[1.18] tracking-[-0.01em]">
+            <blockquote className="font-display text-[clamp(1.75rem,4vw,3.5rem)] leading-[1.12] font-semibold tracking-[-0.025em]">
               {carga.dados.versiculos
                 .map((v) => v.texto)
                 .join(' ')
@@ -70,7 +70,7 @@ export function VersiculoDoDia() {
               <span className="text-lg font-semibold">{carga.dados.referencia}</span>
               <Link
                 to="/membro/biblia"
-                className="inline-flex items-center gap-1.5 text-base font-medium text-primaria underline decoration-linha underline-offset-4 hover:decoration-primaria"
+                className="inline-flex items-center gap-1.5 text-base font-semibold underline decoration-noite/30 underline-offset-4 hover:decoration-noite"
               >
                 Ler o capítulo inteiro
                 <ArrowUpRight size={16} weight="bold" />
@@ -90,80 +90,69 @@ export function AoVivo() {
   const [lembrete, setLembrete] = useArmazem('lembrete-transmissao', false)
   const [tocando, setTocando] = useState(false)
 
+  const partes = [
+    falta.dias > 0 && `${falta.dias} ${falta.dias === 1 ? 'dia' : 'dias'}`,
+    `${falta.horas} h`,
+    `${String(falta.minutos).padStart(2, '0')} min`,
+    falta.dias === 0 && `${String(falta.segundos).padStart(2, '0')} s`,
+  ].filter(Boolean)
+
   return (
-    <section id="ao-vivo" className="pb-24 md:pb-36" aria-labelledby="titulo-ao-vivo">
-      <div className={container}>
-        <div data-revela className="relative overflow-hidden rounded-cartao bg-noite text-neve">
-          <Foto chave="pregacao" proporcao="16/9" className="max-md:aspect-[4/5]!" />
-          <div className="absolute inset-0 bg-linear-to-t from-noite via-noite/30 to-transparent" />
-
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 md:p-8">
-            {estado.aoVivo ? (
-              <span className="etiqueta bg-erro text-neve">
-                <span className="size-1.5 rounded-full bg-neve [animation:pulso-vivo_1.6s_ease-in-out_infinite]" />
-                Ao vivo agora
-              </span>
-            ) : (
-              <span className="etiqueta bg-noite/60 text-neve backdrop-blur-sm">Próxima transmissão</span>
-            )}
-          </div>
-
+    <section id="ao-vivo" className="py-24 md:py-32" aria-labelledby="titulo-ao-vivo">
+      <div className={`${container} grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
+        <div data-revela className="relative">
+          <Foto chave="pregacao" proporcao="16/10" className="rounded-cartao" />
           {estado.aoVivo && !tocando && (
             <button
               type="button"
               onClick={() => setTocando(true)}
               aria-label="Assistir à transmissão"
-              className="absolute top-1/2 left-1/2 grid size-20 -translate-1/2 place-items-center rounded-full bg-neve text-noite transition-transform duration-200 hover:scale-105 active:scale-95 md:size-24"
+              className="absolute top-1/2 left-1/2 grid size-20 -translate-1/2 place-items-center rounded-full bg-acento-claro text-noite transition-transform duration-200 ease-saida hover:scale-105 active:scale-95 md:size-24"
             >
               <Play size={32} weight="fill" />
             </button>
           )}
           {tocando && (
-            <p className="absolute top-1/2 left-1/2 w-72 -translate-1/2 rounded-cartao bg-noite/80 p-5 text-center text-sm leading-relaxed backdrop-blur-sm">
+            <p className="absolute inset-x-4 bottom-4 rounded-campo bg-superficie p-4 text-sm leading-relaxed text-tinta md:inset-x-auto md:left-6 md:bottom-6 md:max-w-sm">
               Aqui entra o vídeo da transmissão. No painel, a igreja cola o endereço do YouTube e o player aparece neste
               lugar.
             </p>
           )}
+        </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-5 md:flex-row md:items-end md:justify-between md:p-10">
-            <div className="max-w-xl">
-              <h2 id="titulo-ao-vivo" className="text-3xl leading-[1.05] font-semibold md:text-5xl">
-                {estado.aoVivo ? 'O culto está no ar' : 'Assista de onde estiver'}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-neve/80 md:text-lg">
-                Os cultos de domingo são transmitidos ao vivo, com letras e versículos na tela.
+        <div data-revela>
+          {estado.aoVivo && (
+            <p className="etiqueta mb-4 bg-erro text-neve">
+              <span className="size-1.5 rounded-full bg-neve [animation:pulso-vivo_1.6s_ease-in-out_infinite]" />
+              Ao vivo agora
+            </p>
+          )}
+          <h2 id="titulo-ao-vivo" className="text-4xl leading-none font-semibold md:text-6xl">
+            {estado.aoVivo ? 'O culto está no ar' : 'Assista de onde estiver'}
+          </h2>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-suave">
+            Os cultos de domingo são transmitidos ao vivo, com letras e versículos na tela.
+          </p>
+
+          {!estado.aoVivo && (
+            <>
+              <p className="mt-8 text-base text-suave">
+                Próxima transmissão: <span className="first-letter:uppercase">{formatar.dataLonga(estado.inicio)}</span>
               </p>
-            </div>
-
-            {!estado.aoVivo && (
-              <div className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-center md:flex-col md:items-end">
-                <dl className="num flex gap-5" aria-label={`Começa ${formatar.dataLonga(estado.inicio)}`}>
-                  {(
-                    [
-                      [falta.dias, 'dias'],
-                      [falta.horas, 'horas'],
-                      [falta.minutos, 'min'],
-                      [falta.segundos, 'seg'],
-                    ] as const
-                  ).map(([valor, rotulo]) => (
-                    <div key={rotulo} className="min-w-12">
-                      <dd className="text-3xl font-semibold md:text-4xl">{String(valor).padStart(2, '0')}</dd>
-                      <dt className="text-xs text-neve/65">{rotulo}</dt>
-                    </div>
-                  ))}
-                </dl>
-                <button
-                  type="button"
-                  onClick={() => setLembrete((v) => !v)}
-                  aria-pressed={lembrete}
-                  className={`botao ${lembrete ? 'bg-acento-claro text-noite' : 'border border-neve/40 text-neve hover:border-neve'}`}
-                >
-                  {lembrete ? <BellRinging size={18} weight="fill" /> : <BellSimple size={18} />}
-                  {lembrete ? 'Lembrete ativado' : 'Avisar quando começar'}
-                </button>
-              </div>
-            )}
-          </div>
+              <p className="num mt-1 font-display text-4xl font-bold tracking-[-0.03em] md:text-5xl" aria-live="off">
+                {partes.join(' ')}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLembrete((v) => !v)}
+                aria-pressed={lembrete}
+                className={`botao mt-6 ${lembrete ? 'bg-acento-claro text-noite' : 'botao-contorno'}`}
+              >
+                {lembrete ? <BellRinging size={18} weight="fill" /> : <BellSimple size={18} />}
+                {lembrete ? 'Lembrete ativado' : 'Avisar quando começar'}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>
@@ -175,8 +164,8 @@ export function Destaques() {
   const { ativos } = useBanners()
   if (ativos.length === 0) return null
   return (
-    <div className={`${container} pb-24 md:pb-36`}>
-      <div data-revela className="overflow-hidden rounded-cartao">
+    <div className={`${container} py-16 md:py-24`}>
+      <div data-revela>
         <Banners banners={ativos} />
       </div>
     </div>
@@ -231,9 +220,7 @@ export function Agenda() {
                           {evento.valor ? ` · ${reaisCurto(evento.valor)}` : ''}
                         </p>
                       </div>
-                      <span className="grid size-11 place-items-center rounded-full border border-linha transition-[transform,background-color,color,border-color] duration-200 ease-saida group-hover:translate-x-1 group-hover:border-primaria group-hover:bg-primaria group-hover:text-sobre-primaria">
-                        <ArrowRight size={18} weight="bold" />
-                      </span>
+                      <ArrowRight size={22} weight="bold" className="text-suave transition-[transform,color] duration-200 ease-saida group-hover:translate-x-1 group-hover:text-primaria" />
                     </Link>
                   </li>
                 )
@@ -256,7 +243,7 @@ export function Agenda() {
 export function Ministerios() {
   const { ministerios } = useMinisterios()
   return (
-    <section id="ministerios" aria-labelledby="titulo-ministerios" className="bg-superficie-2">
+    <section id="ministerios" aria-labelledby="titulo-ministerios" className="bg-tom">
       <div data-palco className="flex flex-col justify-center overflow-hidden py-20 lg:h-[100dvh] lg:py-0">
         <div className={`${container} mb-10 lg:mb-12`}>
           <h2 id="titulo-ministerios" className="max-w-3xl text-4xl leading-none font-semibold md:text-6xl">
@@ -326,7 +313,7 @@ export function Contas() {
               </div>
               <div
                 data-barra
-                className="mt-2 h-2.5 rounded-full bg-primaria"
+                className="mt-2 h-3 rounded-sm bg-primaria"
                 style={{ width: `${Math.max(4, (c.fatia / mes.porCategoria[0].fatia) * 100)}%` }}
               />
             </li>
@@ -364,7 +351,7 @@ export function Visite() {
     <section id="visite" className="pb-24 md:pb-36" aria-labelledby="titulo-visite">
       <div className={`${container} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
         <div data-revela>
-          <Foto chave="recepcao" proporcao="3/2" className="rounded-cartao" />
+          <Foto chave="celula" proporcao="3/2" className="rounded-cartao" />
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {[
               ['Como é o culto?', 'Cerca de 1h30: música, oração e uma mensagem da Bíblia.'],
@@ -466,7 +453,7 @@ export function Visite() {
 
 export function Rodape() {
   return (
-    <footer className="bg-noite text-neve">
+    <footer className="bg-primaria-forte text-neve">
       <div className={`${container} grid gap-12 py-16 md:grid-cols-[2fr_1fr_1fr] md:py-20`}>
         <div>
           <Marca nome={igreja.nome} className="text-xl" />

@@ -53,24 +53,19 @@ export default function Site() {
       const mm = gsap.matchMedia()
 
       mm.add(MEDIA.movimento, () => {
-        // Abertura: a foto assenta e o título sobe linha a linha (hierarquia: primeiro a imagem, depois a frase).
+        // Abertura: a frase sobe linha a linha e as fotos se descobrem de baixo para cima (primeiro a mensagem, depois as pessoas).
         gsap
           .timeline({ defaults: { ease: 'saida' } })
-          .from('[data-hero-foto]', { scale: 1.12, duration: 2.2 }, 0)
-          .from('[data-hero-linha]', { yPercent: 112, duration: 1.1, stagger: 0.09 }, 0.15)
-          .from('[data-hero-apoio]', { opacity: 0, y: 16, duration: 0.8, stagger: 0.08 }, 0.55)
+          .from('[data-hero-linha]', { yPercent: 112, duration: 1, stagger: 0.09 }, 0.05)
+          .from('[data-hero-apoio]', { opacity: 0, y: 16, duration: 0.8, stagger: 0.08 }, 0.4)
+          .from('[data-hero-foto]', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, stagger: 0.15 }, 0.2)
+          .from('[data-hero-selo]', { opacity: 0, scale: 0.92, duration: 0.6 }, 0.9)
 
-        // Profundidade: a foto anda mais devagar que o texto enquanto o topo sai da tela.
-        gsap.to('[data-hero-foto]', {
-          yPercent: 14,
+        // Profundidade: a foto menor sobe um pouco mais depressa que a grande enquanto o topo sai da tela.
+        gsap.to('[data-hero-menor]', {
+          yPercent: -18,
           ease: 'none',
           scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true },
-        })
-        gsap.to('[data-hero-conteudo]', {
-          opacity: 0,
-          y: -40,
-          ease: 'none',
-          scrollTrigger: { trigger: '[data-hero]', start: '35% top', end: '85% top', scrub: true },
         })
 
         // Blocos entram quando chegam à tela, em pequenos grupos.
@@ -128,13 +123,6 @@ export default function Site() {
         })
       })
 
-      // A barra de navegação ganha fundo assim que o topo em foto começa a sair.
-      ScrollTrigger.create({
-        start: 80,
-        end: 'max',
-        toggleClass: { targets: '[data-nav]', className: 'nav-solida' },
-      })
-
       return () => mm.revert()
     },
     { scope: raiz },
@@ -152,43 +140,33 @@ export default function Site() {
 
   return (
     <div ref={raiz} className="overflow-x-clip bg-fundo">
-      <header
-        data-nav
-        className="group/nav fixed inset-x-0 top-0 z-40 text-neve transition-colors duration-300 [&.nav-solida]:text-tinta"
-      >
-        <div className="mx-auto mt-3 flex h-16 max-w-[1400px] items-center justify-between gap-6 rounded-full px-5 transition-[background-color,box-shadow,margin] duration-300 group-[.nav-solida]/nav:bg-superficie/85 group-[.nav-solida]/nav:shadow-cartao group-[.nav-solida]/nav:backdrop-blur-xl max-[1432px]:mx-4">
+      <header className="sticky top-0 z-40 border-b border-linha bg-fundo">
+        <div className="mx-auto flex h-18 max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
           <a href="#topo" onClick={irPara('topo')} aria-label={`${igreja.nome}, início`}>
-            <Marca nome={igreja.nome} className="text-lg whitespace-nowrap" />
+            <Marca nome={igreja.nome} className="text-lg whitespace-nowrap text-primaria" />
           </a>
-          <nav aria-label="Seções" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Seções" className="hidden items-center gap-8 lg:flex">
             {menu.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={irPara(item.id)}
-                className="rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap opacity-85 transition-opacity hover:opacity-100"
+                className="py-2 text-base font-medium whitespace-nowrap underline-offset-8 hover:underline"
               >
                 {item.nome}
               </a>
             ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link
-              to="/membro"
-              className="hidden rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap opacity-85 transition-opacity hover:opacity-100 xl:block"
-            >
+            <Link to="/membro" className="py-2 text-base font-medium whitespace-nowrap underline-offset-8 hover:underline max-xl:hidden">
               Área do membro
             </Link>
-            <a
-              href="#visite"
-              onClick={irPara('visite')}
-              className="botao hidden bg-neve text-noite group-[.nav-solida]/nav:bg-primaria group-[.nav-solida]/nav:text-sobre-primaria sm:inline-flex"
-            >
+          </nav>
+          <div className="flex items-center gap-2">
+            <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio hidden sm:inline-flex">
               Planeje sua visita
             </a>
             <button
               type="button"
-              className="grid size-11 place-items-center rounded-full lg:hidden"
+              className="grid size-11 place-items-center rounded-campo lg:hidden"
               aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={menuAberto}
               onClick={() => setMenuAberto((v) => !v)}
@@ -198,24 +176,21 @@ export default function Site() {
           </div>
         </div>
         {menuAberto && (
-          <nav
-            aria-label="Seções"
-            className="mx-4 mt-2 grid gap-1 rounded-cartao bg-superficie p-3 text-tinta shadow-flutuante entra lg:hidden"
-          >
+          <nav aria-label="Seções" className="grid gap-1 border-t border-linha bg-fundo px-4 py-3 entra lg:hidden">
             {menu.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={irPara(item.id)}
-                className="flex min-h-12 items-center rounded-campo px-4 text-lg font-medium hover:bg-superficie-2"
+                className="flex min-h-12 items-center rounded-campo px-2 text-lg font-medium hover:bg-superficie-2"
               >
                 {item.nome}
               </a>
             ))}
-            <Link to="/membro" className="flex min-h-12 items-center rounded-campo px-4 text-lg font-medium hover:bg-superficie-2">
+            <Link to="/membro" className="flex min-h-12 items-center rounded-campo px-2 text-lg font-medium hover:bg-superficie-2">
               Área do membro
             </Link>
-            <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio mt-2">
+            <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio mt-2 sm:hidden">
               Planeje sua visita
             </a>
           </nav>
@@ -223,47 +198,55 @@ export default function Site() {
       </header>
 
       <main>
-        <section id="topo" data-hero className="relative flex min-h-[100dvh] items-end overflow-hidden bg-noite text-neve">
-          <div data-hero-foto className="absolute inset-0 will-change-transform">
-            <Foto chave="culto" prioridade className="size-full" />
-          </div>
-          {/* véu para o texto ler bem sobre qualquer parte da foto */}
-          <div className="absolute inset-0 bg-linear-to-t from-noite via-noite/45 to-noite/25" />
-          <div className="absolute inset-0 bg-linear-to-r from-noite/70 to-transparent" />
-
-          <div data-hero-conteudo className="relative mx-auto w-full max-w-[1400px] px-6 pb-16 pt-32 md:px-10 md:pb-24">
-            <p data-hero-apoio className="num mb-6 flex items-center gap-3 text-sm font-medium text-neve/85">
-              <span className="h-px w-10 bg-acento-claro" aria-hidden="true" />
-              Próximo culto: {formatar.diaSemana(proxima)}, {formatar.hora(proxima)}
-            </p>
-            <h1 className="max-w-4xl text-[clamp(2.75rem,7.4vw,6.5rem)] leading-[0.98] font-semibold tracking-[-0.035em]">
+        <section id="topo" data-hero className="mx-auto grid w-full max-w-[1400px] items-center gap-10 px-6 pt-10 pb-16 md:px-10 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[11fr_9fr] lg:gap-16 lg:py-12">
+          <div>
+            <h1 className="text-[clamp(3rem,7vw,6.5rem)] leading-[0.94] font-bold tracking-[-0.04em]">
               <span className="block overflow-hidden pb-[0.08em]">
                 <span data-hero-linha className="block">
-                  Uma casa firmada
+                  Uma casa
                 </span>
               </span>
-              <span className="block overflow-hidden pb-[0.12em]">
+              <span className="block overflow-hidden pb-[0.08em]">
                 <span data-hero-linha className="block">
-                  na <em className="versiculo font-normal text-acento-claro">Palavra</em>.
+                  firmada na
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.14em]">
+                <span data-hero-linha className="block text-primaria">
+                  Palavra.
                 </span>
               </span>
             </h1>
-            <p data-hero-apoio className="mt-6 max-w-xl text-lg leading-relaxed text-neve/85 md:text-xl">
+            <p data-hero-apoio className="mt-6 max-w-lg text-lg leading-relaxed text-suave md:text-xl">
               Uma igreja de bairro, de portas abertas. Venha como está, traga a família e fique para o café.
             </p>
             <div data-hero-apoio className="mt-8 flex flex-wrap gap-3">
-              <a href="#visite" onClick={irPara('visite')} className="botao h-13 bg-neve px-7 text-base text-noite">
+              <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio h-14 px-7 text-lg">
                 Planeje sua visita
-                <ArrowRight size={18} weight="bold" />
+                <ArrowRight size={20} weight="bold" />
               </a>
-              <a
-                href="#ao-vivo"
-                onClick={irPara('ao-vivo')}
-                className="botao h-13 border border-neve/40 bg-noite/30 px-7 text-base text-neve backdrop-blur-sm hover:border-neve"
-              >
+              <a href="#ao-vivo" onClick={irPara('ao-vivo')} className="botao botao-contorno h-14 px-7 text-lg">
                 Assistir ao vivo
               </a>
             </div>
+          </div>
+
+          {/* fotos de dia, inteiras: quem chega vê gente, não um palco */}
+          <div className="relative pb-[14%] pl-[10%]">
+            <div data-hero-foto>
+              <Foto chave="recepcao" prioridade proporcao="4/5" className="rounded-cartao" />
+            </div>
+            <div data-hero-menor className="absolute bottom-0 left-0 w-[46%]">
+              <div data-hero-foto className="rounded-cartao bg-fundo p-2">
+                <Foto chave="criancas" prioridade proporcao="1/1" className="rounded-campo" />
+              </div>
+            </div>
+            <p data-hero-selo className="num absolute top-6 right-0 rounded-l-campo bg-acento-claro px-5 py-4 text-noite md:top-10">
+              <span className="block text-sm font-semibold">Próximo culto</span>
+              <span className="block text-2xl leading-tight font-bold first-letter:uppercase md:text-3xl">
+                {formatar.diaSemana(proxima)}, {formatar.hora(proxima)}
+              </span>
+            </p>
           </div>
         </section>
 

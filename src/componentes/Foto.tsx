@@ -18,7 +18,7 @@ export function Foto({ chave, alt, proporcao, className = '', classeImagem = '',
   const foto = useImagem(chave)
   return (
     <div
-      className={`relative overflow-hidden bg-noite-2 ${className}`}
+      className={`relative overflow-hidden bg-superficie-2 ${className}`}
       style={proporcao ? { aspectRatio: proporcao } : undefined}
     >
       {foto.src && <img

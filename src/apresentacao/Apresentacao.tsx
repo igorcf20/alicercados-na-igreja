@@ -70,7 +70,7 @@ export default function Apresentacao() {
       <main>
         <section className={`${container} grid items-center gap-12 pt-10 pb-20 md:pt-16 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pb-28`}>
           <div>
-            <h1 data-abre className="text-[clamp(2.5rem,5.2vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
+            <h1 data-abre className="text-[clamp(2.75rem,5.6vw,5rem)] leading-[0.96] font-bold tracking-[-0.04em] text-balance">
               O sistema da sua igreja, do site ao telão.
             </h1>
             <p data-abre className="mt-6 max-w-lg text-lg leading-relaxed text-suave md:text-xl">
@@ -112,17 +112,17 @@ export default function Apresentacao() {
               </div>
             </article>
 
-            <article data-revela className="flex flex-col overflow-hidden rounded-cartao bg-primaria-forte text-neve lg:col-span-5">
+            <article data-revela className="flex flex-col overflow-hidden rounded-cartao bg-acento-claro text-noite lg:col-span-5">
               <div className="p-6 md:p-10">
                 <h3 className="text-2xl font-semibold md:text-3xl">Portal do membro</h3>
-                <p className="mt-2 max-w-md leading-relaxed text-neve/75">Feito para o celular: escala da semana, Bíblia, devocionais, inscrições e avisos. Cada pessoa vê os eventos dos grupos de que faz parte.</p>
-                <Link to="/membro" className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-acento-claro">
+                <p className="mt-2 max-w-md leading-relaxed text-noite/80">Feito para o celular: escala da semana, Bíblia, devocionais, inscrições e avisos. Cada pessoa vê os eventos dos grupos de que faz parte.</p>
+                <Link to="/membro" className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-noite underline underline-offset-4">
                   Abrir o portal <ArrowUpRight size={16} weight="bold" />
                 </Link>
               </div>
               <div className="mt-auto flex justify-center gap-4 px-6 md:px-10">
-                <img src="/prints/membro.jpg" alt="Início do portal no celular: saudação, banner e escala da semana" width={390} height={844} loading="lazy" decoding="async" className="aspect-[390/700] h-auto w-[46%] max-w-56 object-cover object-top rounded-t-cartao border border-b-0 border-neve/15" />
-                <img src="/prints/biblia.jpg" alt="Leitor da Bíblia no celular, com um versículo destacado" width={390} height={844} loading="lazy" decoding="async" className="mt-10 aspect-[390/700] h-auto w-[46%] max-w-56 object-cover object-top rounded-t-cartao border border-b-0 border-neve/15" />
+                <img src="/prints/membro.jpg" alt="Início do portal no celular: saudação, banner e escala da semana" width={390} height={844} loading="lazy" decoding="async" className="aspect-[390/700] h-auto w-[46%] max-w-56 object-cover object-top rounded-t-cartao border border-b-0 border-noite/15" />
+                <img src="/prints/biblia.jpg" alt="Leitor da Bíblia no celular, com um versículo destacado" width={390} height={844} loading="lazy" decoding="async" className="mt-10 aspect-[390/700] h-auto w-[46%] max-w-56 object-cover object-top rounded-t-cartao border border-b-0 border-noite/15" />
               </div>
             </article>
 

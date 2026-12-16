@@ -24,7 +24,7 @@ O evento criado no painel aparece no site, abre inscrição no portal e entra na
 
 Endereço na demonstração: `/igreja`
 
-- Abertura com foto do culto, horários e o próximo culto calculado sozinho.
+- Abertura clara, com fotos da igreja, horários e o próximo culto calculado sozinho.
 - Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
 - Transmissão ao vivo e versículo do dia.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.

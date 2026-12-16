@@ -1,37 +1,39 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/newsreader/wght-italic.css';
 
 /*
   Sistema visual do Alicerçados na Igreja.
-  Regras fixas: espaços em múltiplos de 4/8, botões em pílula, cartões com raio 20,
-  campos com raio 12, uma cor de destaque (ouro) usada com parcimônia.
+  Regras fixas: espaços em múltiplos de 4/8; cantos discretos (cartões 14, botões e campos 10);
+  cor chapada, sem véus nem degradês; petróleo como cor da casa e amarelo sol como único destaque.
+  Títulos em Bricolage Grotesque, texto em Hanken Grotesk, serifa só na leitura da Bíblia.
   Todas as cores passam por variáveis para o tema escuro trocar num só lugar.
 */
 
 @custom-variant dark (&:where([data-tema='escuro'], [data-tema='escuro'] *));
 
 :root {
-  --fundo: #f3f6f5;
-  --superficie: #fcfdfc;
-  --superficie-2: #e9efee;
-  --tinta: #0c2227;
-  --suave: #4a6166;
-  --linha: #d3dddc;
-  --primaria: #0f4c5c;
-  --primaria-forte: #0b2e36;
-  --sobre-primaria: #f3f6f5;
-  --tom: #dbe8e9;
-  --acento: #8a6417;
-  --acento-claro: #e2b866;
+  --fundo: #f5f6f2;
+  --superficie: #fefefc;
+  --superficie-2: #e9ebe5;
+  --tinta: #0e2a2f;
+  --suave: #4d6064;
+  --linha: #d6dad2;
+  --primaria: #0b5a66;
+  --primaria-forte: #083b44;
+  --sobre-primaria: #fefefc;
+  --tom: #d5e9e8;
+  --acento: #7a5600;
+  --acento-claro: #ffc531;
   --ok: #17694a;
   --ok-fundo: #dcefe6;
   --alerta: #8a5a0b;
   --alerta-fundo: #f6ead0;
   --erro: #a3312a;
   --erro-fundo: #f6dedb;
-  --sombra: 12 34 39;
+  --sombra: 14 42 47;
   color-scheme: light;
 }
 
@@ -46,8 +48,8 @@
   --primaria-forte: #051215;
   --sobre-primaria: #062a31;
   --tom: #143840;
-  --acento: #e2b866;
-  --acento-claro: #e2b866;
+  --acento: #ffc531;
+  --acento-claro: #ffc531;
   --ok: #7fd3ac;
   --ok-fundo: #12392d;
   --alerta: #ecc778;
@@ -80,19 +82,20 @@
   /* tons fixos para áreas sempre escuras (foto, palco, telão) */
   --color-noite: #071b20;
   --color-noite-2: #0b2e36;
-  --color-neve: #f3f6f5;
+  --color-neve: #fefefc;
 
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', ui-sans-serif, sans-serif;
   --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
 
-  --radius-cartao: 20px;
-  --radius-campo: 12px;
+  --radius-cartao: 14px;
+  --radius-campo: 10px;
 
   --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --shadow-cartao: 0 1px 2px rgb(var(--sombra) / 0.05), 0 12px 32px -16px rgb(var(--sombra) / 0.18);
-  --shadow-flutuante: 0 2px 4px rgb(var(--sombra) / 0.06), 0 24px 56px -20px rgb(var(--sombra) / 0.32);
+  --shadow-cartao: 0 1px 2px rgb(var(--sombra) / 0.06), 0 8px 20px -14px rgb(var(--sombra) / 0.16);
+  --shadow-flutuante: 0 2px 4px rgb(var(--sombra) / 0.06), 0 20px 44px -20px rgb(var(--sombra) / 0.28);
 }
 
 @layer base {
@@ -110,7 +113,14 @@
 
   :where(h1, h2, h3) {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+  }
+
+  /* títulos de página e de seção usam a letra de exibição; o resto da interface fica na de texto */
+  :where(h1, h2) {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 92;
+    letter-spacing: -0.025em;
   }
 
   :where(p) {
@@ -147,7 +157,7 @@
   letter-spacing: -0.005em;
 }
 
-/* Botões: sempre em pílula, resposta ao toque imediata. */
+/* Botões: retângulo de canto discreto, resposta ao toque imediata. */
 @utility botao {
   display: inline-flex;
   align-items: center;
@@ -155,7 +165,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-campo);
   font-weight: 600;
   font-size: 16px;
   line-height: 1;
@@ -231,8 +241,8 @@
   align-items: center;
   gap: 4px;
   height: 24px;
-  padding: 0 12px;
-  border-radius: 999px;
+  padding: 0 8px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
