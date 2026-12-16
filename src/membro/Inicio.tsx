@@ -1,4 +1,4 @@
-import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, X } from '@phosphor-icons/react'
+import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, UserPlus, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
@@ -217,24 +217,21 @@ export function Inicio() {
         </section>
       )}
 
-      <section aria-labelledby="t-versiculo" className="rounded-cartao bg-noite-2 p-6 text-neve md:p-8">
-        <h2 id="t-versiculo" className="text-sm font-semibold text-acento-claro">
+      <section aria-labelledby="t-versiculo" className="border-l-2 border-acento-claro py-1 pl-4">
+        <h2 id="t-versiculo" className="text-xs font-semibold text-suave">
           Versículo do dia
         </h2>
         {versiculo.estado === 'carregando' && (
-          <div className="mt-4 grid gap-3" aria-busy="true">
-            <div className="h-6 w-full rounded-campo bg-white/10" />
-            <div className="h-6 w-4/5 rounded-campo bg-white/10" />
+          <div className="mt-2 grid gap-2" aria-busy="true">
+            <div className="esqueleto h-4 w-full" />
+            <div className="esqueleto h-4 w-3/4" />
           </div>
         )}
-        {versiculo.estado === 'erro' && <p className="mt-4 text-neve/70">Não foi possível carregar o versículo agora.</p>}
+        {versiculo.estado === 'erro' && <p className="mt-1 text-sm text-suave">Não foi possível carregar o versículo agora.</p>}
         {versiculo.estado === 'pronto' && (
-          <>
-            <p className="versiculo mt-3 text-2xl leading-snug md:text-3xl">
-              {versiculo.dados.versiculos.map((v) => v.texto).join(' ')}
-            </p>
-            <p className="mt-4 text-sm font-semibold">{versiculo.dados.referencia}</p>
-          </>
+          <p className="versiculo mt-1 text-base leading-relaxed">
+            {versiculo.dados.versiculos.map((v) => v.texto).join(' ')} <span className="text-sm font-semibold whitespace-nowrap text-suave">{versiculo.dados.referencia}</span>
+          </p>
         )}
       </section>
 
@@ -264,6 +261,17 @@ export function Inicio() {
           </div>
         </section>
       )}
+
+      <Link to="/membro/convidar" className="group flex items-center gap-4 rounded-cartao bg-tom p-5 transition-colors hover:bg-acento-claro/40">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-superficie text-primaria">
+          <UserPlus size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Convide alguém para domingo</span>
+          <span className="block text-sm text-suave">Seu link e QR com endereço, horários e salas das crianças.</span>
+        </span>
+        <CaretRight size={18} className="shrink-0 text-suave transition-transform group-hover:translate-x-0.5" />
+      </Link>
 
       <section aria-labelledby="t-oracao">
         <h2 id="t-oracao" className="text-lg font-semibold">

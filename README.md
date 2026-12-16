@@ -30,7 +30,9 @@ Endereço na demonstração: `/igreja`
 
 - Abertura clara, com fotos da igreja, horários e o próximo culto calculado sozinho.
 - Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
-- Transmissão ao vivo e versículo do dia.
+- Transmissão ao vivo e versículo do dia, numa faixa discreta.
+- **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
+- **Células perto de casa:** filtro por público e por dia, só o bairro à vista (o endereço da casa fica com a liderança) e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
 - Prestação de contas resumida.
@@ -49,7 +51,7 @@ Endereço na demonstração: `/igreja`
 
 Endereço na demonstração: `/painel`
 
-- **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando à célula, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
+- **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando à célula, chamadas atrasadas), próximos sete dias, pendências de escala e visitas avisadas pelo site. Na porta, "Chegou" abre a ficha de visitante já preenchida (nome, telefone, crianças, quem convidou), e a lista "Quem mais tem convidado" mostra quem está trazendo gente.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
@@ -181,6 +183,7 @@ Pensado primeiro para o celular.
 - Eventos com inscrição e cancelamento.
 - Avisos da igreja e dos grupos da pessoa.
 - Pedidos de oração, públicos ou só para a equipe pastoral.
+- **Convide alguém:** cada membro tem um link e um QR próprios, com a mensagem pronta para o WhatsApp. Quem planeja a visita por esse link aparece para a recepção como convidado da pessoa, e o membro vê quem veio pelo convite dele.
 - Inscrições e formulários abertos pela igreja.
 - Células: a da pessoa, com próxima reunião, endereço no mapa e, para o líder, a chamada; e todas as outras, com busca por bairro e pedido para participar.
 
@@ -255,7 +258,7 @@ src/
   membro/         portal do membro
   culto/          central do operador e telão
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
-  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, escalas, rascunhos, imagens, Bíblia
+  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, escalas, visitas e convites, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
 public/
   biblia/         os 66 livros em JSON
@@ -267,7 +270,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, e as contas e alertas das escalas em `src/lib/escalas.ts`. Todas têm testes (`*.test.ts`).
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, as contas e alertas das escalas em `src/lib/escalas.ts`, e a data do próximo culto, o arquivo de agenda e os convites em `src/lib/visita.ts`. Todas têm testes (`*.test.ts`).
 
 ## O que falta
 

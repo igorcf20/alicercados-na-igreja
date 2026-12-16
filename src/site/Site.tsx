@@ -8,6 +8,7 @@ import { igreja } from '../data/igreja'
 import { gsap, MEDIA, ScrollTrigger, useGSAP } from '../lib/animar'
 import { formatar } from '../lib/datas'
 import { estadoDaTransmissao } from '../lib/igreja'
+import { CelulasPublicas } from './CelulasPublicas'
 import { Agenda, AoVivo, Contas, Destaques, Horarios, Ministerios, Rodape, VersiculoDoDia, Visite } from './secoes'
 
 const menu = [
@@ -82,7 +83,7 @@ export default function Site() {
         if (palavras.length) {
           gsap.fromTo(
             palavras,
-            { opacity: 0.16 },
+            { opacity: 0.35 },
             {
               opacity: 1,
               ease: 'none',
@@ -257,6 +258,7 @@ export default function Site() {
         <Agenda />
         <Ministerios />
         <Contas />
+        <CelulasPublicas />
         <Visite />
       </main>
       <Rodape />

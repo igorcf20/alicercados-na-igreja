@@ -6,6 +6,7 @@ import { Avatar } from '../componentes/ui'
 import { EU, igreja } from '../data/igreja'
 import { useAvisos, useMembros } from '../lib/dados'
 import { Avisos } from './Avisos'
+import { Convidar } from './Convidar'
 import { Biblia } from './Biblia'
 import { Devocionais } from './Devocionais'
 import { Inicio } from './Inicio'
@@ -85,6 +86,7 @@ export default function Membro() {
             <Route path="inscricoes" element={<Inscricoes />} />
             <Route path="eventos/:id" element={<EventoDoMembro />} />
             <Route path="avisos" element={<Avisos />} />
+            <Route path="convidar" element={<Convidar />} />
             <Route path="formularios" element={<FormulariosDoMembro />} />
             <Route path="formularios/:id" element={<FormularioDoMembro />} />
             <Route path="grupo" element={<MeuGrupo />} />

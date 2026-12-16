@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, BellRinging, BellSimple, Check, MapPin, Play } from '@phosphor-icons/react'
-import { useId, useState } from 'react'
+import { ArrowRight, ArrowUpRight, BellRinging, BellSimple, MapPin, Play } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
 import { Marca } from '../componentes/Marca'
@@ -12,6 +12,7 @@ import { formatar, relativo } from '../lib/datas'
 import { reais, reaisCurto } from '../lib/dinheiro'
 import { contagem, estadoDaTransmissao, mesFechado, referenciaDoDia, useAgora, usePassagem } from '../lib/igreja'
 import { CreditoKodemi } from '../componentes/Credito'
+import { PlanejarVisita } from './PlanejarVisita'
 
 const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
@@ -38,26 +39,21 @@ export function Horarios() {
 export function VersiculoDoDia() {
   const carga = usePassagem(referenciaDoDia())
   return (
-    <section data-versiculo className="bg-acento-claro py-20 text-noite md:py-28" aria-labelledby="titulo-versiculo">
-      <div className={`${container} max-w-5xl`}>
-        <h2 id="titulo-versiculo" className="font-sans text-base font-semibold tracking-normal">
+    <section data-versiculo className="border-y border-linha py-10 md:py-12" aria-labelledby="titulo-versiculo">
+      <div className={`${container} grid gap-3 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-10`}>
+        <h2 id="titulo-versiculo" className="text-sm font-semibold text-suave md:pt-1.5">
           Versículo do dia
         </h2>
         {carga.estado === 'carregando' && (
-          <div className="mt-8 grid gap-4" aria-busy="true">
-            <div className="esqueleto h-10 w-full" />
-            <div className="esqueleto h-10 w-11/12" />
-            <div className="esqueleto h-10 w-2/3" />
+          <div className="grid max-w-3xl gap-2" aria-busy="true">
+            <div className="esqueleto h-6 w-full" />
+            <div className="esqueleto h-6 w-2/3" />
           </div>
         )}
-        {carga.estado === 'erro' && (
-          <p className="mt-8 text-lg">
-            Não foi possível carregar o versículo agora. Recarregue a página para tentar de novo.
-          </p>
-        )}
+        {carga.estado === 'erro' && <p className="text-suave">Não foi possível carregar o versículo agora.</p>}
         {carga.estado === 'pronto' && (
-          <figure className="mt-8">
-            <blockquote className="font-display text-[clamp(1.75rem,4vw,3.5rem)] leading-[1.12] font-semibold tracking-[-0.025em]">
+          <figure className="max-w-3xl">
+            <blockquote className="versiculo text-lg leading-relaxed text-tinta md:text-xl">
               {carga.dados.versiculos
                 .map((v) => v.texto)
                 .join(' ')
@@ -68,14 +64,11 @@ export function VersiculoDoDia() {
                   </span>
                 ))}
             </blockquote>
-            <figcaption className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <span className="text-lg font-semibold">{carga.dados.referencia}</span>
-              <Link
-                to="/membro/biblia"
-                className="inline-flex items-center gap-1.5 text-base font-semibold underline decoration-noite/30 underline-offset-4 hover:decoration-noite"
-              >
-                Ler o capítulo inteiro
-                <ArrowUpRight size={16} weight="bold" />
+            <figcaption className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <span className="font-semibold">{carga.dados.referencia}</span>
+              <Link to="/membro/biblia" className="inline-flex min-h-11 items-center gap-1 font-medium text-primaria underline decoration-linha underline-offset-4">
+                Ler o capítulo
+                <ArrowUpRight size={14} weight="bold" />
               </Link>
             </figcaption>
           </figure>
@@ -326,29 +319,7 @@ export function Contas() {
   )
 }
 
-type Visita = { nome: string; culto: string; pessoas: number }
-
 export function Visite() {
-  const [visitas, setVisitas] = useArmazem<Visita[]>('visitas', [])
-  const [enviada, setEnviada] = useState<Visita | null>(null)
-  const [erro, setErro] = useState('')
-  const id = useId()
-  const opcoes = igreja.cultos.map((c) => `${c.dia}, ${c.hora} · ${c.nome}`)
-
-  const enviar = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const dados = new FormData(e.currentTarget)
-    const nome = String(dados.get('nome') ?? '').trim()
-    if (nome.length < 2) {
-      setErro('Escreva o seu nome para a recepção saber quem esperar.')
-      return
-    }
-    const visita = { nome, culto: String(dados.get('culto')), pessoas: Number(dados.get('pessoas')) || 1 }
-    setVisitas([...visitas, visita])
-    setEnviada(visita)
-    setErro('')
-  }
-
   return (
     <section id="visite" className="pb-24 md:pb-36" aria-labelledby="titulo-visite">
       <div className={`${container} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
@@ -377,76 +348,7 @@ export function Visite() {
             {igreja.endereco}, {igreja.bairro}
           </p>
 
-          {enviada ? (
-            <div className="cartao mt-8 p-6 entra" role="status">
-              <span className="grid size-11 place-items-center rounded-full bg-ok-fundo text-ok">
-                <Check size={22} weight="bold" />
-              </span>
-              <h3 className="mt-4 text-2xl font-semibold">Combinado, {enviada.nome.split(' ')[0]}.</h3>
-              <p className="mt-2 leading-relaxed text-suave">
-                A recepção espera {enviada.pessoas === 1 ? 'você' : `vocês ${enviada.pessoas}`} no culto de{' '}
-                {enviada.culto.split(' · ')[0].toLowerCase()}. Chegue 15 minutos antes para o café.
-              </p>
-              <button type="button" onClick={() => setEnviada(null)} className="botao botao-contorno mt-6">
-                Avisar outra visita
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={enviar} noValidate className="mt-8 grid gap-5">
-              <div className="grid gap-2">
-                <label htmlFor={`${id}-nome`} className="text-sm font-medium">
-                  Seu nome
-                </label>
-                <input
-                  id={`${id}-nome`}
-                  name="nome"
-                  autoComplete="name"
-                  className="campo"
-                  aria-invalid={!!erro}
-                  aria-describedby={erro ? `${id}-erro` : undefined}
-                />
-                {erro && (
-                  <p id={`${id}-erro`} className="text-sm text-erro">
-                    {erro}
-                  </p>
-                )}
-              </div>
-              <div className="grid gap-5 sm:grid-cols-[1fr_120px]">
-                <div className="grid gap-2">
-                  <label htmlFor={`${id}-culto`} className="text-sm font-medium">
-                    Qual culto
-                  </label>
-                  <select id={`${id}-culto`} name="culto" className="campo">
-                    {opcoes.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid gap-2">
-                  <label htmlFor={`${id}-pessoas`} className="text-sm font-medium">
-                    Pessoas
-                  </label>
-                  <input
-                    id={`${id}-pessoas`}
-                    name="pessoas"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={20}
-                    defaultValue={2}
-                    className="campo num"
-                  />
-                </div>
-              </div>
-              <button type="submit" className="botao botao-cheio h-13 text-base">
-                Planeje sua visita
-                <ArrowRight size={18} weight="bold" />
-              </button>
-              <p className="text-sm text-suave">
-                Na demonstração, o aviso fica guardado só neste navegador e aparece no painel de gestão.
-              </p>
-            </form>
-          )}
+          <PlanejarVisita />
         </div>
       </div>
     </section>

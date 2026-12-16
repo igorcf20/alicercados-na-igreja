@@ -19,6 +19,7 @@ import {
   type Resposta,
 } from '../data/igreja'
 import { useArmazem } from './armazem'
+import type { Visita } from './visita'
 import { formulariosIniciais, respostasIniciais, type Formulario, type RespostaDeFormulario } from './formularios'
 import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PedidoDeCelula, type PequenoGrupo } from './grupos'
 import { diasDesde, recebe } from './avisos'
@@ -365,6 +366,23 @@ export function useVisitantes() {
   }
 }
 
-export type Visita = { nome: string; culto: string; pessoas: number }
+export type { Visita } from './visita'
 export const useVisitas = () => useArmazem<Visita[]>('visitas', [])[0]
 export const useAgendaDeVisitas = () => useArmazem<Visita[]>('visitas', [])
+
+/** Avisos de visita feitos no site: a recepção marca quem chegou e abre a ficha de visitante. */
+export function useVisitasAvisadas() {
+  const [visitas, setVisitas] = useArmazem<Visita[]>('visitas', [])
+  const comId = visitas.map((v, i) => ({ ...v, id: v.id ?? `antiga-${i}` }))
+  return {
+    visitas: comId,
+    avisar: (v: Omit<Visita, 'id' | 'em'>) => {
+      const nova: Visita = { ...v, id: `vis-${Date.now()}`, em: new Date().toISOString() }
+      setVisitas((l) => [...l, nova])
+      return nova
+    },
+    chegou: (id: string, visitante: string) => setVisitas((l) => l.map((v, i) => ((v.id ?? `antiga-${i}`) === id ? { ...v, chegou: visitante } : v))),
+    remover: (id: string) => setVisitas((l) => l.filter((v, i) => (v.id ?? `antiga-${i}`) !== id)),
+    restaurar: (v: Visita) => setVisitas((l) => [...l, v]),
+  }
+}

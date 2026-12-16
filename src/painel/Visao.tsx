@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Avatar, Etiqueta } from '../componentes/ui'
 import { useToque } from '../componentes/Toque'
 import { financas } from '../data/igreja'
-import { useCriancas, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos, useVisitantes, useVisitas } from '../lib/dados'
+import { useCriancas, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos, useVisitantes } from '../lib/dados'
 import { alerta } from '../lib/visitantes'
 import { presentes } from '../lib/criancas'
 import { diasEntre, formatar, relativo, saudacao } from '../lib/datas'
@@ -11,6 +11,7 @@ import { numero, reaisCurto } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
 import { GraficoMeses } from './GraficoMeses'
 import { resumoDoGrupo } from '../lib/grupos'
+import { VisitasAvisadas } from './VisitasAvisadas'
 
 /** Presença nos cultos de domingo das últimas oito semanas (dados de demonstração). */
 const presenca = [188, 203, 197, 214, 209, 221, 206, 218]
@@ -32,7 +33,6 @@ export function Visao() {
   const { membros, porId } = useMembros()
   const { escalas } = useEscalas()
   const { eventos } = useEventos()
-  const visitas = useVisitas()
   const avisar = useToque()
   const hoje = new Date()
   const { pedidos } = usePedidos()
@@ -231,31 +231,7 @@ export function Visao() {
             )}
           </section>
 
-          <section aria-labelledby="t-visitas">
-            <h2 id="t-visitas" className="flex items-center gap-2 text-xl font-semibold">
-              <HandWaving size={22} className="text-acento" /> Visitas avisadas
-            </h2>
-            {visitas.length === 0 ? (
-              <p className="mt-3 text-base leading-relaxed text-suave">
-                Ninguém avisou visita ainda. Os avisos feitos no{' '}
-                <Link to="/igreja#visite" className="font-medium text-primaria underline decoration-linha underline-offset-4">
-                  site público
-                </Link>{' '}
-                aparecem aqui.
-              </p>
-            ) : (
-              <ul className="mt-3 grid gap-2">
-                {visitas.map((v, i) => (
-                  <li key={i} className="flex items-baseline justify-between gap-3 text-base">
-                    <span className="font-medium">{v.nome}</span>
-                    <span className="num truncate text-sm text-suave">
-                      {v.pessoas} {v.pessoas === 1 ? 'pessoa' : 'pessoas'} · {v.culto.split(' · ')[0]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <VisitasAvisadas />
 
           <section aria-labelledby="t-niver">
             <h2 id="t-niver" className="flex items-center gap-2 text-xl font-semibold">
