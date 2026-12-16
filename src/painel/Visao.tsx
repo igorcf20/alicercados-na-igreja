@@ -58,13 +58,13 @@ export function Visao() {
       para: '/painel/grupos',
       Icone: HouseLine,
       valor: resumos.reduce((t, r) => t + r.sumidos.length, 0),
-      texto: (n: number) => (n === 1 ? 'pessoa com 3 ou mais faltas seguidas no grupo' : 'pessoas com 3 ou mais faltas seguidas no grupo'),
+      texto: (n: number) => (n === 1 ? 'pessoa com 3 ou mais faltas seguidas na célula' : 'pessoas com 3 ou mais faltas seguidas na célula'),
     },
     {
       para: '/painel/grupos',
       Icone: HouseLine,
       valor: resumos.filter((r) => r.pendente).length,
-      texto: (n: number) => (n === 1 ? 'grupo com chamada pendente' : 'grupos com chamada pendente'),
+      texto: (n: number) => (n === 1 ? 'célula com chamada pendente' : 'células com chamada pendente'),
     },
     {
       para: '/painel/formularios',

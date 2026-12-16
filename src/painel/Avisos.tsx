@@ -32,7 +32,7 @@ export function AvisosPainel() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold md:text-4xl">Avisos</h1>
-          <p className="mt-1 max-w-2xl text-suave">Recados que chegam ao portal de cada pessoa. Escolha a igreja toda ou só alguns grupos: líderes, voluntários, um pequeno grupo.</p>
+          <p className="mt-1 max-w-2xl text-suave">Recados que chegam ao portal de cada pessoa. Escolha a igreja toda ou só alguns grupos: líderes, voluntários, uma célula.</p>
         </div>
         <Link to="/painel/avisos/novo" className="botao botao-cheio">
           <Plus size={18} weight="bold" /> Novo aviso
@@ -187,7 +187,7 @@ export function AvisoForm() {
           <div className="grid gap-2 sm:grid-cols-3">{GRUPOS.map((g) => caixa(f.publico.acesso.includes(g.id), g.nome, g.nota, () => alternar('acesso', g.id as GrupoId)))}</div>
         </fieldset>
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-medium">Pequenos grupos</legend>
+          <legend className="mb-2 text-sm font-medium">Células</legend>
           <div className="grid gap-2 sm:grid-cols-2">{grupos.map((g) => caixa(f.publico.pequenos.includes(g.nome), g.nome, g.local.split(',')[0], () => alternar('pequenos', g.nome)))}</div>
         </fieldset>
         <div className="flex flex-wrap items-center gap-3 rounded-campo bg-superficie-2 px-4 py-3" aria-live="polite">

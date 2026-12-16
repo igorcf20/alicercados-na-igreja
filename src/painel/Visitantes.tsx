@@ -544,7 +544,7 @@ function ProximoPasso({ v, compacto }: { v: Visitante; compacto?: boolean }) {
               avancar(v.id)
               feito('Contato registrado')
             } else if (v.etapa === 'voltou') {
-              if (!escolha) return setErro('Escolha o pequeno grupo.')
+              if (!escolha) return setErro('Escolha a célula.')
               noCadastro({ grupo: escolha })
               avancar(v.id)
               feito(`${primeiroNome(v.nome)} agora está no grupo ${escolha}`, false)
@@ -575,7 +575,7 @@ function ProximoPasso({ v, compacto }: { v: Visitante; compacto?: boolean }) {
             </>
           )}
           {v.etapa === 'voltou' && (
-            <Campo rotulo="Pequeno grupo" id={`${id}-grupo`}>
+            <Campo rotulo="Célula" id={`${id}-grupo`}>
               <select id={`${id}-grupo`} data-foco-inicial value={escolha} onChange={(e) => setEscolha(e.target.value)} className="campo">
                 <option value="">Escolha um grupo</option>
                 {grupos.map((g) => (

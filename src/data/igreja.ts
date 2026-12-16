@@ -40,7 +40,7 @@ export const fotos: Record<ChaveFoto, { src: string; alt: string }> = {
   criancas: { src: '/fotos/criancas.jpg', alt: 'Crianças desenhando à mesa com a professora' },
   jovens: { src: '/fotos/jovens.jpg', alt: 'Jovens sentados em roda no gramado com um violão' },
   acao: { src: '/fotos/acao.jpg', alt: 'Voluntários montando cestas básicas' },
-  celula: { src: '/fotos/celula.jpg', alt: 'Pequeno grupo estudando a Bíblia numa sala de estar' },
+  celula: { src: '/fotos/celula.jpg', alt: 'Célula estudando a Bíblia numa sala de estar' },
   recepcao: { src: '/fotos/recepcao.jpg', alt: 'Equipe de recepção cumprimentando uma família na entrada' },
   devocional: { src: '/fotos/devocional.jpg', alt: 'Bíblia aberta sobre a mesa ao lado de uma xícara de café' },
   batismo: { src: '/fotos/batismo.jpg', alt: 'Batismo nas águas de um rio, com a família aplaudindo na margem' },
@@ -353,7 +353,7 @@ export const bannersIniciais: Banner[] = [
   },
   {
     id: 'grupos',
-    titulo: 'Encontre um pequeno grupo',
+    titulo: 'Encontre uma célula',
     texto: 'Há grupos nas casas em quatro regiões da cidade, às terças e quintas.',
     imagem: 'celula',
     rotulo: 'Ver os grupos',
@@ -602,7 +602,7 @@ export const avisosIniciais: Aviso[] = [
   },
   {
     id: 'a4',
-    titulo: 'Pedido de oração do seu pequeno grupo',
+    titulo: 'Pedido de oração da sua célula',
     texto: 'Noemi pediu oração pelo pai, que começa a fisioterapia na segunda-feira.',
     diasAtras: 3,
     tipo: 'oracao',

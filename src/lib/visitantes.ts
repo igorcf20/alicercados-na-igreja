@@ -10,7 +10,7 @@ export const ETAPAS = [
   { id: 'visitou', nome: 'Primeira visita', acao: 'Registrar contato' },
   { id: 'contato', nome: 'Contato feito', acao: 'Voltou à igreja' },
   { id: 'voltou', nome: 'Voltou', acao: 'Pôr num grupo' },
-  { id: 'grupo', nome: 'Num pequeno grupo', acao: 'Inscrever na classe' },
+  { id: 'grupo', nome: 'Numa célula', acao: 'Inscrever na classe' },
   { id: 'classe', nome: 'Classe de novos membros', acao: 'Receber como membro' },
   { id: 'membro', nome: 'Membro', acao: '' },
 ] as const
@@ -19,7 +19,7 @@ export type EtapaId = (typeof ETAPAS)[number]['id']
 
 export const COMO_CONHECEU = ['Convite de alguém', 'Redes sociais', 'Passou em frente', 'Pesquisa na internet', 'Site da igreja', 'Evento da igreja', 'Outro'] as const
 
-export const INTERESSES = ['Pequeno grupo', 'Batismo', 'Ministério infantil', 'Jovens', 'Estudo bíblico', 'Aconselhamento', 'Servir num ministério'] as const
+export const INTERESSES = ['Célula', 'Batismo', 'Ministério infantil', 'Jovens', 'Estudo bíblico', 'Aconselhamento', 'Servir num ministério'] as const
 
 export const ESTADOS_CIVIS = ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)'] as const
 
@@ -182,7 +182,7 @@ export function visitantesIniciais(hoje = new Date()): Visitante[] {
       observacoes: 'Veio sozinha ao culto de domingo à noite. Mora no Setor Sul.',
       bairro: 'Setor Sul',
       estadoCivil: 'Solteiro(a)',
-      interesses: ['Pequeno grupo', 'Jovens'],
+      interesses: ['Célula', 'Jovens'],
       melhorHorario: 'Depois das 18h',
     }),
     v('v2', 'Wesley Prado', '(00) 90000-5290', 1, 'Convite de alguém', [['visitou', 1]], {
@@ -203,7 +203,7 @@ export function visitantesIniciais(hoje = new Date()): Visitante[] {
         { nome: 'Sofia Batista', parentesco: 'Filho(a)', idade: '6 anos' },
         { nome: 'Davi Batista', parentesco: 'Filho(a)', idade: '3 anos' },
       ],
-      interesses: ['Ministério infantil', 'Pequeno grupo'],
+      interesses: ['Ministério infantil', 'Célula'],
       melhorHorario: 'Sábado de manhã',
       proximoContato: { dia: dia(0, hoje), texto: 'Mandar o endereço do grupo da Vila Nova' },
       notas: [{ em: em(7, hoje), texto: 'Liguei na terça. Gostaram da sala das crianças e pensam em voltar no domingo.', tipo: 'ligacao', autor: '9' }],
@@ -219,7 +219,7 @@ export function visitantesIniciais(hoje = new Date()): Visitante[] {
       membro: '27',
       convidadoPor: 'Caio Brandão',
       bairro: 'Centro',
-      interesses: ['Jovens', 'Pequeno grupo', 'Servir num ministério'],
+      interesses: ['Jovens', 'Célula', 'Servir num ministério'],
       presencas: [dia(21, hoje), dia(14, hoje), dia(7, hoje)],
       notas: [
         { em: em(28, hoje), texto: 'Conversamos depois do culto. Trabalha perto da igreja e gosta de música.', tipo: 'conversa', autor: '8' },

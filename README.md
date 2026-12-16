@@ -47,12 +47,12 @@ Endereço na demonstração: `/igreja`
 
 Endereço na demonstração: `/painel`
 
-- **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando ao grupo, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
+- **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando à célula, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
-- **Membros:** lista com busca, ficha completa de cada pessoa e cadastro em página própria.
+- **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
 - **Escalas:** quem serve em cada culto e quem ainda não confirmou.
-- **Pequenos grupos:** cada grupo com líder, dia, endereço, chamada e frequência. Avisa quem faltou a três reuniões seguidas.
+- **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
 - **Ministério infantil:** entrada das crianças com código da família, salas por idade, alergias à vista e saída só com o código.
 - **Formulários:** a igreja monta as perguntas, publica no site ou no portal e vê as respostas, com resumo e planilha.
@@ -78,25 +78,39 @@ Pessoas, eventos, banners e páginas de ministério são preenchidos em páginas
 
 Eventos e ministérios aceitam foto de capa e galeria. As fotos podem ser enviadas do aparelho ou escolhidas na biblioteca da igreja. As enviadas são reduzidas antes de guardar, para não pesar.
 
-| Ficha do membro | Banners e páginas do site |
+#### Membros
+
+A lista mostra quantos são membros, congregados e visitantes, filtra por situação e por célula, busca por nome, célula ou ministério e baixa a planilha com o que estiver filtrado. No topo ficam os aniversários do mês, com o WhatsApp à mão para dar os parabéns. No celular, a lista vira cartões.
+
+A ficha de cada pessoa reúne a célula e a presença nas últimas reuniões, as escalas da semana, os eventos reservados que ela vê, os pedidos de oração, as crianças de quem é responsável, os ministérios e as células que lidera. Ligar, WhatsApp e e-mail ficam no topo. Remover do cadastro pede confirmação e pode ser desfeito.
+
+| Membros e aniversários do mês | Ficha do membro |
 | --- | --- |
-| ![Ficha de um membro](public/prints/membro-ficha.jpg) | ![Gestão dos banners](public/prints/banners.jpg) |
+| ![Lista de membros com os aniversários do mês](public/prints/membros.jpg) | ![Ficha de um membro](public/prints/membro-ficha.jpg) |
+
+![Gestão dos banners](public/prints/banners.jpg)
 
 | Escalas | Finanças |
 | --- | --- |
 | ![Escalas](public/prints/escalas.jpg) | ![Finanças](public/prints/financas.jpg) |
 
-#### Pequenos grupos e chamada
+#### Células e chamada
 
-Cada grupo tem líder, dia, horário e endereço. O líder faz a chamada pelo celular, no portal, durante a reunião: marca quem veio, soma visitantes e deixa uma observação. No painel, a liderança vê a presença média de cada grupo, as reuniões sem chamada e, em destaque, quem faltou a três reuniões seguidas ou mais, com o telefone à mão para uma ligação.
+Cada célula tem foto de capa, líder e colíder, dia, horário, endereço, bairro, quem recebe a reunião e para quem ela é (famílias, jovens, casais...). Também diz se está recebendo gente nova. A lista do painel mostra os números gerais, busca por nome, bairro, líder ou público e filtra pelo dia da reunião. A página da célula abre o endereço no mapa, liga ou chama o líder no WhatsApp, mostra quem participa (com a presença de cada um) e permite pôr ou tirar alguém, com desfazer.
 
-| Grupos e quem está faltando | Chamada de uma reunião |
+O líder faz a chamada pelo celular, no portal, durante a reunião: marca quem veio, soma visitantes e deixa uma observação. No painel, a liderança vê a presença média, as reuniões sem chamada e, em destaque, quem faltou a três reuniões seguidas ou mais, com o telefone à mão para uma ligação.
+
+No portal, o membro vê todas as células e pede para participar de uma com um recado para o líder. O pedido chega ao painel; aceitar já muda a célula no cadastro da pessoa. Excluir uma célula pede confirmação, diz quantas pessoas ficarão sem célula e pode ser desfeito.
+
+| Células, pedidos e quem está faltando | Página da célula |
 | --- | --- |
-| ![Lista de pequenos grupos](public/prints/grupos.jpg) | ![Chamada de um grupo no painel](public/prints/grupo-chamada.jpg) |
+| ![Lista de células com os pedidos para participar](public/prints/grupos.jpg) | ![Página de uma célula com mapa, líder e frequência](public/prints/grupo.jpg) |
+
+![Chamada de uma célula no painel](public/prints/grupo-chamada.jpg)
 
 #### Visitantes até virarem membros
 
-Quem visita entra numa trilha de seis passos: primeira visita, contato feito, voltou à igreja, num pequeno grupo, classe de novos membros e membro. A secretaria vê todos num quadro por etapa ou numa lista, com busca por nome, bairro ou telefone, filtro por responsável e por como a pessoa conheceu a igreja, e baixa tudo numa planilha para o Excel. No topo ficam os números do mês (quantos visitaram, quantos voltaram, quantos viraram membros), quem precisa de alguém agora e os contatos marcados para os próximos dias.
+Quem visita entra numa trilha de seis passos: primeira visita, contato feito, voltou à igreja, numa célula, classe de novos membros e membro. A secretaria vê todos num quadro por etapa ou numa lista, com busca por nome, bairro ou telefone, filtro por responsável e por como a pessoa conheceu a igreja, e baixa tudo numa planilha para o Excel. No topo ficam os números do mês (quantos visitaram, quantos voltaram, quantos viraram membros), quem precisa de alguém agora e os contatos marcados para os próximos dias.
 
 A ficha de cada visitante reúne:
 
@@ -104,8 +118,8 @@ A ficha de cada visitante reúne:
 - **Próximo contato:** dia e o que fazer. Atrasou, vira alerta na lista.
 - **Histórico:** ligações, mensagens, visitas em casa, conversas e anotações, com quem registrou. Registrar o primeiro contato já avança a etapa.
 - **Presenças no culto:** cada vez que a pessoa veio, contando a primeira visita.
-- **Família e interesses:** quem veio junto (cônjuge, filhos, amigos), bairro, idade, interesses como batismo ou pequeno grupo, e pedido de oração.
-- **Etapas:** avança com o botão do próximo passo; uma etapa marcada por engano pode ser desfeita pela trilha. Ao entrar num pequeno grupo, a pessoa passa a constar no cadastro e na chamada do grupo; ao ser recebida como membro, o cadastro muda sozinho.
+- **Família e interesses:** quem veio junto (cônjuge, filhos, amigos), bairro, idade, interesses como batismo ou célula, e pedido de oração.
+- **Etapas:** avança com o botão do próximo passo; uma etapa marcada por engano pode ser desfeita pela trilha. Ao entrar numa célula, a pessoa passa a constar no cadastro e na chamada da célula; ao ser recebida como membro, o cadastro muda sozinho.
 
 Quem marcou a visita pelo site aparece numa lista própria e, no domingo, um toque em "Chegou ao culto" já abre a ficha. Encerrar o acompanhamento guarda o motivo; excluir a ficha pede confirmação e pode ser desfeito na hora.
 
@@ -125,7 +139,7 @@ Na recepção, a equipe procura a família pelo nome da criança, do responsáve
 
 #### Avisos por grupo
 
-O aviso pode ir para a igreja toda ou só para quem está em certos grupos: membros, líderes, voluntários ou um pequeno grupo. Enquanto escreve, a secretaria vê quantas pessoas vão receber e como o aviso aparece no celular. No portal, cada pessoa vê só os avisos dela.
+O aviso pode ir para a igreja toda ou só para quem está em certos grupos: membros, líderes, voluntários ou uma célula. Enquanto escreve, a secretaria vê quantas pessoas vão receber e como o aviso aparece no celular. No portal, cada pessoa vê só os avisos dela.
 
 ![Novo aviso para os voluntários, com o alcance e a prévia](public/prints/aviso-novo.jpg)
 
@@ -149,22 +163,24 @@ Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
-- Início com a escala da semana, banners, o pequeno grupo da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
+- Início com a escala da semana, banners, a célula da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
 - Devocionais com passagem, anotação pessoal e marcação de leitura.
 - Eventos com inscrição e cancelamento.
 - Avisos da igreja e dos grupos da pessoa.
 - Pedidos de oração, públicos ou só para a equipe pastoral.
 - Inscrições e formulários abertos pela igreja.
-- Pequeno grupo: próxima reunião, endereço e, para o líder, a chamada.
+- Células: a da pessoa, com próxima reunião, endereço no mapa e, para o líder, a chamada; e todas as outras, com busca por bairro e pedido para participar.
 
 | Início | Bíblia | Eventos |
 | --- | --- | --- |
 | ![Início do portal](public/prints/membro.jpg) | ![Leitor da Bíblia](public/prints/biblia.jpg) | ![Eventos no portal](public/prints/eventos-celular.jpg) |
 
-| Chamada pelo líder | Formulário no celular |
-| --- | --- |
-| ![Chamada do pequeno grupo no celular](public/prints/chamada-celular.jpg) | ![Formulário de pedido de visita no celular](public/prints/formulario-celular.jpg) |
+| Células perto de casa | Pedido para participar | Chamada pelo líder |
+| --- | --- | --- |
+| ![Lista de células no celular](public/prints/celulas-celular.jpg) | ![Página de uma célula com o pedido para participar](public/prints/celula-celular.jpg) | ![Chamada da célula no celular](public/prints/chamada-celular.jpg) |
+
+![Formulário de pedido de visita no celular](public/prints/formulario-celular.jpg)
 
 ### 4. Central de culto
 

@@ -30,7 +30,7 @@ const itens = [
   { para: '/painel/escalas', nome: 'Escalas', Icone: UserList },
   { para: '/painel/membros', nome: 'Membros', Icone: UsersThree },
   { para: '/painel/visitantes', nome: 'Visitantes', Icone: HandWaving },
-  { para: '/painel/grupos', nome: 'Grupos', Icone: HouseLine },
+  { para: '/painel/grupos', nome: 'Células', Icone: HouseLine },
   { para: '/painel/criancas', nome: 'Crianças', Icone: Baby },
   { para: '/painel/oracao', nome: 'Oração', Icone: HandsPraying },
   { para: '/painel/formularios', nome: 'Formulários', Icone: ClipboardText },

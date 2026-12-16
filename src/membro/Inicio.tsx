@@ -165,13 +165,26 @@ export function Inicio() {
         </section>
       )}
 
+      {!meuGrupo && (
+        <Link to="/membro/celulas" className="cartao flex items-center gap-4 p-5 transition-colors duration-150 hover:bg-superficie-2">
+          <span className="grid size-12 shrink-0 place-items-center rounded-campo bg-tom text-primaria">
+            <HouseLine size={24} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-suave">Você ainda não está numa célula</span>
+            <span className="block font-semibold">Encontre uma perto de casa</span>
+          </span>
+          <CaretRight size={20} />
+        </Link>
+      )}
+
       {meuGrupo && (
         <Link to="/membro/grupo" className={`flex items-center gap-4 rounded-cartao p-5 transition-colors duration-150 ${chamadaPendente ? 'bg-acento-claro text-noite hover:brightness-95' : 'cartao hover:bg-superficie-2'}`}>
           <span className={`grid size-12 shrink-0 place-items-center rounded-campo ${chamadaPendente ? 'bg-noite/10' : 'bg-tom text-primaria'}`}>
             <HouseLine size={24} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className={`block text-sm ${chamadaPendente ? '' : 'text-suave'}`}>Pequeno grupo {meuGrupo.nome}</span>
+            <span className={`block text-sm ${chamadaPendente ? '' : 'text-suave'}`}>Célula {meuGrupo.nome}</span>
             <span className="num block font-semibold first-letter:uppercase">
               {chamadaPendente ? `Falta a chamada de ${formatar.dataCurta(new Date(`${ultimoEncontro}T12:00`))}` : `${formatar.diaSemana(proximoEncontro(meuGrupo))}, às ${formatar.hora(proximoEncontro(meuGrupo))}`}
             </span>

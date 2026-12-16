@@ -14,7 +14,7 @@ const EM_BRANCO: Ficha = {
   nome: '',
   situacao: 'Visitante',
   desde: new Date().getFullYear(),
-  grupo: 'Sem grupo',
+  grupo: '',
   ministerios: [],
   telefone: '',
   aniversario: '',
@@ -50,7 +50,7 @@ export function MembroForm() {
 
   if (idDoMembro && !existente) return <Navigate to="/painel/membros" replace />
 
-  const grupos = ['Sem grupo', ...new Set([...listaDeGrupos.map((g) => g.nome), ...membros.map((m) => m.grupo)].filter((g) => g !== 'Sem grupo'))]
+  const grupos = [...new Set([...listaDeGrupos.map((g) => g.nome), ...membros.map((m) => m.grupo)].filter((g) => g && g !== 'Sem grupo'))]
   const todosOsMinisterios = [...new Set(membros.flatMap((m) => m.ministerios))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 
   const enviar = () => {
@@ -120,8 +120,9 @@ export function MembroForm() {
       </Secao>
 
       <Secao titulo="Vida na igreja">
-        <Campo rotulo="Pequeno grupo" id={`${id}-grupo`}>
-          <select id={`${id}-grupo`} value={f.grupo} onChange={(e) => rascunho.mudar({ grupo: e.target.value })} className="campo">
+        <Campo rotulo="Célula" id={`${id}-grupo`}>
+          <select id={`${id}-grupo`} value={f.grupo === 'Sem grupo' ? '' : f.grupo} onChange={(e) => rascunho.mudar({ grupo: e.target.value })} className="campo">
+            <option value="">Sem célula</option>
             {grupos.map((g) => (
               <option key={g}>{g}</option>
             ))}

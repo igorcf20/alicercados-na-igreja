@@ -17,7 +17,30 @@ export type PequenoGrupo = {
   hora: string
   local: string
   descricao: string
+  /** bairro ou região, para a pessoa achar a mais perto */
+  bairro?: string
+  /** para quem é: famílias, jovens, casais... */
+  publico?: string
+  /** quem abre a casa */
+  anfitriao?: string
+  /** id de quem ajuda o líder e está sendo preparado para liderar */
+  colider?: string
+  /** foto de capa: chave da biblioteca ou imagem enviada */
+  foto?: string
+  /** recebe gente nova agora? */
+  aberta?: boolean
 }
+
+export const PUBLICOS = ['Todas as idades', 'Famílias', 'Jovens', 'Casais', 'Mulheres', 'Homens'] as const
+
+/** Pedido de alguém do portal para participar de uma célula. */
+export type PedidoDeCelula = { id: string; grupo: string; membro: string; em: string; mensagem?: string }
+
+/** Link para abrir o endereço no mapa do celular. */
+export const linkDoMapa = (g: Pick<PequenoGrupo, 'local' | 'bairro'>) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([g.local, g.bairro].filter(Boolean).join(', '))}`
+
+/** "Terça, 20h" */
+export const quandoSeReune = (g: Pick<PequenoGrupo, 'dia' | 'hora'>) => `${DIAS[g.dia]}, ${g.hora.replace(':00', 'h').replace(':', 'h')}`
 
 export type Chamada = {
   presentes: string[]
@@ -30,10 +53,10 @@ export type Chamada = {
 export const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 export const gruposIniciais: PequenoGrupo[] = [
-  { id: 'centro', nome: 'Centro', lider: '7', dia: 2, hora: '20:00', local: 'Casa da Helena, Rua dos Ipês, 48', descricao: 'O grupo mais antigo da igreja. Estudo do livro de Atos, um capítulo por semana.' },
-  { id: 'jardim-primavera', nome: 'Jardim Primavera', lider: '3', dia: 2, hora: '20:00', local: 'Casa do Rafael, Rua das Begônias, 215', descricao: 'Famílias com crianças pequenas. Começa com um lanche, e as crianças têm atividade na sala ao lado.' },
-  { id: 'vila-nova', nome: 'Vila Nova', lider: '5', dia: 4, hora: '19:30', local: 'Casa da Bianca, Travessa Bela Vista, 12', descricao: 'Grupo de oração e louvor, com espaço para quem quer aprender a tocar.' },
-  { id: 'setor-sul', nome: 'Setor Sul', lider: '9', dia: 4, hora: '20:00', local: 'Salão do condomínio Morada do Sol', descricao: 'Jovens adultos e recém-casados. Estudo em duplas e conversa no fim.' },
+  { id: 'centro', nome: 'Centro', lider: '7', dia: 2, hora: '20:00', local: 'Rua dos Ipês, 48', bairro: 'Centro', anfitriao: 'Helena Prates', publico: 'Todas as idades', foto: 'celula', aberta: true, descricao: 'A célula mais antiga da igreja. Estudo do livro de Atos, um capítulo por semana.' },
+  { id: 'jardim-primavera', nome: 'Jardim Primavera', lider: '3', dia: 2, hora: '20:00', local: 'Rua das Begônias, 215', bairro: 'Jardim Primavera', anfitriao: 'Rafael Nogueira', publico: 'Famílias', foto: 'recepcao', aberta: true, descricao: 'Famílias com crianças pequenas. Começa com um lanche, e as crianças têm atividade na sala ao lado.' },
+  { id: 'vila-nova', nome: 'Vila Nova', lider: '5', dia: 4, hora: '19:30', local: 'Travessa Bela Vista, 12', bairro: 'Vila Nova', anfitriao: 'Bianca Teles', publico: 'Todas as idades', foto: 'louvor', aberta: true, descricao: 'Célula de oração e louvor, com espaço para quem quer aprender a tocar.' },
+  { id: 'setor-sul', nome: 'Setor Sul', lider: '9', dia: 4, hora: '20:00', local: 'Salão do condomínio Morada do Sol, Av. das Palmeiras, 900', bairro: 'Setor Sul', anfitriao: 'Condomínio Morada do Sol', publico: 'Jovens', foto: 'jovens', aberta: false, descricao: 'Jovens adultos e recém-casados. Estudo em duplas e conversa no fim. Está cheia; a próxima turma abre em fevereiro.' },
 ]
 
 export const chaveDaChamada = (grupo: string, dia: string) => `${grupo}:${dia}`

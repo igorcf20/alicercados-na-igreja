@@ -20,7 +20,7 @@ import {
 } from '../data/igreja'
 import { useArmazem } from './armazem'
 import { formulariosIniciais, respostasIniciais, type Formulario, type RespostaDeFormulario } from './formularios'
-import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PequenoGrupo } from './grupos'
+import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PedidoDeCelula, type PequenoGrupo } from './grupos'
 import { diasDesde, recebe } from './avisos'
 import { criancasIniciais, entradasIniciais, novoCodigo, salaPara, type Crianca, type Entrada, type Entradas } from './criancas'
 import { chaveDoDia } from './datas'
@@ -48,6 +48,21 @@ export function useMembros() {
     porId: (id: string) => membros.find((m) => m.id === id),
     /** o grupo é guardado pelo nome no cadastro de cada pessoa */
     renomearGrupo: (de: string, para: string) => setMembros((lista) => lista.map((m) => (m.grupo === de ? { ...m, grupo: para } : m))),
+    /** põe a pessoa numa célula (pelo nome) ou tira, com '' */
+    mudarGrupo: (id: string, grupo: string) => setMembros((lista) => lista.map((m) => (m.id === id ? { ...m, grupo } : m))),
+  }
+}
+
+/** Pedidos feitos no portal para entrar numa célula; o líder ou a secretaria responde no painel. */
+export function usePedidosDeCelula() {
+  const [pedidos, setPedidos] = useArmazem<PedidoDeCelula[]>('pedidos-celula', [{ id: 'pc1', grupo: 'centro', membro: '16', em: new Date(Date.now() - 2 * 864e5).toISOString(), mensagem: 'Mudei para perto da Rua dos Ipês e queria uma célula na terça.' }])
+  return {
+    pedidos,
+    doGrupo: (grupo: string) => pedidos.filter((p) => p.grupo === grupo),
+    meu: (grupo: string, membro: string) => pedidos.find((p) => p.grupo === grupo && p.membro === membro),
+    pedir: (grupo: string, membro: string, mensagem?: string) => setPedidos((l) => [...l.filter((p) => !(p.grupo === grupo && p.membro === membro)), { id: `pc-${Date.now()}`, grupo, membro, em: new Date().toISOString(), mensagem }]),
+    retirar: (id: string) => setPedidos((l) => l.filter((p) => p.id !== id)),
+    devolver: (p: PedidoDeCelula) => setPedidos((l) => (l.some((x) => x.id === p.id) ? l : [...l, p])),
   }
 }
 
@@ -215,6 +230,8 @@ export function useGrupos() {
       setGrupos((lista) => (lista.some((x) => x.id === id) ? lista.map((x) => (x.id === id ? { ...g, id } : x)) : [...lista, { ...g, id }]))
       return id
     },
+    remover: (id: string) => setGrupos((lista) => lista.filter((g) => g.id !== id)),
+    restaurar: (g: PequenoGrupo) => setGrupos((lista) => (lista.some((x) => x.id === g.id) ? lista : [...lista, g])),
     registrar: (grupo: string, dia: string, c: Omit<Chamada, 'em'>) =>
       setChamadas((mapa) => ({ ...mapa, [chaveDaChamada(grupo, dia)]: { ...c, em: new Date().toISOString() } })),
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chamadasIniciais, chaveDaChamada, encontros, encontrosPassados, faltasSeguidas, frequencia, gruposIniciais, mediaDePresenca, type Chamada } from './grupos'
+import { chamadasIniciais, chaveDaChamada, encontros, encontrosPassados, faltasSeguidas, frequencia, gruposIniciais, linkDoMapa, mediaDePresenca, quandoSeReune, type Chamada } from './grupos'
 
 // quarta-feira, 16 de dezembro de 2026, 10h
 const hoje = new Date('2026-12-16T10:00')
@@ -62,5 +62,19 @@ describe('histórico de demonstração', () => {
     const centro = Object.entries(mapa).filter(([k]) => k.startsWith('centro:'))
     expect(centro.length).toBeGreaterThan(0)
     expect(centro.every(([, c]) => c.presentes.includes('7'))).toBe(true)
+  })
+})
+
+describe('dados da célula', () => {
+  it('escreve quando a célula se reúne', () => {
+    expect(quandoSeReune({ dia: 2, hora: '20:00' })).toBe('Terça, 20h')
+    expect(quandoSeReune({ dia: 4, hora: '19:30' })).toBe('Quinta, 19h30')
+  })
+  it('monta o link do mapa com endereço e bairro', () => {
+    expect(linkDoMapa({ local: 'Rua dos Ipês, 48', bairro: 'Centro' })).toBe('https://www.google.com/maps/search/?api=1&query=Rua%20dos%20Ip%C3%AAs%2C%2048%2C%20Centro')
+    expect(linkDoMapa({ local: 'Salão' })).toContain('query=Sal%C3%A3o')
+  })
+  it('toda célula de demonstração tem bairro e foto', () => {
+    expect(gruposIniciais.every((g) => g.bairro && g.foto)).toBe(true)
   })
 })
