@@ -13,6 +13,7 @@ import { EventoDoMembro } from './EventoDoMembro'
 import { FormularioDoMembro, FormulariosDoMembro } from './Formularios'
 import { Inscricoes } from './Inscricoes'
 import { CelulaDoMembro, Celulas, MeuGrupo } from './MeuGrupo'
+import { CreditoKodemi } from '../componentes/Credito'
 
 const abas = [
   { para: '/membro', fim: true, nome: 'Início', Icone: HouseSimple },
@@ -91,6 +92,9 @@ export default function Membro() {
             <Route path="celulas/:id" element={<CelulaDoMembro />} />
             <Route path="*" element={<Navigate to="/membro" replace />} />
           </Routes>
+          <footer className="mt-12 flex justify-center border-t border-linha pt-4">
+            <CreditoKodemi />
+          </footer>
         </main>
       </div>
     </ProvedorDeToque>

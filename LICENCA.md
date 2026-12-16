@@ -1,22 +1,32 @@
 # Aviso de licença
 
 **Alicerçados na Igreja**  
-Copyright (C) 2026 KodeMI
+Copyright (C) 2026 KodeMI (https://www.kodemi.pt/)
 
-Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo
-sob os termos da GNU Affero General Public License, conforme publicada pela
-Free Software Foundation, na versão 3 da Licença ou (à sua escolha) em
-qualquer versão posterior.
+Required Notice: Copyright KodeMI (https://www.kodemi.pt/)
 
-Este programa é distribuído na esperança de que seja útil, mas SEM QUALQUER
-GARANTIA; sem sequer a garantia implícita de COMERCIALIZAÇÃO ou ADEQUAÇÃO A
-UM DETERMINADO FIM. Veja a GNU Affero General Public License para mais
-detalhes.
+Este sistema é distribuído sob a **PolyForm Noncommercial License 1.0.0**.
+Em resumo, sem substituir o texto da licença:
 
-O texto integral da licença está no arquivo [LICENSE](LICENSE), copiado sem alterações de:
-https://www.gnu.org/licenses/agpl-3.0.txt
+- **Pode:** igrejas, ministérios e outras organizações sem fins lucrativos
+  podem usar, instalar, estudar e adaptar o sistema, sem pagar nada.
+- **Precisa:** manter o crédito à KodeMI. Quem repassar o sistema, inteiro ou
+  em parte, deve entregar junto o texto da licença (ou o endereço dela) e a
+  linha "Required Notice" acima.
+- **Não pode:** vender o sistema, cobrar por ele ou usá-lo para fins
+  comerciais.
 
-SPDX-License-Identifier: AGPL-3.0-or-later
+Quer uma versão personalizada para a sua igreja, ou usar o sistema num projeto
+comercial? Fale com a KodeMI: https://www.kodemi.pt/
+
+O texto integral da licença está no arquivo [LICENSE](LICENSE), copiado sem
+alterações de:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+As versões publicadas antes desta mudança continuam sob a licença com que
+foram publicadas (AGPL-3.0-or-later).
+
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Texto bíblico
 

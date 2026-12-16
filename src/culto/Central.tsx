@@ -8,6 +8,7 @@ import { useArmazem } from '../lib/armazem'
 import { buscarPassagem, formatarReferencia, lerReferencia } from '../lib/biblia'
 import { Quadro } from './Quadro'
 import { publicar, useSinal, type Slide } from './sinal'
+import { CreditoKodemi } from '../componentes/Credito'
 
 type Item = { id: string; tipo: 'musica'; musica: string } | { id: string; tipo: 'passagem'; referencia: string }
 
@@ -140,7 +141,7 @@ function Mesa() {
   const foraDoRoteiro = musicas.filter((m) => !roteiro.some((i) => i.tipo === 'musica' && i.musica === m.id))
 
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-fundo">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] bg-fundo">
       <header className="flex items-center justify-between gap-4 border-b border-linha px-4 py-3 md:px-6">
         <div className="flex items-center gap-4">
           <Link to="/" aria-label="Voltar à apresentação">
@@ -284,6 +285,9 @@ function Mesa() {
           </ol>
         </section>
       </div>
+      <footer className="flex justify-end border-t border-linha px-4 md:px-6">
+        <CreditoKodemi />
+      </footer>
     </div>
   )
 }

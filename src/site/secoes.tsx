@@ -11,6 +11,7 @@ import { useArmazem } from '../lib/armazem'
 import { formatar, relativo } from '../lib/datas'
 import { reais, reaisCurto } from '../lib/dinheiro'
 import { contagem, estadoDaTransmissao, mesFechado, referenciaDoDia, useAgora, usePassagem } from '../lib/igreja'
+import { CreditoKodemi } from '../componentes/Credito'
 
 const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
@@ -504,14 +505,9 @@ export function Rodape() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className={`${container} flex flex-col gap-2 py-6 text-sm text-neve/60 sm:flex-row sm:justify-between`}>
+        <div className={`${container} flex flex-col gap-2 py-6 text-sm text-neve/60 sm:flex-row sm:items-center sm:justify-between`}>
           <p>Igreja fictícia, criada para demonstrar a plataforma Alicerçados na Igreja.</p>
-          <p>
-            Código aberto, feito pela{' '}
-            <a href="https://www.kodemi.pt/" target="_blank" rel="noreferrer" className="font-medium text-neve hover:underline">
-              KodeMI
-            </a>
-          </p>
+          <CreditoKodemi sobreEscuro />
         </div>
       </div>
     </footer>

@@ -1,6 +1,8 @@
+<a href="https://www.kodemi.pt/"><img src="public/marca/kodemi.png" alt="KodeMI, soluções personalizadas em tecnologia" height="56"></a>
+
 # Alicerçados na Igreja
 
-Sistema de código aberto para igrejas: site público, painel de gestão, portal do membro e central de culto, tudo ligado ao mesmo cadastro.
+Sistema gratuito para igrejas, feito pela [KodeMI](https://www.kodemi.pt/): site público, painel de gestão, portal do membro e central de culto, tudo ligado ao mesmo cadastro.
 
 O evento criado no painel aparece no site, abre inscrição no portal e entra na escala. Ninguém digita a mesma coisa duas vezes.
 
@@ -290,6 +292,10 @@ Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão
 
 [Falar com a KodeMI](https://www.kodemi.pt/)
 
+### Usar o sistema na sua igreja
+
+Igrejas, ministérios e organizações sem fins lucrativos podem usar, instalar e adaptar este sistema sem pagar nada. A condição é manter o crédito "Sistema feito pela KodeMI", que aparece no rodapé do site, do painel, do portal e da central de culto, e o aviso do arquivo [NOTICE](NOTICE). Vender o sistema ou usá-lo para fins comerciais não é permitido.
+
 ## Créditos e licença
 
 **Texto bíblico:** Bíblia Livre (BLIVRE). Copyright © Diego Santos, Mario Sérgio, e Marco Teles, http://sites.google.com/site/biblialivre/, fevereiro de 2018. Licença Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR).
@@ -298,4 +304,4 @@ Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão
 
 **Dados:** a Igreja Alicerçados, as pessoas, os valores e os eventos da demonstração são fictícios.
 
-**Código:** GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later). Você pode usar, estudar, modificar e distribuir. Se oferecer uma versão modificada como serviço na internet, precisa disponibilizar o código dessa versão. O texto integral da licença está em [LICENSE](LICENSE), e o aviso de licença em português, com a exceção do texto bíblico, em [LICENCA.md](LICENCA.md).
+**Código:** PolyForm Noncommercial License 1.0.0. Igrejas, ministérios e organizações sem fins lucrativos podem usar, instalar e adaptar o sistema de graça, mantendo o crédito à [KodeMI](https://www.kodemi.pt/). Não é permitido vender o sistema nem usá-lo para fins comerciais. O texto integral está em [LICENSE](LICENSE), o aviso obrigatório em [NOTICE](NOTICE) e o resumo em português em [LICENCA.md](LICENCA.md). As versões publicadas antes desta mudança continuam sob a AGPL-3.0-or-later.

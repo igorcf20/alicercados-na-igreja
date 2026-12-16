@@ -23,6 +23,7 @@ import { Membros } from './Membros'
 import { MinisterioForm } from './MinisterioForm'
 import { SitePainel } from './SitePainel'
 import { Visao } from './Visao'
+import { CreditoKodemi } from '../componentes/Credito'
 
 const itens = [
   { para: '/painel', fim: true, nome: 'Visão geral', Icone: House },
@@ -132,6 +133,9 @@ export default function Painel() {
             <Route path="financas" element={<Financas />} />
             <Route path="*" element={<Navigate to="/painel" replace />} />
           </Routes>
+          <footer className="mt-16 border-t border-linha pt-4">
+            <CreditoKodemi />
+          </footer>
         </main>
       </div>
     </ProvedorDeToque>

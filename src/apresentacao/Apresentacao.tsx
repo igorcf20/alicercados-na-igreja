@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
 import { Marca } from '../componentes/Marca'
 import { gsap, MEDIA, ScrollTrigger, useGSAP } from '../lib/animar'
+import { CreditoKodemi } from '../componentes/Credito'
 
 const KODEMI = 'https://www.kodemi.pt/'
 const REPOSITORIO = 'https://github.com/igorcf20/alicercados-na-igreja'
@@ -59,7 +60,7 @@ export default function Apresentacao() {
             Módulos
           </a>
           <a href="#codigo-aberto" className="hidden rounded-full px-4 py-2 text-sm font-medium text-suave hover:text-tinta md:block">
-            Código aberto
+            Uso gratuito
           </a>
           <a href={KODEMI} target="_blank" rel="noreferrer" className="botao botao-contorno ml-2">
             Falar com a KodeMI
@@ -74,7 +75,7 @@ export default function Apresentacao() {
               O sistema da sua igreja, do site ao telão.
             </h1>
             <p data-abre className="mt-6 max-w-lg text-lg leading-relaxed text-suave md:text-xl">
-              Site, gestão, portal do membro e projeção do culto num só lugar. Código aberto, pronto para adaptar à sua igreja.
+              Site, gestão, portal do membro e projeção do culto num só lugar. Gratuito para igrejas, pronto para adaptar à sua.
             </p>
             <div data-abre className="mt-8 flex flex-wrap gap-3">
               <Link to="/igreja" className="botao botao-cheio h-13 px-7 text-base">
@@ -162,8 +163,8 @@ export default function Apresentacao() {
             </h2>
             <dl className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-3">
               <div data-revela>
-                <dt className="text-xl font-semibold">Licença livre</dt>
-                <dd className="mt-2 leading-relaxed text-suave">AGPL-3.0: use, estude e modifique. Quem melhora o sistema devolve a melhoria para as outras igrejas.</dd>
+                <dt className="text-xl font-semibold">De graça para igrejas</dt>
+                <dd className="mt-2 leading-relaxed text-suave">Igrejas e ministérios usam, instalam e adaptam sem pagar, mantendo o crédito à KodeMI. Só não pode ser vendido.</dd>
               </div>
               <div data-revela>
                 <dt className="text-xl font-semibold">Bíblia inclusa</dt>
@@ -212,14 +213,9 @@ export default function Apresentacao() {
       </main>
 
       <footer className="border-t border-linha">
-        <div className={`${container} flex flex-col gap-2 py-8 text-sm text-suave sm:flex-row sm:justify-between`}>
+        <div className={`${container} flex flex-col gap-2 py-6 text-sm text-suave sm:flex-row sm:items-center sm:justify-between`}>
           <p>Alicerçados na Igreja. Texto bíblico: Bíblia Livre, CC BY 3.0 BR.</p>
-          <p>
-            Feito pela{' '}
-            <a href={KODEMI} target="_blank" rel="noreferrer" className="font-medium text-tinta hover:underline">
-              KodeMI
-            </a>
-          </p>
+          <CreditoKodemi />
         </div>
       </footer>
     </div>
