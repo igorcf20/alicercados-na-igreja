@@ -1,0 +1,101 @@
+import { CalendarDots, ChartPieSlice, House, UsersThree, UserList, ArrowSquareOut, Browsers } from '@phosphor-icons/react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Marca } from '../componentes/Marca'
+import { ProvedorDeToque } from '../componentes/Toque'
+import { Avatar } from '../componentes/ui'
+import { igreja } from '../data/igreja'
+import { Agenda } from './Agenda'
+import { Escalas } from './Escalas'
+import { Financas } from './Financas'
+import { BannerForm } from './BannerForm'
+import { EventoDetalhe } from './EventoDetalhe'
+import { EventoForm } from './EventoForm'
+import { MembroDetalhe } from './MembroDetalhe'
+import { MembroForm } from './MembroForm'
+import { Membros } from './Membros'
+import { MinisterioForm } from './MinisterioForm'
+import { SitePainel } from './SitePainel'
+import { Visao } from './Visao'
+
+const itens = [
+  { para: '/painel', fim: true, nome: 'Visão geral', Icone: House },
+  { para: '/painel/agenda', nome: 'Agenda', Icone: CalendarDots },
+  { para: '/painel/escalas', nome: 'Escalas', Icone: UserList },
+  { para: '/painel/membros', nome: 'Membros', Icone: UsersThree },
+  { para: '/painel/financas', nome: 'Finanças', Icone: ChartPieSlice },
+  { para: '/painel/site', nome: 'Site', Icone: Browsers },
+]
+
+export default function Painel() {
+  const { pathname } = useLocation()
+  return (
+    <ProvedorDeToque>
+      <div className="min-h-dvh bg-fundo lg:grid lg:grid-cols-[256px_1fr]">
+        <aside className="sticky top-0 z-30 border-b border-linha bg-superficie lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+          <div className="flex h-16 items-center justify-between px-5 lg:h-20 lg:px-6">
+            <Link to="/painel" aria-label="Painel, visão geral">
+              <Marca nome={igreja.nome} className="text-lg text-primaria" />
+            </Link>
+            <Link to="/igreja" className="flex items-center gap-1.5 text-sm font-medium text-suave hover:text-tinta lg:hidden">
+              Ver site
+              <ArrowSquareOut size={16} />
+            </Link>
+          </div>
+          <nav aria-label="Painel" className="sem-barra flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:px-4 lg:pb-0">
+            {itens.map(({ para, fim, nome, Icone }) => (
+              <NavLink
+                key={para}
+                to={para}
+                end={fim}
+                className={({ isActive }) =>
+                  `flex min-h-11 shrink-0 items-center gap-3 rounded-campo px-3 text-base font-medium transition-colors duration-150 ${isActive ? 'bg-tom text-primaria' : 'text-suave hover:bg-superficie-2 hover:text-tinta'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icone size={20} weight={isActive ? 'fill' : 'regular'} />
+                    {nome}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-auto hidden p-4 lg:block">
+            <Link to="/igreja" className="mb-3 flex min-h-11 items-center justify-between rounded-campo px-3 text-sm font-medium text-suave hover:bg-superficie-2 hover:text-tinta">
+              Ver o site público
+              <ArrowSquareOut size={16} />
+            </Link>
+            <div className="flex items-center gap-3 rounded-cartao bg-superficie-2 p-3">
+              <Avatar nome="Cláudia Moura" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">Cláudia Moura</p>
+                <p className="truncate text-xs text-suave">Secretaria</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main key={pathname} className="entra mx-auto w-full max-w-[1200px] min-w-0 px-5 py-8 md:px-10 md:py-12">
+          <Routes>
+            <Route index element={<Visao />} />
+            <Route path="agenda" element={<Agenda />} />
+            <Route path="agenda/novo" element={<EventoForm />} />
+            <Route path="agenda/:id" element={<EventoDetalhe />} />
+            <Route path="agenda/:id/editar" element={<EventoForm />} />
+            <Route path="escalas" element={<Escalas />} />
+            <Route path="membros" element={<Membros />} />
+            <Route path="membros/novo" element={<MembroForm />} />
+            <Route path="membros/:id" element={<MembroDetalhe />} />
+            <Route path="membros/:id/editar" element={<MembroForm />} />
+            <Route path="site" element={<SitePainel />} />
+            <Route path="site/banners/novo" element={<BannerForm />} />
+            <Route path="site/banners/:id" element={<BannerForm />} />
+            <Route path="site/ministerios/:id" element={<MinisterioForm />} />
+            <Route path="financas" element={<Financas />} />
+            <Route path="*" element={<Navigate to="/painel" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </ProvedorDeToque>
+  )
+}

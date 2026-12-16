@@ -1,0 +1,313 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+
+/*
+  Sistema visual do Alicerçados na Igreja.
+  Regras fixas: espaços em múltiplos de 4/8, botões em pílula, cartões com raio 20,
+  campos com raio 12, uma cor de destaque (ouro) usada com parcimônia.
+  Todas as cores passam por variáveis para o tema escuro trocar num só lugar.
+*/
+
+@custom-variant dark (&:where([data-tema='escuro'], [data-tema='escuro'] *));
+
+:root {
+  --fundo: #f3f6f5;
+  --superficie: #fcfdfc;
+  --superficie-2: #e9efee;
+  --tinta: #0c2227;
+  --suave: #4a6166;
+  --linha: #d3dddc;
+  --primaria: #0f4c5c;
+  --primaria-forte: #0b2e36;
+  --sobre-primaria: #f3f6f5;
+  --tom: #dbe8e9;
+  --acento: #8a6417;
+  --acento-claro: #e2b866;
+  --ok: #17694a;
+  --ok-fundo: #dcefe6;
+  --alerta: #8a5a0b;
+  --alerta-fundo: #f6ead0;
+  --erro: #a3312a;
+  --erro-fundo: #f6dedb;
+  --sombra: 12 34 39;
+  color-scheme: light;
+}
+
+[data-tema='escuro'] {
+  --fundo: #081a1e;
+  --superficie: #0e262c;
+  --superficie-2: #14323a;
+  --tinta: #e8f0ef;
+  --suave: #9db4b7;
+  --linha: #1f4048;
+  --primaria: #7cc3cf;
+  --primaria-forte: #051215;
+  --sobre-primaria: #062a31;
+  --tom: #143840;
+  --acento: #e2b866;
+  --acento-claro: #e2b866;
+  --ok: #7fd3ac;
+  --ok-fundo: #12392d;
+  --alerta: #ecc778;
+  --alerta-fundo: #3a2e12;
+  --erro: #f0a39c;
+  --erro-fundo: #42201d;
+  --sombra: 0 0 0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-linha: var(--linha);
+  --color-primaria: var(--primaria);
+  --color-primaria-forte: var(--primaria-forte);
+  --color-sobre-primaria: var(--sobre-primaria);
+  --color-tom: var(--tom);
+  --color-acento: var(--acento);
+  --color-acento-claro: var(--acento-claro);
+  --color-ok: var(--ok);
+  --color-ok-fundo: var(--ok-fundo);
+  --color-alerta: var(--alerta);
+  --color-alerta-fundo: var(--alerta-fundo);
+  --color-erro: var(--erro);
+  --color-erro-fundo: var(--erro-fundo);
+  /* tons fixos para áreas sempre escuras (foto, palco, telão) */
+  --color-noite: #071b20;
+  --color-noite-2: #0b2e36;
+  --color-neve: #f3f6f5;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+  --radius-cartao: 20px;
+  --radius-campo: 12px;
+
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --shadow-cartao: 0 1px 2px rgb(var(--sombra) / 0.05), 0 12px 32px -16px rgb(var(--sombra) / 0.18);
+  --shadow-flutuante: 0 2px 4px rgb(var(--sombra) / 0.06), 0 24px 56px -20px rgb(var(--sombra) / 0.32);
+}
+
+@layer base {
+  html {
+    background: var(--fundo);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  :where(p) {
+    text-wrap: pretty;
+  }
+
+  :where(button, [role='button'], a, summary, label[for], select) {
+    cursor: pointer;
+  }
+
+  :where(button:disabled) {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primaria);
+    outline-offset: 3px;
+    border-radius: var(--radius-campo);
+  }
+
+  ::selection {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility versiculo {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  letter-spacing: -0.005em;
+}
+
+/* Botões: sempre em pílula, resposta ao toque imediata. */
+@utility botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--ease-saida),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility botao-cheio {
+  background: var(--primaria);
+  color: var(--sobre-primaria);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in oklab, var(--primaria) 86%, var(--tinta));
+    }
+  }
+}
+
+@utility botao-contorno {
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--tinta);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--primaria);
+    }
+  }
+}
+
+@utility botao-quieto {
+  color: var(--tinta);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--superficie-2);
+    }
+  }
+}
+
+@utility cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--radius-cartao);
+}
+
+@utility campo {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-campo);
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 16px;
+  transition: border-color 160ms ease;
+  &::placeholder {
+    color: var(--suave);
+  }
+  &:focus {
+    border-color: var(--primaria);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primaria) 22%, transparent);
+  }
+}
+
+@utility etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Esqueleto de carregamento (em vez de spinner). */
+@utility esqueleto {
+  border-radius: var(--radius-campo);
+  background: linear-gradient(
+    100deg,
+    var(--superficie-2) 30%,
+    color-mix(in oklab, var(--superficie-2) 60%, var(--superficie)) 50%,
+    var(--superficie-2) 70%
+  );
+  background-size: 200% 100%;
+  animation: brilho 1.4s linear infinite;
+}
+
+@keyframes brilho {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Entrada de telas do painel e do portal: curta, só opacidade e deslocamento. */
+@utility entra {
+  animation: entra 260ms var(--ease-saida) both;
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pulso-vivo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Lenis (rolagem suave do site público) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.sem-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .entra {
+    animation: none;
+  }
+}

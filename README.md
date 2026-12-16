@@ -1,0 +1,197 @@
+# Alicerçados na Igreja
+
+Sistema de código aberto para igrejas: site público, painel de gestão, portal do membro e central de culto, tudo ligado ao mesmo cadastro.
+
+O evento criado no painel aparece no site, abre inscrição no portal e entra na escala. Ninguém digita a mesma coisa duas vezes.
+
+![Site público da igreja de demonstração](public/prints/site.jpg)
+
+> **Estado do projeto:** esta versão é uma demonstração completa da interface. Ela roda inteira no navegador, com uma igreja fictícia, e guarda o que você altera só no seu aparelho. Ainda não há servidor, login nem banco de dados. Veja [O que falta](#o-que-falta).
+
+## Sumário
+
+- [O que tem dentro](#o-que-tem-dentro)
+- [Como rodar](#como-rodar)
+- [Como adaptar à sua igreja](#como-adaptar-à-sua-igreja)
+- [Estrutura do código](#estrutura-do-código)
+- [O que falta](#o-que-falta)
+- [Quer isto pronto para a sua igreja?](#quer-isto-pronto-para-a-sua-igreja)
+- [Créditos e licença](#créditos-e-licença)
+
+## O que tem dentro
+
+### 1. Site público
+
+Endereço na demonstração: `/igreja`
+
+- Abertura com foto do culto, horários e o próximo culto calculado sozinho.
+- Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
+- Transmissão ao vivo e versículo do dia.
+- Agenda com os próximos eventos. Só aparecem os eventos públicos.
+- Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
+- Prestação de contas resumida.
+- Página de cada evento com foto de capa, data, local, vagas e galeria de fotos.
+
+| Banners e horários | Agenda |
+| --- | --- |
+| ![Banner de destaque no site](public/prints/site-destaques.jpg) | ![Agenda pública](public/prints/site-agenda.jpg) |
+
+| Página de evento | Página de ministério |
+| --- | --- |
+| ![Página de um evento](public/prints/evento.jpg) | ![Página de um ministério](public/prints/ministerio.jpg) |
+
+### 2. Painel de gestão
+
+Endereço na demonstração: `/painel`
+
+- **Visão geral:** indicadores, próximos sete dias, pendências de escala e visitas.
+- **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
+- **Membros:** lista com busca, ficha completa de cada pessoa e cadastro em página própria.
+- **Escalas:** quem serve em cada culto e quem ainda não confirmou.
+- **Finanças:** entradas e saídas por mês, categorias e últimos lançamentos.
+- **Site:** banners e páginas dos ministérios, com capa e galeria.
+
+![Visão geral do painel](public/prints/painel.jpg)
+
+#### Eventos só para alguns grupos
+
+Cada evento pode ser aberto a todos ou reservado a grupos: membros, líderes ou voluntários. Um evento reservado fica fora do site público e só aparece no portal de quem faz parte de um dos grupos marcados. A reunião de líderes, por exemplo, não aparece para o visitante nem para o membro comum.
+
+| Calendário com filtro por público | Cadastro: quem pode ver |
+| --- | --- |
+| ![Agenda do painel](public/prints/agenda.jpg) | ![Escolha dos grupos no cadastro do evento](public/prints/cadastro.jpg) |
+
+#### Cadastros que guardam rascunho
+
+Pessoas, eventos, banners e páginas de ministério são preenchidos em páginas próprias. O que é digitado fica guardado como rascunho a cada alteração. Se a pessoa fechar a aba ou sair da página, o rascunho está lá quando ela voltar, e a lista avisa que há um cadastro por terminar.
+
+#### Capa, galeria e banners
+
+Eventos e ministérios aceitam foto de capa e galeria. As fotos podem ser enviadas do aparelho ou escolhidas na biblioteca da igreja. As enviadas são reduzidas antes de guardar, para não pesar.
+
+| Ficha do membro | Banners e páginas do site |
+| --- | --- |
+| ![Ficha de um membro](public/prints/membro-ficha.jpg) | ![Gestão dos banners](public/prints/banners.jpg) |
+
+| Escalas | Finanças |
+| --- | --- |
+| ![Escalas](public/prints/escalas.jpg) | ![Finanças](public/prints/financas.jpg) |
+
+### 3. Portal do membro
+
+Endereço na demonstração: `/membro`
+
+Pensado primeiro para o celular.
+
+- Início com a escala da semana, banners e os eventos reservados aos grupos da pessoa.
+- Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
+- Devocionais com passagem, anotação pessoal e marcação de leitura.
+- Eventos com inscrição e cancelamento.
+- Avisos da igreja.
+
+| Início | Bíblia | Eventos |
+| --- | --- | --- |
+| ![Início do portal](public/prints/membro.jpg) | ![Leitor da Bíblia](public/prints/biblia.jpg) | ![Eventos no portal](public/prints/eventos-celular.jpg) |
+
+### 4. Central de culto
+
+Endereço na demonstração: `/culto` para o operador e `/culto/tela` para o telão.
+
+- Roteiro do culto com músicas e passagens bíblicas.
+- Slides gerados a partir das partes da música ou dos versículos.
+- Prévia do que está no ar, botão de escurecer e atalhos de teclado.
+- O telão abre em outra janela e acompanha o operador em tempo real.
+
+![Central de culto](public/prints/culto.jpg)
+
+### Tema claro e escuro
+
+Todas as áreas funcionam nos dois temas.
+
+![Painel no tema escuro](public/prints/painel-escuro.jpg)
+
+## Como rodar
+
+Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo.
+
+```bash
+git clone https://github.com/igorcf20/alicercados-na-igreja.git
+cd alicercados-na-igreja
+npm install
+npm run dev
+```
+
+Abra `http://localhost:5310`. A página inicial apresenta o projeto e leva às quatro áreas.
+
+Outros comandos:
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run build` | Confere os tipos e gera a versão de produção em `dist/` |
+| `npm run preview` | Serve a versão de produção para conferência |
+| `npm test` | Roda os testes |
+| `npm run lint` | Roda o verificador de código |
+
+Para voltar a demonstração ao estado inicial, use o botão **Demonstração** no canto da tela e escolha **Limpar dados**.
+
+## Como adaptar à sua igreja
+
+| O que mudar | Onde |
+| --- | --- |
+| Nome, endereço, horários, eventos, ministérios e pessoas | `src/data/igreja.ts` |
+| Cores, raios e tipografia | variáveis no começo de `src/index.css` |
+| Fotos | `public/fotos/` |
+| Marca | `src/componentes/Marca.tsx` e `public/favicon.svg` |
+| Grupos de acesso (membros, líderes, voluntários) | `GRUPOS` em `src/data/igreja.ts` e `gruposDe` em `src/lib/dados.ts` |
+
+## Estrutura do código
+
+```
+src/
+  apresentacao/   página inicial do projeto
+  site/           site público e páginas de evento e ministério
+  painel/         gestão: agenda, membros, escalas, finanças, site
+  membro/         portal do membro
+  culto/          central do operador e telão
+  componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
+  lib/            regras e dados: visibilidade por grupo, rascunhos, imagens, Bíblia
+  data/           a igreja fictícia da demonstração
+public/
+  biblia/         os 66 livros em JSON
+  fotos/          fotos da demonstração
+  prints/         capturas de tela usadas aqui e na página inicial
+scripts/
+  gerar-biblia.mjs   converte o texto da Bíblia Livre para JSON
+```
+
+Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
+
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`) e tem testes em `src/lib/dados.test.ts`.
+
+## O que falta
+
+Para uma igreja usar no dia a dia, ainda falta:
+
+- **Servidor e banco de dados.** Hoje tudo fica no navegador de quem abre a página. Nada é compartilhado entre aparelhos.
+- **Login e permissões de verdade.** A demonstração entra direto como uma secretária e um membro fictícios. A regra de grupos já existe na interface, mas precisa ser aplicada também no servidor antes de guardar dados reais.
+- **Transmissão ao vivo real.** A seção existe, mas não está ligada a um canal.
+- **Pagamentos e ofertas online.**
+- **Notificações** por e-mail ou no celular.
+
+Não coloque dados reais de pessoas nesta versão.
+
+## Quer isto pronto para a sua igreja?
+
+Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão personalizada: cores, fotos e conteúdo da sua igreja, banco de dados com login, e publicação no seu domínio.
+
+[Falar com a KodeMI](https://www.kodemi.pt/)
+
+## Créditos e licença
+
+**Texto bíblico:** Bíblia Livre (BLIVRE). Copyright © Diego Santos, Mario Sérgio, e Marco Teles, http://sites.google.com/site/biblialivre/, fevereiro de 2018. Licença Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR).
+
+**Fotos:** as fotos da demonstração foram geradas por inteligência artificial. Não retratam pessoas reais.
+
+**Dados:** a Igreja Alicerçados, as pessoas, os valores e os eventos da demonstração são fictícios.
+
+**Código:** GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later). Você pode usar, estudar, modificar e distribuir. Se oferecer uma versão modificada como serviço na internet, precisa disponibilizar o código dessa versão. Veja o arquivo [LICENSE](LICENSE).
