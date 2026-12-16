@@ -32,7 +32,7 @@ Endereço na demonstração: `/igreja`
 - Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
 - Transmissão ao vivo e versículo do dia, numa faixa discreta.
 - **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
-- **Células perto de casa:** filtro por público e por dia, só o bairro à vista (o endereço da casa fica com a liderança) e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável.
+- **Células perto de casa:** a pessoa usa a localização do celular ou escolhe o bairro, e as células aparecem da mais perto para a mais longe, com a distância e um mapa (OpenStreetMap). No mapa cada célula é um círculo no bairro, nunca a porta da casa; o endereço fica com a liderança. Filtro por público e por dia, e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável. A localização é usada só na página: não é enviada nem guardada.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
 - Prestação de contas resumida.
@@ -56,7 +56,7 @@ Endereço na demonstração: `/painel`
 - **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
 - **Escalas:** montar a escala de cada culto (ou duplicar a da semana anterior), trocar quem serve, registrar quem confirmou por telefone e ver na hora quem precisa de substituto.
-- **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal. Avisa quem faltou a três reuniões seguidas.
+- **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal; o ponto do bairro é marcado com um clique no mapa. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
 - **Ministério infantil:** entrada das crianças com código da família, salas por idade, alergias à vista e saída só com o código.
 - **Formulários:** a igreja monta as perguntas, publica no site ou no portal e vê as respostas, com resumo e planilha.

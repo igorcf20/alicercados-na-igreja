@@ -29,6 +29,32 @@ export type PequenoGrupo = {
   foto?: string
   /** recebe gente nova agora? */
   aberta?: boolean
+  /** ponto aproximado do bairro [latitude, longitude], nunca o da casa; serve para achar a célula mais perto */
+  ponto?: Ponto
+}
+
+export type Ponto = [number, number]
+
+/** distância em linha reta, em km (fórmula de haversine) */
+export function distanciaKm([lat1, lon1]: Ponto, [lat2, lon2]: Ponto) {
+  const rad = (g: number) => (g * Math.PI) / 180
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(a))
+}
+
+/** "a 800 m", "a 2,4 km", "a 37 km" */
+export function rotuloDeDistancia(km: number) {
+  if (km < 1) return `a ${Math.max(100, Math.round(km * 10) * 100)} m`
+  if (km < 10) return `a ${km.toFixed(1).replace('.', ',')} km`
+  return `a ${Math.round(km)} km`
+}
+
+/** células com ponto, da mais perto para a mais longe */
+export function maisPerto<T extends { ponto?: Ponto }>(grupos: T[], daqui: Ponto) {
+  return grupos
+    .filter((g): g is T & { ponto: Ponto } => !!g.ponto)
+    .map((g) => ({ grupo: g, km: distanciaKm(daqui, g.ponto) }))
+    .sort((a, b) => a.km - b.km)
 }
 
 export const PUBLICOS = ['Todas as idades', 'Famílias', 'Jovens', 'Casais', 'Mulheres', 'Homens'] as const
@@ -52,11 +78,12 @@ export type Chamada = {
 
 export const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
+// pontos aproximados de cada bairro, só para a demonstração (a igreja é fictícia)
 export const gruposIniciais: PequenoGrupo[] = [
-  { id: 'centro', nome: 'Centro', lider: '7', dia: 2, hora: '20:00', local: 'Rua dos Ipês, 48', bairro: 'Centro', anfitriao: 'Helena Prates', publico: 'Todas as idades', foto: 'celula', aberta: true, descricao: 'A célula mais antiga da igreja. Estudo do livro de Atos, um capítulo por semana.' },
-  { id: 'jardim-primavera', nome: 'Jardim Primavera', lider: '3', dia: 2, hora: '20:00', local: 'Rua das Begônias, 215', bairro: 'Jardim Primavera', anfitriao: 'Rafael Nogueira', publico: 'Famílias', foto: 'recepcao', aberta: true, descricao: 'Famílias com crianças pequenas. Começa com um lanche, e as crianças têm atividade na sala ao lado.' },
-  { id: 'vila-nova', nome: 'Vila Nova', lider: '5', dia: 4, hora: '19:30', local: 'Travessa Bela Vista, 12', bairro: 'Vila Nova', anfitriao: 'Bianca Teles', publico: 'Todas as idades', foto: 'louvor', aberta: true, descricao: 'Célula de oração e louvor, com espaço para quem quer aprender a tocar.' },
-  { id: 'setor-sul', nome: 'Setor Sul', lider: '9', dia: 4, hora: '20:00', local: 'Salão do condomínio Morada do Sol, Av. das Palmeiras, 900', bairro: 'Setor Sul', anfitriao: 'Condomínio Morada do Sol', publico: 'Jovens', foto: 'jovens', aberta: false, descricao: 'Jovens adultos e recém-casados. Estudo em duplas e conversa no fim. Está cheia; a próxima turma abre em fevereiro.' },
+  { id: 'centro', nome: 'Centro', lider: '7', dia: 2, hora: '20:00', local: 'Rua dos Ipês, 48', bairro: 'Centro', anfitriao: 'Helena Prates', publico: 'Todas as idades', foto: 'celula', ponto: [-16.6786, -49.2539], aberta: true, descricao: 'A célula mais antiga da igreja. Estudo do livro de Atos, um capítulo por semana.' },
+  { id: 'jardim-primavera', nome: 'Jardim Primavera', lider: '3', dia: 2, hora: '20:00', local: 'Rua das Begônias, 215', bairro: 'Jardim Primavera', anfitriao: 'Rafael Nogueira', publico: 'Famílias', foto: 'recepcao', ponto: [-16.6905, -49.2702], aberta: true, descricao: 'Famílias com crianças pequenas. Começa com um lanche, e as crianças têm atividade na sala ao lado.' },
+  { id: 'vila-nova', nome: 'Vila Nova', lider: '5', dia: 4, hora: '19:30', local: 'Travessa Bela Vista, 12', bairro: 'Vila Nova', anfitriao: 'Bianca Teles', publico: 'Todas as idades', foto: 'louvor', ponto: [-16.6712, -49.2413], aberta: true, descricao: 'Célula de oração e louvor, com espaço para quem quer aprender a tocar.' },
+  { id: 'setor-sul', nome: 'Setor Sul', lider: '9', dia: 4, hora: '20:00', local: 'Salão do condomínio Morada do Sol, Av. das Palmeiras, 900', bairro: 'Setor Sul', anfitriao: 'Condomínio Morada do Sol', publico: 'Jovens', foto: 'jovens', ponto: [-16.695, -49.258], aberta: false, descricao: 'Jovens adultos e recém-casados. Estudo em duplas e conversa no fim. Está cheia; a próxima turma abre em fevereiro.' },
 ]
 
 export const chaveDaChamada = (grupo: string, dia: string) => `${grupo}:${dia}`

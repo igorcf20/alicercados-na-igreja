@@ -1,5 +1,5 @@
 import { CalendarBlank, Check, House, MagnifyingGlass, MapPin, NavigationArrow, PencilSimple, Phone, Plus, Trash, UserPlus, UsersThree, WarningCircle, WhatsappLogo, X } from '@phosphor-icons/react'
-import { useId, useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Chamada } from '../componentes/chamada'
 import { Foto } from '../componentes/Foto'
@@ -9,9 +9,11 @@ import { Avatar, Campo, Dialogo, Etiqueta } from '../componentes/ui'
 import type { Membro } from '../data/igreja'
 import { useGrupos, useMembros, usePedidosDeCelula } from '../lib/dados'
 import { formatar } from '../lib/datas'
-import { chaveDaChamada, DIAS, linkDoMapa, PUBLICOS, quandoSeReune, resumoDoGrupo, type PedidoDeCelula, type PequenoGrupo } from '../lib/grupos'
+import { chaveDaChamada, DIAS, gruposIniciais, linkDoMapa, PUBLICOS, quandoSeReune, resumoDoGrupo, type PedidoDeCelula, type PequenoGrupo } from '../lib/grupos'
 import { useRascunho, useTemRascunho } from '../lib/rascunho'
 import { AvisoDeRascunho, PaginaDeCadastro, Secao, TopoDeDetalhe } from './cadastro'
+
+const Mapa = lazy(() => import('../componentes/MapaDeCelulas'))
 
 const dataDe = (dia: string) => new Date(`${dia}T12:00`)
 const primeiroNome = (nome: string) => nome.split(' ')[0]
@@ -487,7 +489,7 @@ export function GrupoForm() {
   const { porId, salvar, grupos } = useGrupos()
   const { membros, renomearGrupo } = useMembros()
   const existente = porId(idDoGrupo)
-  const rascunho = useRascunho<Ficha>(`grupo:${idDoGrupo ?? 'novo'}`, existente ? { ...vazia, ...existente } : vazia)
+  const rascunho = useRascunho<Ficha>(`grupo:${idDoGrupo ?? 'novo'}`, existente ? { ...vazia, ...existente, ponto: existente.ponto ?? gruposIniciais.find((g) => g.id === existente.id)?.ponto } : vazia)
   const [erros, setErros] = useState<Record<string, string>>({})
   const navegar = useNavigate()
   const avisar = useToque()
@@ -564,6 +566,27 @@ export function GrupoForm() {
           <textarea id={`${id}-descricao`} rows={3} value={f.descricao} onChange={(e) => rascunho.mudar({ descricao: e.target.value })} className="campo resize-y py-3 leading-relaxed" />
         </Campo>
         <CampoDeImagem rotulo="Foto de capa" ajuda="Aparece na lista de células do painel e do portal." valor={f.foto} aoMudar={(foto) => rascunho.mudar({ foto })} proporcao="16/7" opcional />
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">
+            Ponto no mapa <span className="font-normal text-suave">(opcional)</span>
+          </p>
+          <p className="text-sm text-suave">Clique no bairro onde a célula se reúne. Marque um ponto perto, não a porta da casa: ele aparece no site para quem procura a célula mais perto.</p>
+          <div className="h-72">
+            <Suspense fallback={<div className="esqueleto h-full rounded-cartao" aria-hidden="true" />}>
+              <Mapa
+                rotulo="Mapa para marcar o ponto da célula"
+                marcadores={f.ponto ? [{ id: 'esta', nome: f.nome || 'Esta célula', ponto: f.ponto }] : []}
+                selecionada="esta"
+                aoMarcar={(ponto) => rascunho.mudar({ ponto })}
+              />
+            </Suspense>
+          </div>
+          {f.ponto && (
+            <button type="button" onClick={() => rascunho.mudar({ ponto: undefined })} className="justify-self-start text-sm font-medium text-primaria underline decoration-linha underline-offset-4">
+              Tirar o ponto do mapa
+            </button>
+          )}
+        </div>
       </Secao>
       <Secao titulo="Liderança">
         <div className="grid gap-5 sm:grid-cols-2">

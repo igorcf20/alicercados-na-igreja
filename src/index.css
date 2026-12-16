@@ -321,3 +321,11 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* Mapa das células: cores do OpenStreetMap mais calmas, para conversar com o site claro */
+.leaflet-tile-pane {
+  filter: saturate(0.4) contrast(0.96);
+}
+.leaflet-container {
+  font-family: inherit;
+}
