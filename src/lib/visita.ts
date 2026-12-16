@@ -60,29 +60,31 @@ const carimbo = (d: Date) => `${d.getUTCFullYear()}${doisDigitos(d.getUTCMonth()
 const escapar = (t: string) => t.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')
 
 /** arquivo .ics para pôr o culto na agenda do celular */
-export function arquivoDeAgenda({ titulo, inicio, minutos = 90, local, descricao = '' }: { titulo: string; inicio: Date; minutos?: number; local: string; descricao?: string }) {
-  const fim = new Date(inicio.getTime() + minutos * 60_000)
+export type ItemDeCalendario = { titulo: string; inicio: Date; minutos?: number; local: string; descricao?: string }
+
+/** arquivo .ics com um ou vários compromissos; `avisarAntes` é o lembrete do celular, em minutos (0 = sem) */
+export function arquivoDeCalendario(itens: ItemDeCalendario[], avisarAntes = 120) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Alicercados na Igreja//PT',
-    'BEGIN:VEVENT',
-    `UID:${carimbo(inicio)}-${titulo.length}@alicercados`,
-    `DTSTAMP:${carimbo(new Date())}`,
-    `DTSTART:${carimbo(inicio)}`,
-    `DTEND:${carimbo(fim)}`,
-    `SUMMARY:${escapar(titulo)}`,
-    `LOCATION:${escapar(local)}`,
-    `DESCRIPTION:${escapar(descricao)}`,
-    'BEGIN:VALARM',
-    'TRIGGER:-PT2H',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${escapar(titulo)}`,
-    'END:VALARM',
-    'END:VEVENT',
+    ...itens.flatMap(({ titulo, inicio, minutos = 90, local, descricao = '' }) => [
+      'BEGIN:VEVENT',
+      `UID:${carimbo(inicio)}-${titulo.length}@alicercados`,
+      `DTSTAMP:${carimbo(new Date())}`,
+      `DTSTART:${carimbo(inicio)}`,
+      `DTEND:${carimbo(new Date(inicio.getTime() + minutos * 60_000))}`,
+      `SUMMARY:${escapar(titulo)}`,
+      `LOCATION:${escapar(local)}`,
+      `DESCRIPTION:${escapar(descricao)}`,
+      ...(avisarAntes > 0 ? ['BEGIN:VALARM', `TRIGGER:-PT${avisarAntes % 60 ? `${avisarAntes}M` : `${avisarAntes / 60}H`}`, 'ACTION:DISPLAY', `DESCRIPTION:${escapar(titulo)}`, 'END:VALARM'] : []),
+      'END:VEVENT',
+    ]),
     'END:VCALENDAR',
   ].join('\r\n')
 }
+
+export const arquivoDeAgenda = (item: ItemDeCalendario) => arquivoDeCalendario([item])
 
 export const linkDoMapaDe = (endereco: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`
 

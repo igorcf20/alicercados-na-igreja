@@ -71,6 +71,10 @@ export function Membros() {
 
       <AvisoDeRascunho em={rascunho} texto="Você começou um cadastro e não salvou" para="/painel/membros/novo" />
 
+      <Link to="/painel/membros/aniversarios" className="botao botao-contorno -mb-2 justify-self-start">
+        <Cake size={18} /> Calendário de aniversários
+      </Link>
+
       {aniversariantes.length > 0 && (
         <section aria-labelledby="t-aniversarios" className="rounded-cartao bg-tom p-5 md:p-6">
           <h2 id="t-aniversarios" className="flex items-center gap-2 text-lg font-semibold">

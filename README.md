@@ -57,7 +57,7 @@ Endereço na demonstração: `/painel`
 
 - **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando à célula, chamadas atrasadas), próximos sete dias, pendências de escala e visitas avisadas pelo site. Na porta, "Chegou" abre a ficha de visitante já preenchida (nome, telefone, crianças, quem convidou), e a lista "Quem mais tem convidado" mostra quem está trazendo gente.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
-- **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
+- **Membros:** lista com busca, filtro por célula, calendário de aniversários com a lista ao lado e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
 - **Escalas:** cada equipe (louvor, mídia, som, recepção, crianças...) tem as suas divisões e a sua escala em cada culto, com várias pessoas por divisão. A secretaria vê tudo junto, por culto, e sabe na hora quem precisa de substituto.
 - **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal; o ponto do bairro é marcado com um clique no mapa. Avisa quem faltou a três reuniões seguidas.
@@ -97,6 +97,8 @@ A ficha de cada pessoa reúne a célula e a presença nas últimas reuniões, as
 | ![Lista de membros com os aniversários do mês](public/prints/membros.jpg) | ![Ficha de um membro](public/prints/membro-ficha.jpg) |
 
 ![Gestão dos banners](public/prints/banners.jpg)
+
+![Calendário de aniversários com a lista do mês ao lado](public/prints/aniversarios.jpg)
 
 #### Escalas por equipe
 
@@ -185,6 +187,8 @@ Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
+- **Perfil com agenda pessoal:** escalas, eventos inscritos ou reservados, reuniões da célula e compromissos que a própria pessoa anota, em ordem. Dá para pôr tudo na agenda do celular (arquivo `.ics`) com lembrete de 1 dia ou 2 horas antes, e o portal mostra uma faixa com o que é hoje ou amanhã.
+- **Aniversários:** calendário do mês com a lista ao lado; no portal aparecem só nome, dia e mês.
 - **Você serve nesse dia:** quem está escalado vê o aviso com a equipe e a divisão ("Você serve no domingo, 20/12, na equipe Mídia"), no início, nos eventos do mesmo dia e, para o líder, na lista de cultos.
 - Início com a escala da semana (com a equipe de cada função), banners, a célula da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
@@ -204,6 +208,10 @@ Pensado primeiro para o celular.
 | Células perto de casa | Pedido para participar | Chamada pelo líder |
 | --- | --- | --- |
 | ![Lista de células no celular](public/prints/celulas-celular.jpg) | ![Página de uma célula com o pedido para participar](public/prints/celula-celular.jpg) | ![Chamada da célula no celular](public/prints/chamada-celular.jpg) |
+
+| Perfil e agenda pessoal | Aniversários no portal |
+| --- | --- |
+| ![Perfil do membro com lembretes e agenda](public/prints/perfil-celular.jpg) | ![Calendário de aniversários no celular](public/prints/aniversarios-celular.jpg) |
 
 | Equipe do líder | Escala montada pelo líder |
 | --- | --- |

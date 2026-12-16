@@ -66,9 +66,10 @@ export function Inicio() {
             {saudacao()}, {eu?.nome.split(' ')[0]}
           </h1>
         </div>
-        <span className="lg:hidden">
+        <Link to="/membro/perfil" aria-label="Meu perfil e agenda" className="grid justify-items-center gap-1 rounded-campo lg:hidden">
           <Avatar nome={eu?.nome ?? 'Membro'} tamanho={44} />
-        </span>
+          <span className="text-xs font-medium text-primaria">Perfil</span>
+        </Link>
       </header>
 
       <Banners banners={ativos} compacto />

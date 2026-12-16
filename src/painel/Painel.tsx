@@ -1,3 +1,4 @@
+import { Aniversarios } from './Aniversarios'
 import { ArrowSquareOut, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
@@ -105,6 +106,7 @@ export default function Painel() {
             <Route path="escalas/nova" element={<EscalaForm />} />
             <Route path="escalas/:id" element={<EscalaDetalhe />} />
             <Route path="escalas/:id/editar" element={<EscalaForm />} />
+            <Route path="membros/aniversarios" element={<Aniversarios />} />
             <Route path="membros" element={<Membros />} />
             <Route path="membros/novo" element={<MembroForm />} />
             <Route path="membros/:id" element={<MembroDetalhe />} />

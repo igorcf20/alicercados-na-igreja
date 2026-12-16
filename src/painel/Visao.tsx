@@ -252,6 +252,9 @@ export function Visao() {
                 ))}
               </ul>
             )}
+            <Link to="/painel/membros/aniversarios" className="mt-4 inline-block text-sm font-medium text-primaria">
+              Ver calendário
+            </Link>
           </section>
         </div>
       </div>

@@ -1,11 +1,14 @@
 import { Bell, BookOpenText, CalendarCheck, HouseSimple, SunHorizon } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { LembreteDoDia } from '../componentes/LembreteDoDia'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
 import { Avatar } from '../componentes/ui'
 import { EU, igreja } from '../data/igreja'
 import { useAvisos, useMembros } from '../lib/dados'
+import { AniversariosDoPortal } from './Aniversarios'
 import { Avisos } from './Avisos'
+import { Perfil } from './Perfil'
 import { Convidar } from './Convidar'
 import { Biblia } from './Biblia'
 import { Devocionais } from './Devocionais'
@@ -69,16 +72,17 @@ export default function Membro() {
               </li>
             ))}
           </ul>
-          <div className="mt-auto hidden items-center gap-3 rounded-cartao bg-superficie-2 p-3 lg:flex">
+          <Link to="/membro/perfil" className="mt-auto hidden items-center gap-3 rounded-cartao bg-superficie-2 p-3 hover:bg-tom lg:flex">
             <Avatar nome={eu?.nome ?? 'Membro'} />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{eu?.nome}</p>
-              <p className="truncate text-xs text-suave">{eu?.grupo}</p>
+              <p className="truncate text-xs text-suave">Meu perfil e agenda</p>
             </div>
-          </div>
+          </Link>
         </nav>
 
         <main key={pathname.split('/').slice(0, 3).join('/')} className="entra mx-auto w-full max-w-2xl px-5 pt-6 pb-28 md:px-8 lg:py-12">
+          <LembreteDoDia />
           <Routes>
             <Route index element={<Inicio />} />
             <Route path="biblia" element={<Biblia />} />
@@ -91,6 +95,8 @@ export default function Membro() {
             <Route path="formularios" element={<FormulariosDoMembro />} />
             <Route path="formularios/:id" element={<FormularioDoMembro />} />
             <Route path="grupo" element={<MeuGrupo />} />
+            <Route path="perfil" element={<Perfil />} />
+            <Route path="aniversarios" element={<AniversariosDoPortal />} />
             <Route path="equipe" element={<MinhaEquipe />} />
             <Route path="equipe/:id" element={<EscalaDaEquipe />} />
             <Route path="celulas" element={<Celulas />} />
