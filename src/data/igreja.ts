@@ -645,10 +645,33 @@ export const musicas: Musica[] = [
   },
 ]
 
-export type PedidoOracao = { id: string; nome: string; pedido: string; diasAtras: number; orando: number }
+export type Privacidade = 'igreja' | 'pastoral'
+export type SituacaoDoPedido = 'novo' | 'acompanhando' | 'respondido'
+
+export type PedidoOracao = {
+  id: string
+  nome: string
+  pedido: string
+  /** usado nos pedidos de demonstração; os novos guardam a data em `em` */
+  diasAtras: number
+  em?: string
+  orando: number
+  /** igreja: todos veem no portal; pastoral: só a equipe pastoral, no painel */
+  privacidade?: Privacidade
+  situacao?: SituacaoDoPedido
+  /** id do membro da equipe que acompanha */
+  responsavel?: string
+  /** anotações internas da equipe; nunca aparecem no portal */
+  notas?: { em: string; texto: string }[]
+  testemunho?: string
+  /** quem pediu, quando foi pelo portal */
+  membro?: string
+}
 
 export const pedidosIniciais: PedidoOracao[] = [
-  { id: 'p1', nome: 'Helena Prates', pedido: 'Pela cirurgia da minha mãe na quinta-feira.', diasAtras: 3, orando: 14 },
-  { id: 'p2', nome: 'Felipe Maia', pedido: 'Por uma porta de emprego nesta semana de entrevistas.', diasAtras: 1, orando: 9 },
-  { id: 'p3', nome: 'Noemi Castro', pedido: 'Pelas famílias que vão receber as cestas no mutirão.', diasAtras: 0, orando: 6 },
+  { id: 'p1', nome: 'Helena Prates', membro: '7', pedido: 'Pela cirurgia da minha mãe na quinta-feira.', diasAtras: 3, orando: 14, situacao: 'acompanhando', responsavel: '1', notas: [{ em: '', texto: 'Liguei na segunda. Cirurgia confirmada para quinta, 7h, no Hospital Regional. Vou visitar na sexta.' }] },
+  { id: 'p2', nome: 'Felipe Maia', membro: '21', pedido: 'Por uma porta de emprego nesta semana de entrevistas.', diasAtras: 1, orando: 9, situacao: 'novo' },
+  { id: 'p3', nome: 'Noemi Castro', membro: '18', pedido: 'Pelas famílias que vão receber as cestas no mutirão.', diasAtras: 0, orando: 6, situacao: 'novo' },
+  { id: 'p4', nome: 'Talita Borges', membro: '24', pedido: 'Meu casamento está passando por um momento difícil. Preciso conversar com alguém.', diasAtras: 2, orando: 0, privacidade: 'pastoral', situacao: 'novo' },
+  { id: 'p5', nome: 'Gustavo Leal', membro: '23', pedido: 'Pelo resultado do exame do meu filho.', diasAtras: 12, orando: 21, situacao: 'respondido', responsavel: '2', testemunho: 'O exame veio normal. Obrigado a todos que oraram.' },
 ]

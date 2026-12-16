@@ -44,14 +44,14 @@ export function Segmentado<T extends string>({
   rotulo: string
 }) {
   return (
-    <div role="group" aria-label={rotulo} className="sem-barra inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-superficie-2 p-1">
+    <div role="group" aria-label={rotulo} className="sem-barra inline-flex max-w-full gap-1 overflow-x-auto rounded-campo bg-superficie-2 p-1">
       {opcoes.map((o) => (
         <button
           key={o.valor}
           type="button"
           aria-pressed={valor === o.valor}
           onClick={() => aoMudar(o.valor)}
-          className={`min-h-9 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${valor === o.valor ? 'bg-superficie text-tinta shadow-cartao' : 'text-suave hover:text-tinta'}`}
+          className={`min-h-9 rounded-[6px] px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${valor === o.valor ? 'bg-superficie text-tinta shadow-cartao' : 'text-suave hover:text-tinta'}`}
         >
           {o.rotulo}
         </button>

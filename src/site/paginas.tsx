@@ -1,12 +1,14 @@
 import { ArrowLeft, ArrowRight, Clock, User } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CorpoDoEvento } from '../componentes/evento'
+import { PreencherFormulario, RespostaRecebida } from '../componentes/formulario'
 import { Foto } from '../componentes/Foto'
 import { Galeria } from '../componentes/imagens'
 import { Marca } from '../componentes/Marca'
 import { igreja } from '../data/igreja'
-import { ehPublico, useEventos, useMinisterios } from '../lib/dados'
+import { ehPublico, useEventos, useFormularios, useMinisterios } from '../lib/dados'
+import { situacaoDe } from '../lib/formularios'
 import { formatar } from '../lib/datas'
 import { Rodape } from './secoes'
 
@@ -16,7 +18,7 @@ const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 function PaginaDoSite({ voltar, rotuloVoltar, children }: { voltar: string; rotuloVoltar: string; children: ReactNode }) {
   return (
     <div className="bg-fundo">
-      <header className="sticky top-0 z-40 border-b border-linha bg-fundo/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-linha bg-fundo">
         <div className={`${container} flex h-16 items-center justify-between gap-4`}>
           <Link to="/igreja" aria-label={`${igreja.nome}, início`}>
             <Marca nome={igreja.nome} className="text-lg whitespace-nowrap text-primaria" />
@@ -166,6 +168,62 @@ export function MinisterioPublico() {
           ))}
         </ul>
       </nav>
+    </PaginaDoSite>
+  )
+}
+
+/** Formulário aberto ao público: pedido de visita, inscrição de visitante e outros. */
+export function FormularioPublico() {
+  const { id } = useParams()
+  const { porId, responder } = useFormularios()
+  const [enviado, setEnviado] = useState(false)
+  const f = porId(id)
+  if (!f) return <Navigate to="/igreja" replace />
+  // formulário do portal: quem chega pelo endereço do site é levado para lá
+  if (f.onde === 'membros') return <Navigate to={`/membro/formularios/${f.id}`} replace />
+  const situacao = situacaoDe(f)
+
+  return (
+    <PaginaDoSite voltar="/igreja" rotuloVoltar="Voltar ao site">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Foto chave={f.capa ?? 'recepcao'} proporcao="4/3" prioridade className="rounded-cartao" />
+          <h1 className="mt-8 text-4xl leading-none font-semibold md:text-5xl">{f.titulo}</h1>
+          {f.descricao && <p className="mt-4 max-w-lg text-lg leading-relaxed text-suave">{f.descricao}</p>}
+          {f.encerraEm && situacao === 'aberto' && (
+            <p className="num mt-4 flex items-center gap-2 text-suave">
+              <Clock size={18} /> Respostas até {formatar.dataLonga(new Date(`${f.encerraEm}T12:00`))}
+            </p>
+          )}
+        </div>
+        <div className="max-w-2xl">
+          {situacao !== 'aberto' ? (
+            <div className="rounded-cartao bg-superficie-2 p-6 md:p-8">
+              <h2 className="text-2xl font-semibold">Este formulário não está recebendo respostas</h2>
+              <p className="mt-2 leading-relaxed text-suave">
+                {situacao === 'encerrado' ? 'O prazo terminou.' : 'A igreja pausou as respostas por enquanto.'} Se precisar falar com alguém, escreva para {igreja.email}.
+              </p>
+            </div>
+          ) : enviado ? (
+            <RespostaRecebida titulo="Recebemos sua resposta">
+              <p className="leading-relaxed">A equipe da igreja vai ler com atenção e, se for preciso, entra em contato pelo telefone que você deixou.</p>
+              <Link to="/igreja" className="botao botao-contorno justify-self-start bg-superficie">
+                Voltar ao site
+              </Link>
+            </RespostaRecebida>
+          ) : (
+            <PreencherFormulario
+              formulario={f}
+              aoEnviar={(valores) => {
+                responder({ formulario: f.id, valores })
+                setEnviado(true)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              rodape={<p className="text-sm text-suave">Seus dados ficam só com a equipe da igreja.</p>}
+            />
+          )}
+        </div>
+      </div>
     </PaginaDoSite>
   )
 }

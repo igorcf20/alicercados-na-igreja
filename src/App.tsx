@@ -7,6 +7,7 @@ const Apresentacao = lazy(() => import('./apresentacao/Apresentacao'))
 const Site = lazy(() => import('./site/Site'))
 const EventoPublico = lazy(() => import('./site/paginas').then((m) => ({ default: m.EventoPublico })))
 const MinisterioPublico = lazy(() => import('./site/paginas').then((m) => ({ default: m.MinisterioPublico })))
+const FormularioPublico = lazy(() => import('./site/paginas').then((m) => ({ default: m.FormularioPublico })))
 const Painel = lazy(() => import('./painel/Painel'))
 const Membro = lazy(() => import('./membro/Membro'))
 const Central = lazy(() => import('./culto/Central'))
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/igreja" element={<Site />} />
           <Route path="/igreja/eventos/:id" element={<EventoPublico />} />
           <Route path="/igreja/ministerios/:id" element={<MinisterioPublico />} />
+          <Route path="/igreja/formularios/:id" element={<FormularioPublico />} />
           <Route path="/painel/*" element={<Painel />} />
           <Route path="/membro/*" element={<Membro />} />
           <Route path="/culto" element={<Central />} />

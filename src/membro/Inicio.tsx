@@ -1,4 +1,4 @@
-import { ArrowRight, Check, HandsPraying, X } from '@phosphor-icons/react'
+import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
@@ -7,7 +7,9 @@ import { Avatar, Etiqueta } from '../componentes/ui'
 import { devocionais, EU } from '../data/igreja'
 import { Banners } from '../componentes/banner'
 import { rotuloDeAcesso } from '../componentes/evento'
-import { gruposDe, podeVer, useBanners, useEscalas, useEventos, useMembros, usePedidos } from '../lib/dados'
+import { gruposDe, podeVer, useBanners, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos } from '../lib/dados'
+import { situacaoDe } from '../lib/formularios'
+import { chaveDaChamada, encontrosPassados, proximoEncontro } from '../lib/grupos'
 import { diaDoAno, formatar, relativo, saudacao } from '../lib/datas'
 import { referenciaDoDia, usePassagem } from '../lib/igreja'
 
@@ -19,6 +21,7 @@ export function Inicio() {
   const avisar = useToque()
   const versiculo = usePassagem(referenciaDoDia())
   const [pedido, setPedido] = useState('')
+  const [reservado, setReservado] = useState(false)
   const id = useId()
 
   const minhas = escalas.flatMap((e) =>
@@ -28,6 +31,12 @@ export function Inicio() {
   const proximoInscrito = eventos.find((e) => inscricoes.includes(e.id))
   const { ativos } = useBanners()
   const meusGrupos = gruposDe(eu)
+  const { grupos, chamadas } = useGrupos()
+  const meuGrupo = grupos.find((g) => g.nome === eu?.grupo)
+  const ultimoEncontro = meuGrupo ? encontrosPassados(meuGrupo, 1)[0] : undefined
+  const chamadaPendente = meuGrupo?.lider === EU && ultimoEncontro && !chamadas[chaveDaChamada(meuGrupo.id, ultimoEncontro)]
+  const { formularios, respostas } = useFormularios()
+  const formulariosAbertos = formularios.filter((f) => situacaoDe(f) === 'aberto' && !respostas.some((r) => r.formulario === f.id && r.membro === EU))
   const reservados = eventos.filter((e) => e.restrito?.length && podeVer(e, meusGrupos) && e.inicio > new Date())
 
   return (
@@ -125,6 +134,45 @@ export function Inicio() {
         </section>
       )}
 
+      {meuGrupo && (
+        <Link to="/membro/grupo" className={`flex items-center gap-4 rounded-cartao p-5 transition-colors duration-150 ${chamadaPendente ? 'bg-acento-claro text-noite hover:brightness-95' : 'cartao hover:bg-superficie-2'}`}>
+          <span className={`grid size-12 shrink-0 place-items-center rounded-campo ${chamadaPendente ? 'bg-noite/10' : 'bg-tom text-primaria'}`}>
+            <HouseLine size={24} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={`block text-sm ${chamadaPendente ? '' : 'text-suave'}`}>Pequeno grupo {meuGrupo.nome}</span>
+            <span className="num block font-semibold first-letter:uppercase">
+              {chamadaPendente ? `Falta a chamada de ${formatar.dataCurta(new Date(`${ultimoEncontro}T12:00`))}` : `${formatar.diaSemana(proximoEncontro(meuGrupo))}, às ${formatar.hora(proximoEncontro(meuGrupo))}`}
+            </span>
+          </span>
+          <CaretRight size={20} />
+        </Link>
+      )}
+
+      {formulariosAbertos.length > 0 && (
+        <section aria-labelledby="t-formularios">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="t-formularios" className="text-lg font-semibold">
+              Inscrições abertas
+            </h2>
+            <Link to="/membro/formularios" className="text-sm font-medium text-primaria hover:underline">
+              Ver todas
+            </Link>
+          </div>
+          <ul className="mt-3 grid gap-2">
+            {formulariosAbertos.slice(0, 3).map((f) => (
+              <li key={f.id}>
+                <Link to={`/membro/formularios/${f.id}`} className="flex min-h-14 items-center gap-3 rounded-campo border border-linha bg-superficie px-4 hover:bg-superficie-2">
+                  <ClipboardText size={22} className="shrink-0 text-primaria" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{f.titulo}</span>
+                  {f.encerraEm && <span className="num shrink-0 text-sm text-suave">até {formatar.dataCurta(new Date(`${f.encerraEm}T12:00`))}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="t-versiculo" className="rounded-cartao bg-noite-2 p-6 text-neve md:p-8">
         <h2 id="t-versiculo" className="text-sm font-semibold text-acento-claro">
           Versículo do dia
@@ -182,9 +230,10 @@ export function Inicio() {
           onSubmit={(e) => {
             e.preventDefault()
             if (pedido.trim().length < 5) return
-            enviar(eu?.nome ?? 'Membro', pedido.trim())
+            enviar(eu?.nome ?? 'Membro', pedido.trim(), reservado ? 'pastoral' : 'igreja', EU)
             setPedido('')
-            avisar('Pedido compartilhado com a igreja')
+            setReservado(false)
+            avisar(reservado ? 'Pedido enviado só à equipe pastoral' : 'Pedido compartilhado com a igreja')
           }}
         >
           <label htmlFor={`${id}-pedido`} className="sr-only">
@@ -201,28 +250,50 @@ export function Inicio() {
             Enviar
           </button>
         </form>
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input type="checkbox" checked={reservado} onChange={(e) => setReservado(e.target.checked)} className="size-5 accent-(--primaria)" />
+          <span>
+            <span className="font-medium">Só a equipe pastoral pode ver</span>
+            <span className="block text-suave">Para assuntos que você prefere não expor a todos.</span>
+          </span>
+        </label>
         <ul className="mt-4 grid gap-1">
-          {pedidos.map((p) => (
-            <li key={p.id} className="flex items-start gap-3 border-b border-linha py-4 last:border-b-0">
-              <Avatar nome={p.nome} />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-suave">
-                  <span className="font-semibold text-tinta">{p.nome}</span> · {p.diasAtras === 0 ? 'hoje' : `há ${p.diasAtras} dias`}
-                </p>
-                <p className="mt-0.5 leading-relaxed">{p.pedido}</p>
-              </div>
-              <button
-                type="button"
-                aria-pressed={p.euOro}
-                onClick={() => alternarOracao(p.id)}
-                className={`num flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-95 ${p.euOro ? 'bg-primaria text-sobre-primaria' : 'bg-superficie-2 text-suave hover:text-tinta'}`}
-              >
-                <HandsPraying size={18} weight={p.euOro ? 'fill' : 'regular'} />
-                {p.orando}
-                <span className="sr-only">{p.euOro ? ' pessoas orando, incluindo você' : ' pessoas orando. Orar também'}</span>
-              </button>
-            </li>
-          ))}
+          {pedidos
+            .filter((p) => p.privacidade === 'igreja' || p.membro === EU)
+            .map((p) => (
+              <li key={p.id} className="flex items-start gap-3 border-b border-linha py-4 last:border-b-0">
+                <Avatar nome={p.nome} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-suave">
+                    <span className="font-semibold text-tinta">{p.nome}</span> · {p.diasAtras === 0 ? 'hoje' : p.diasAtras === 1 ? 'ontem' : `há ${p.diasAtras} dias`}
+                  </p>
+                  <p className="mt-0.5 leading-relaxed">{p.pedido}</p>
+                  {p.privacidade === 'pastoral' && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-sm text-suave">
+                      <LockSimple size={14} /> Só você e a equipe pastoral veem
+                    </p>
+                  )}
+                  {p.situacao === 'respondido' && (
+                    <p className="mt-2 rounded-campo bg-ok-fundo px-3 py-2 text-sm leading-relaxed text-ok">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <CheckCircle size={16} weight="fill" /> Oração respondida
+                      </span>
+                      {p.testemunho && <span className="mt-0.5 block text-tinta">{p.testemunho}</span>}
+                    </p>
+                  )}
+                </div>
+                {p.privacidade === 'igreja' && <button
+                  type="button"
+                  aria-pressed={p.euOro}
+                  onClick={() => alternarOracao(p.id)}
+                  className={`num flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-95 ${p.euOro ? 'bg-primaria text-sobre-primaria' : 'bg-superficie-2 text-suave hover:text-tinta'}`}
+                >
+                  <HandsPraying size={18} weight={p.euOro ? 'fill' : 'regular'} />
+                  {p.orando}
+                  <span className="sr-only">{p.euOro ? ' pessoas orando, incluindo você' : ' pessoas orando. Orar também'}</span>
+                </button>}
+              </li>
+            ))}
         </ul>
       </section>
     </div>

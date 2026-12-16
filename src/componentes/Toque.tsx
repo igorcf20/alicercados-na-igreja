@@ -29,13 +29,13 @@ export function ProvedorDeToque({ children }: { children: ReactNode }) {
         className={`pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4 transition-[opacity,transform] duration-200 ease-saida ${visivel ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
       >
         {mensagem && (
-          <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-noite py-2 pr-2 pl-4 text-sm font-medium text-neve shadow-flutuante">
+          <div className="pointer-events-auto flex items-center gap-3 rounded-campo bg-noite py-2 pr-2 pl-4 text-sm font-medium text-neve shadow-flutuante">
             <CheckCircle size={20} weight="fill" className="text-acento-claro" />
             <span className="py-1.5 pr-2">{mensagem.texto}</span>
             {mensagem.desfazer && (
               <button
                 type="button"
-                className="rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20"
+                className="rounded-[6px] bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20"
                 onClick={() => {
                   mensagem.desfazer?.()
                   setVisivel(false)

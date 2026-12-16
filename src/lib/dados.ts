@@ -13,9 +13,12 @@ import {
   type Evento,
   type Membro,
   type PedidoOracao,
+  type Privacidade,
   type Resposta,
 } from '../data/igreja'
 import { useArmazem } from './armazem'
+import { formulariosIniciais, respostasIniciais, type Formulario, type RespostaDeFormulario } from './formularios'
+import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PequenoGrupo } from './grupos'
 
 /*
   Ganchos de dados da demonstração. Cada um lê os dados iniciais e aplica por cima
@@ -37,6 +40,8 @@ export function useMembros() {
     remover: (id: string) => setMembros((lista) => lista.filter((m) => m.id !== id)),
     restaurar: (membro: Membro) => setMembros((lista) => [...lista, membro].sort((a, b) => Number(a.id) - Number(b.id))),
     porId: (id: string) => membros.find((m) => m.id === id),
+    /** o grupo é guardado pelo nome no cadastro de cada pessoa */
+    renomearGrupo: (de: string, para: string) => setMembros((lista) => lista.map((m) => (m.grupo === de ? { ...m, grupo: para } : m))),
   }
 }
 
@@ -139,12 +144,73 @@ export function useMinisterios() {
 export function usePedidos() {
   const [pedidos, setPedidos] = useArmazem<PedidoOracao[]>('pedidos', pedidosIniciais)
   const [orando, setOrando] = useArmazem<string[]>('orando', [])
+  const mudar = (id: string, parte: (p: PedidoOracao) => Partial<PedidoOracao>) =>
+    setPedidos((lista) => lista.map((p) => (p.id === id ? { ...p, ...parte(p) } : p)))
   return {
-    pedidos: pedidos.map((p) => ({ ...p, orando: p.orando + (orando.includes(p.id) ? 1 : 0), euOro: orando.includes(p.id) })),
+    pedidos: pedidos.map((p) => ({
+      ...p,
+      privacidade: p.privacidade ?? 'igreja',
+      situacao: p.situacao ?? 'novo',
+      // pedidos novos guardam a data; os de demonstração contam a partir de hoje
+      diasAtras: p.em ? Math.max(0, Math.floor((Date.now() - new Date(p.em).getTime()) / 86_400_000)) : p.diasAtras,
+      orando: p.orando + (orando.includes(p.id) ? 1 : 0),
+      euOro: orando.includes(p.id),
+    })),
     alternarOracao: (id: string) =>
       setOrando((lista) => (lista.includes(id) ? lista.filter((i) => i !== id) : [...lista, id])),
-    enviar: (nome: string, pedido: string) =>
-      setPedidos((lista) => [{ id: `p-${Date.now()}`, nome, pedido, diasAtras: 0, orando: 0 }, ...lista]),
+    enviar: (nome: string, pedido: string, privacidade: Privacidade = 'igreja', membro?: string) =>
+      setPedidos((lista) => [
+        { id: `p-${Date.now()}`, nome, pedido, diasAtras: 0, em: new Date().toISOString(), orando: 0, privacidade, situacao: 'novo', membro },
+        ...lista,
+      ]),
+    acompanhar: (id: string, responsavel: string) => mudar(id, () => ({ situacao: 'acompanhando', responsavel })),
+    responder: (id: string, testemunho: string) => mudar(id, () => ({ situacao: 'respondido', testemunho: testemunho.trim() || undefined })),
+    reabrir: (id: string) => mudar(id, () => ({ situacao: 'acompanhando' })),
+    anotar: (id: string, texto: string) => mudar(id, (p) => ({ notas: [...(p.notas ?? []), { em: new Date().toISOString(), texto }] })),
+  }
+}
+
+export function useFormularios() {
+  const [formularios, setFormularios] = useArmazem<Formulario[]>('formularios', formulariosIniciais)
+  const [respostas, setRespostas] = useArmazem<RespostaDeFormulario[]>('respostas', respostasIniciais)
+  return {
+    formularios,
+    respostas,
+    porId: (id: string | undefined) => formularios.find((f) => f.id === id),
+    respostasDe: (id: string) => respostas.filter((r) => r.formulario === id).sort((a, b) => b.em.localeCompare(a.em)),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (f: Omit<Formulario, 'id'> & { id?: string }) => {
+      const id = f.id ?? `fm-${Date.now()}`
+      setFormularios((lista) => (lista.some((x) => x.id === id) ? lista.map((x) => (x.id === id ? { ...f, id } : x)) : [...lista, { ...f, id }]))
+      return id
+    },
+    alternar: (id: string) => setFormularios((lista) => lista.map((f) => (f.id === id ? { ...f, ativo: !f.ativo } : f))),
+    remover: (id: string) => {
+      setFormularios((lista) => lista.filter((f) => f.id !== id))
+      setRespostas((lista) => lista.filter((r) => r.formulario !== id))
+    },
+    responder: (r: Omit<RespostaDeFormulario, 'id' | 'em'>) =>
+      setRespostas((lista) => [...lista, { ...r, id: `r-${Date.now()}`, em: new Date().toISOString() }]),
+  }
+}
+
+const porGrupo = () =>
+  membrosIniciais.reduce<Record<string, string[]>>((mapa, m) => ({ ...mapa, [m.grupo]: [...(mapa[m.grupo] ?? []), m.id] }), {})
+
+export function useGrupos() {
+  const [grupos, setGrupos] = useArmazem<PequenoGrupo[]>('grupos', gruposIniciais)
+  const [chamadas, setChamadas] = useArmazem<Record<string, Chamada>>('chamadas', chamadasIniciais(porGrupo()))
+  return {
+    grupos,
+    chamadas,
+    porId: (id: string | undefined) => grupos.find((g) => g.id === id),
+    salvar: (g: Omit<PequenoGrupo, 'id'> & { id?: string }) => {
+      const id = g.id ?? `gr-${Date.now()}`
+      setGrupos((lista) => (lista.some((x) => x.id === id) ? lista.map((x) => (x.id === id ? { ...g, id } : x)) : [...lista, { ...g, id }]))
+      return id
+    },
+    registrar: (grupo: string, dia: string, c: Omit<Chamada, 'em'>) =>
+      setChamadas((mapa) => ({ ...mapa, [chaveDaChamada(grupo, dia)]: { ...c, em: new Date().toISOString() } })),
   }
 }
 

@@ -4,7 +4,7 @@ import { CampoDeImagem } from '../componentes/imagens'
 import { useToque } from '../componentes/Toque'
 import { Campo } from '../componentes/ui'
 import type { Membro, Situacao } from '../data/igreja'
-import { useMembros } from '../lib/dados'
+import { useGrupos, useMembros } from '../lib/dados'
 import { useRascunho } from '../lib/rascunho'
 import { PaginaDeCadastro, Secao } from './cadastro'
 
@@ -39,6 +39,7 @@ const mostrarAniversario = (mmdd: string) => (/^\d\d-\d\d$/.test(mmdd) ? `${mmdd
 export function MembroForm() {
   const { id: idDoMembro } = useParams()
   const { membros, porId, salvar } = useMembros()
+  const { grupos: listaDeGrupos } = useGrupos()
   const existente = porId(idDoMembro ?? '')
   const rascunho = useRascunho<Ficha>(`membro:${idDoMembro ?? 'novo'}`, existente ? { ...EM_BRANCO, ...existente, aniversario: mostrarAniversario(existente.aniversario) } : EM_BRANCO)
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -49,7 +50,7 @@ export function MembroForm() {
 
   if (idDoMembro && !existente) return <Navigate to="/painel/membros" replace />
 
-  const grupos = ['Sem grupo', ...new Set(membros.map((m) => m.grupo).filter((g) => g !== 'Sem grupo'))]
+  const grupos = ['Sem grupo', ...new Set([...listaDeGrupos.map((g) => g.nome), ...membros.map((m) => m.grupo)].filter((g) => g !== 'Sem grupo'))]
   const todosOsMinisterios = [...new Set(membros.flatMap((m) => m.ministerios))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 
   const enviar = () => {

@@ -5,7 +5,8 @@ import { Foto } from '../componentes/Foto'
 import { Marca } from '../componentes/Marca'
 import { Banners } from '../componentes/banner'
 import { igreja } from '../data/igreja'
-import { ehPublico, useBanners, useEventos, useMinisterios } from '../lib/dados'
+import { ehPublico, useBanners, useEventos, useFormularios, useMinisterios } from '../lib/dados'
+import { situacaoDe } from '../lib/formularios'
 import { useArmazem } from '../lib/armazem'
 import { formatar, relativo } from '../lib/datas'
 import { reais, reaisCurto } from '../lib/dinheiro'
@@ -313,7 +314,7 @@ export function Contas() {
               </div>
               <div
                 data-barra
-                className="mt-2 h-3 rounded-sm bg-primaria"
+                className="mt-2 h-3 bg-primaria"
                 style={{ width: `${Math.max(4, (c.fatia / mes.porCategoria[0].fatia) * 100)}%` }}
               />
             </li>
@@ -452,6 +453,7 @@ export function Visite() {
 }
 
 export function Rodape() {
+  const { formularios } = useFormularios()
   return (
     <footer className="bg-primaria-forte text-neve">
       <div className={`${container} grid gap-12 py-16 md:grid-cols-[2fr_1fr_1fr] md:py-20`}>
@@ -474,6 +476,15 @@ export function Rodape() {
         <div>
           <h2 className="text-sm font-semibold text-neve/60">Acesso</h2>
           <ul className="mt-4 grid gap-2 text-base">
+            {formularios
+              .filter((f) => f.onde === 'site' && situacaoDe(f) === 'aberto')
+              .map((f) => (
+                <li key={f.id}>
+                  <Link to={`/igreja/formularios/${f.id}`} className="hover:underline">
+                    {f.titulo}
+                  </Link>
+                </li>
+              ))}
             <li>
               <Link to="/membro" className="hover:underline">
                 Área do membro

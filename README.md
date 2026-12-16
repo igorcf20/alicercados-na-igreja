@@ -31,6 +31,7 @@ Endereço na demonstração: `/igreja`
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
 - Prestação de contas resumida.
 - Página de cada evento com foto de capa, data, local, vagas e galeria de fotos.
+- Formulários abertos ao público, como o pedido de visita pastoral, com link no rodapé.
 
 | Banners e horários | Agenda |
 | --- | --- |
@@ -44,10 +45,13 @@ Endereço na demonstração: `/igreja`
 
 Endereço na demonstração: `/painel`
 
-- **Visão geral:** indicadores, próximos sete dias, pendências de escala e visitas.
+- **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando ao grupo, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, ficha completa de cada pessoa e cadastro em página própria.
 - **Escalas:** quem serve em cada culto e quem ainda não confirmou.
+- **Pequenos grupos:** cada grupo com líder, dia, endereço, chamada e frequência. Avisa quem faltou a três reuniões seguidas.
+- **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
+- **Formulários:** a igreja monta as perguntas, publica no site ou no portal e vê as respostas, com resumo e planilha.
 - **Finanças:** entradas e saídas por mês, categorias e últimos lançamentos.
 - **Site:** banners e páginas dos ministérios, com capa e galeria.
 
@@ -77,21 +81,50 @@ Eventos e ministérios aceitam foto de capa e galeria. As fotos podem ser enviad
 | --- | --- |
 | ![Escalas](public/prints/escalas.jpg) | ![Finanças](public/prints/financas.jpg) |
 
+#### Pequenos grupos e chamada
+
+Cada grupo tem líder, dia, horário e endereço. O líder faz a chamada pelo celular, no portal, durante a reunião: marca quem veio, soma visitantes e deixa uma observação. No painel, a liderança vê a presença média de cada grupo, as reuniões sem chamada e, em destaque, quem faltou a três reuniões seguidas ou mais, com o telefone à mão para uma ligação.
+
+| Grupos e quem está faltando | Chamada de uma reunião |
+| --- | --- |
+| ![Lista de pequenos grupos](public/prints/grupos.jpg) | ![Chamada de um grupo no painel](public/prints/grupo-chamada.jpg) |
+
+#### Pedidos de oração com acompanhamento
+
+O membro escolhe se o pedido é para a igreja toda orar ou só para a equipe pastoral. No painel, cada pedido novo espera alguém assumir. Quem acompanha anota o que foi feito (ligação, visita, notícia) e, no fim, marca a oração como respondida, com um testemunho opcional que aparece no portal. As anotações ficam só no painel.
+
+![Pedidos de oração no painel](public/prints/oracao.jpg)
+
+#### Formulários
+
+Pedido de visita, classe de novos membros, voluntários para um evento: a igreja monta o formulário com oito tipos de pergunta (resposta curta ou longa, uma ou várias opções, data, telefone, e-mail e número), vê a prévia enquanto monta e escolhe onde ele aparece. No site, qualquer pessoa responde sem login; no portal, o nome de quem respondeu já vem junto. O formulário pode ter prazo e ser pausado. As respostas aparecem com resumo por opção, busca e planilha para o Excel.
+
+| Montagem com prévia | Respostas e resumo |
+| --- | --- |
+| ![Montagem de um formulário](public/prints/formulario-montar.jpg) | ![Respostas de um formulário](public/prints/formulario-respostas.jpg) |
+
 ### 3. Portal do membro
 
 Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
-- Início com a escala da semana, banners e os eventos reservados aos grupos da pessoa.
+- Início com a escala da semana, banners, o pequeno grupo da pessoa e os eventos reservados aos grupos dela.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
 - Devocionais com passagem, anotação pessoal e marcação de leitura.
 - Eventos com inscrição e cancelamento.
 - Avisos da igreja.
+- Pedidos de oração, públicos ou só para a equipe pastoral.
+- Inscrições e formulários abertos pela igreja.
+- Pequeno grupo: próxima reunião, endereço e, para o líder, a chamada.
 
 | Início | Bíblia | Eventos |
 | --- | --- | --- |
 | ![Início do portal](public/prints/membro.jpg) | ![Leitor da Bíblia](public/prints/biblia.jpg) | ![Eventos no portal](public/prints/eventos-celular.jpg) |
+
+| Chamada pelo líder | Formulário no celular |
+| --- | --- |
+| ![Chamada do pequeno grupo no celular](public/prints/chamada-celular.jpg) | ![Formulário de pedido de visita no celular](public/prints/formulario-celular.jpg) |
 
 ### 4. Central de culto
 
@@ -150,11 +183,11 @@ Para voltar a demonstração ao estado inicial, use o botão **Demonstração** 
 src/
   apresentacao/   página inicial do projeto
   site/           site público e páginas de evento e ministério
-  painel/         gestão: agenda, membros, escalas, finanças, site
+  painel/         gestão: agenda, membros, grupos, oração, formulários, escalas, finanças, site
   membro/         portal do membro
   culto/          central do operador e telão
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
-  lib/            regras e dados: visibilidade por grupo, rascunhos, imagens, Bíblia
+  lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
 public/
   biblia/         os 66 livros em JSON
@@ -166,7 +199,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`) e tem testes em `src/lib/dados.test.ts`.
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As três têm testes ao lado (`*.test.ts`).
 
 ## O que falta
 
@@ -176,7 +209,7 @@ Para uma igreja usar no dia a dia, ainda falta:
 - **Login e permissões de verdade.** A demonstração entra direto como uma secretária e um membro fictícios. A regra de grupos já existe na interface, mas precisa ser aplicada também no servidor antes de guardar dados reais.
 - **Transmissão ao vivo real.** A seção existe, mas não está ligada a um canal.
 - **Pagamentos e ofertas online.**
-- **Notificações** por e-mail ou no celular.
+- **Notificações** por e-mail ou no celular, por exemplo para avisar a equipe de um pedido de oração novo ou de uma resposta de formulário.
 
 Não coloque dados reais de pessoas nesta versão.
 

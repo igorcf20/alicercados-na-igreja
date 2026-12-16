@@ -1,13 +1,14 @@
-import { ArrowRight, Cake, HandWaving } from '@phosphor-icons/react'
+import { ArrowRight, Cake, CaretRight, ClipboardText, HandWaving, HandsPraying, HouseLine } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { Avatar, Etiqueta } from '../componentes/ui'
 import { useToque } from '../componentes/Toque'
 import { financas } from '../data/igreja'
-import { useEscalas, useEventos, useMembros, useVisitas } from '../lib/dados'
+import { useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos, useVisitas } from '../lib/dados'
 import { diasEntre, formatar, relativo, saudacao } from '../lib/datas'
 import { numero, reaisCurto } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
 import { GraficoMeses } from './GraficoMeses'
+import { resumoDoGrupo } from '../lib/grupos'
 
 /** Presença nos cultos de domingo das últimas oito semanas (dados de demonstração). */
 const presenca = [188, 203, 197, 214, 209, 221, 206, 218]
@@ -32,6 +33,36 @@ export function Visao() {
   const visitas = useVisitas()
   const avisar = useToque()
   const hoje = new Date()
+  const { pedidos } = usePedidos()
+  const { grupos, chamadas } = useGrupos()
+  const { respostas } = useFormularios()
+  const resumos = grupos.map((g) => resumoDoGrupo(g, membros, chamadas))
+  const cuidado = [
+    {
+      para: '/painel/oracao',
+      Icone: HandsPraying,
+      valor: pedidos.filter((p) => p.situacao === 'novo').length,
+      texto: (n: number) => (n === 1 ? 'pedido de oração sem ninguém acompanhando' : 'pedidos de oração sem ninguém acompanhando'),
+    },
+    {
+      para: '/painel/grupos',
+      Icone: HouseLine,
+      valor: resumos.reduce((t, r) => t + r.sumidos.length, 0),
+      texto: (n: number) => (n === 1 ? 'pessoa com 3 ou mais faltas seguidas no grupo' : 'pessoas com 3 ou mais faltas seguidas no grupo'),
+    },
+    {
+      para: '/painel/grupos',
+      Icone: HouseLine,
+      valor: resumos.filter((r) => r.pendente).length,
+      texto: (n: number) => (n === 1 ? 'grupo com chamada pendente' : 'grupos com chamada pendente'),
+    },
+    {
+      para: '/painel/formularios',
+      Icone: ClipboardText,
+      valor: respostas.filter((r) => diasEntre(new Date(r.em), hoje) <= 7).length,
+      texto: (n: number) => (n === 1 ? 'resposta de formulário nesta semana' : 'respostas de formulário nesta semana'),
+    },
+  ].filter((c) => c.valor > 0)
 
   const pendentes = escalas.flatMap((e) =>
     e.funcoes.filter((f) => f.resposta !== 'confirmado').map((f) => ({ ...f, culto: e.culto, inicio: e.inicio })),
@@ -78,6 +109,28 @@ export function Visao() {
           </div>
         ))}
       </dl>
+
+      {cuidado.length > 0 && (
+        <section aria-labelledby="t-cuidado">
+          <h2 id="t-cuidado" className="text-xl font-semibold">
+            Cuidado com as pessoas
+          </h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {cuidado.map((c) => (
+              <li key={c.texto(2)}>
+                <Link to={c.para} className="cartao flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-superficie-2">
+                  <c.Icone size={24} className="shrink-0 text-primaria" />
+                  <span className="min-w-0 flex-1">
+                    <span className="num mr-1.5 text-2xl font-semibold">{c.valor}</span>
+                    <span className="text-suave">{c.texto(c.valor)}</span>
+                  </span>
+                  <CaretRight size={18} className="shrink-0 text-suave" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="t-semana">

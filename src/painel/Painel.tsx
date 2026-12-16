@@ -1,4 +1,4 @@
-import { CalendarDots, ChartPieSlice, House, UsersThree, UserList, ArrowSquareOut, Browsers } from '@phosphor-icons/react'
+import { CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, House, HouseLine, UsersThree, UserList, ArrowSquareOut, Browsers } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
@@ -7,6 +7,10 @@ import { igreja } from '../data/igreja'
 import { Agenda } from './Agenda'
 import { Escalas } from './Escalas'
 import { Financas } from './Financas'
+import { FormularioForm } from './FormularioForm'
+import { FormularioDetalhe, Formularios } from './Formularios'
+import { GrupoDetalhe, GrupoForm, Grupos } from './Grupos'
+import { Oracao } from './Oracao'
 import { BannerForm } from './BannerForm'
 import { EventoDetalhe } from './EventoDetalhe'
 import { EventoForm } from './EventoForm'
@@ -22,6 +26,9 @@ const itens = [
   { para: '/painel/agenda', nome: 'Agenda', Icone: CalendarDots },
   { para: '/painel/escalas', nome: 'Escalas', Icone: UserList },
   { para: '/painel/membros', nome: 'Membros', Icone: UsersThree },
+  { para: '/painel/grupos', nome: 'Grupos', Icone: HouseLine },
+  { para: '/painel/oracao', nome: 'Oração', Icone: HandsPraying },
+  { para: '/painel/formularios', nome: 'Formulários', Icone: ClipboardText },
   { para: '/painel/financas', nome: 'Finanças', Icone: ChartPieSlice },
   { para: '/painel/site', nome: 'Site', Icone: Browsers },
 ]
@@ -87,6 +94,15 @@ export default function Painel() {
             <Route path="membros/novo" element={<MembroForm />} />
             <Route path="membros/:id" element={<MembroDetalhe />} />
             <Route path="membros/:id/editar" element={<MembroForm />} />
+            <Route path="grupos" element={<Grupos />} />
+            <Route path="grupos/novo" element={<GrupoForm />} />
+            <Route path="grupos/:id" element={<GrupoDetalhe />} />
+            <Route path="grupos/:id/editar" element={<GrupoForm />} />
+            <Route path="oracao" element={<Oracao />} />
+            <Route path="formularios" element={<Formularios />} />
+            <Route path="formularios/novo" element={<FormularioForm />} />
+            <Route path="formularios/:id" element={<FormularioDetalhe />} />
+            <Route path="formularios/:id/editar" element={<FormularioForm />} />
             <Route path="site" element={<SitePainel />} />
             <Route path="site/banners/novo" element={<BannerForm />} />
             <Route path="site/banners/:id" element={<BannerForm />} />

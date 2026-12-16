@@ -10,7 +10,9 @@ import { Biblia } from './Biblia'
 import { Devocionais } from './Devocionais'
 import { Inicio } from './Inicio'
 import { EventoDoMembro } from './EventoDoMembro'
+import { FormularioDoMembro, FormulariosDoMembro } from './Formularios'
 import { Inscricoes } from './Inscricoes'
+import { MeuGrupo } from './MeuGrupo'
 
 const abas = [
   { para: '/membro', fim: true, nome: 'Início', Icone: HouseSimple },
@@ -82,6 +84,9 @@ export default function Membro() {
             <Route path="inscricoes" element={<Inscricoes />} />
             <Route path="eventos/:id" element={<EventoDoMembro />} />
             <Route path="avisos" element={<Avisos />} />
+            <Route path="formularios" element={<FormulariosDoMembro />} />
+            <Route path="formularios/:id" element={<FormularioDoMembro />} />
+            <Route path="grupo" element={<MeuGrupo />} />
             <Route path="*" element={<Navigate to="/membro" replace />} />
           </Routes>
         </main>
