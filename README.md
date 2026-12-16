@@ -43,6 +43,10 @@ Endereço na demonstração: `/igreja`
 | --- | --- |
 | ![Banner de destaque no site](public/prints/site-destaques.jpg) | ![Agenda pública](public/prints/site-agenda.jpg) |
 
+| Célula mais perto, com mapa | Planeje sua visita |
+| --- | --- |
+| ![Células ordenadas pela distância, com o mapa dos bairros](public/prints/site-celulas.jpg) | ![Planejamento da visita em três partes](public/prints/site-visita.jpg) |
+
 | Página de evento | Página de ministério |
 | --- | --- |
 | ![Página de um evento](public/prints/evento.jpg) | ![Página de um ministério](public/prints/ministerio.jpg) |

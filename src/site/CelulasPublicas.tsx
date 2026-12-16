@@ -169,7 +169,7 @@ export function CelulasPublicas() {
       <div className="mx-auto w-full max-w-[1400px] px-6 md:px-10">
         <div data-revela className="max-w-3xl">
           <h2 id="titulo-celulas" className="text-4xl leading-none font-semibold md:text-6xl">
-            Uma célula perto de casa
+            Uma célula perto de <span className="traco">casa</span>
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-suave">Grupos pequenos que se reúnem nas casas durante a semana. Veja qual fica mais perto de você e peça para conhecer.</p>
         </div>
@@ -219,7 +219,7 @@ export function CelulasPublicas() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
           <div ref={refMapa} className="h-80 md:h-[26rem] lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-[40rem]">
             {mapaVisivel ? (
               <Suspense fallback={<div className="esqueleto h-full rounded-cartao" aria-hidden="true" />}>

@@ -329,3 +329,30 @@ html.lenis body {
 .leaflet-container {
   font-family: inherit;
 }
+
+/* Assinatura do site: um traço amarelo sob a palavra-chave dos títulos principais, usado com parcimônia */
+.traco {
+  position: relative;
+  display: inline-block;
+}
+.traco::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0.1em;
+  bottom: -0.08em;
+  height: 0.09em;
+  border-radius: 2px;
+  background: var(--color-acento-claro);
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .traco::after {
+    transform: rotate(-1deg) scaleX(0);
+    transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.2s;
+  }
+  .traco.desenhado::after {
+    transform: rotate(-1deg) scaleX(1);
+  }
+}

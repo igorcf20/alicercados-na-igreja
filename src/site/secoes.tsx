@@ -322,26 +322,11 @@ export function Contas() {
 export function Visite() {
   return (
     <section id="visite" className="pb-24 md:pb-36" aria-labelledby="titulo-visite">
-      <div className={`${container} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
+      {/* o formulário leva a maior parte da tela; a foto e as dúvidas comuns acompanham ao lado */}
+      <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16`}>
         <div data-revela>
-          <Foto chave="celula" proporcao="3/2" className="rounded-cartao" />
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
-            {[
-              ['Como é o culto?', 'Cerca de 1h30: música, oração e uma mensagem da Bíblia.'],
-              ['E as crianças?', 'Salas por idade, de 2 a 11 anos, com equipe treinada.'],
-              ['O que vestir?', 'Venha como se sente bem. Ninguém repara na roupa.'],
-            ].map(([pergunta, resposta]) => (
-              <div key={pergunta}>
-                <h3 className="font-semibold">{pergunta}</h3>
-                <p className="mt-1 text-base leading-relaxed text-suave">{resposta}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div data-revela className="lg:pt-4">
           <h2 id="titulo-visite" className="text-4xl leading-none font-semibold md:text-6xl">
-            Avise que vem
+            Avise que <span className="traco">vem</span>
           </h2>
           <p className="mt-4 flex items-start gap-2 text-lg text-suave">
             <MapPin size={22} className="mt-0.5 shrink-0 text-primaria" />
@@ -350,6 +335,22 @@ export function Visite() {
 
           <PlanejarVisita />
         </div>
+
+        <aside data-revela className="grid content-start gap-8 lg:sticky lg:top-24" aria-label="Dúvidas de quem vem pela primeira vez">
+          <Foto chave="criancas" proporcao="4/5" className="rounded-cartao max-lg:hidden" />
+          <dl className="grid gap-5 border-l-2 border-acento-claro pl-5">
+            {[
+              ['Como é o culto?', 'Cerca de 1h30: música, oração e uma mensagem da Bíblia.'],
+              ['E as crianças?', 'Salas por idade, de 2 a 11 anos, com equipe treinada.'],
+              ['O que vestir?', 'Venha como se sente bem. Ninguém repara na roupa.'],
+            ].map(([pergunta, resposta]) => (
+              <div key={pergunta}>
+                <dt className="font-semibold">{pergunta}</dt>
+                <dd className="mt-1 text-base leading-relaxed text-suave">{resposta}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
       </div>
     </section>
   )
