@@ -3,7 +3,7 @@ import { membrosIniciais } from '../data/igreja'
 import { descreverPublico, recebe } from './avisos'
 import { idade, mesmoCodigo, novoCodigo, presentes, rotuloDeIdade, salaPara, type Entrada } from './criancas'
 import { gruposDe } from './dados'
-import { alerta, proximaEtapa, visitantesIniciais, type Visitante } from './visitantes'
+import { alerta, planilhaDeVisitantes, presencasDe, proximaEtapa, resumo, situacaoDoContato, visitantesIniciais, type Visitante } from './visitantes'
 
 const hoje = new Date(2026, 11, 16, 15, 0)
 
@@ -47,7 +47,7 @@ describe('visitantes', () => {
   })
 
   it('avisa quem não voltou em duas semanas e quem não tem responsável', () => {
-    expect(alerta(v('v4'), hoje)).toBe('Não voltou em 17 dias')
+    expect(alerta({ ...v('v4'), proximoContato: undefined }, hoje)).toBe('Não voltou em 17 dias')
     const semNinguem: Visitante = { ...v('v5'), responsavel: undefined }
     expect(alerta(semNinguem, hoje)).toBe('Sem ninguém acompanhando')
   })
@@ -57,6 +57,32 @@ describe('visitantes', () => {
     expect(alerta({ ...v('v1'), etapa: 'membro' }, hoje)).toBeNull()
     expect(proximaEtapa('classe')).toBe('membro')
     expect(proximaEtapa('membro')).toBeUndefined()
+  })
+})
+
+describe('gestão de visitantes', () => {
+  const base = visitantesIniciais(hoje)
+  const v = (id: string) => base.find((x) => x.id === id)!
+
+  it('o contato marcado e atrasado vem antes dos outros alertas', () => {
+    expect(alerta(v('v4'), hoje)).toBe('Contato atrasado há 2 dias')
+    expect(situacaoDoContato(v('v3'), hoje)).toEqual({ dias: 0, atrasado: false, hoje: true })
+    expect(situacaoDoContato(v('v1'), hoje)).toBeNull()
+  })
+
+  it('conta a primeira visita como presença, sem repetir dias', () => {
+    expect(presencasDe(v('v1'))).toEqual([v('v1').primeiraVisita])
+    expect(presencasDe({ ...v('v1'), presencas: [v('v1').primeiraVisita, '2026-12-13'] })).toHaveLength(2)
+  })
+
+  it('resume o mês e o ano', () => {
+    expect(resumo(base, hoje)).toEqual({ novos30: 5, voltaram30: 1, membrosNoAno: 0, contatosHoje: 1 })
+  })
+
+  it('monta a planilha com cabeçalho e uma linha por pessoa', () => {
+    const linhas = planilhaDeVisitantes(base, () => 'Samuel Rocha').split('\r\n')
+    expect(linhas).toHaveLength(base.length + 1)
+    expect(linhas[0]).toContain('Vezes que veio')
   })
 })
 

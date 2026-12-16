@@ -24,7 +24,7 @@ import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type Pe
 import { diasDesde, recebe } from './avisos'
 import { criancasIniciais, entradasIniciais, novoCodigo, salaPara, type Crianca, type Entrada, type Entradas } from './criancas'
 import { chaveDoDia } from './datas'
-import { proximaEtapa, visitantesIniciais, type EtapaId, type Visitante } from './visitantes'
+import { proximaEtapa, visitantesIniciais, type EtapaId, type Nota, type TipoDeContato, type Visitante } from './visitantes'
 
 /*
   Ganchos de dados da demonstração. Cada um lê os dados iniciais e aplica por cima
@@ -309,7 +309,19 @@ export function useVisitantes() {
         return etapa ? { ...extra, etapa, historico: [...v.historico, { em: agora(), etapa }] } : {}
       }),
     voltar: (id: string, etapa: EtapaId) => mudar(id, (v) => ({ etapa, historico: [...v.historico, { em: agora(), etapa }] })),
-    anotar: (id: string, texto: string) => mudar(id, (v) => ({ notas: [...v.notas, { em: agora(), texto }] })),
+    anotar: (id: string, texto: string, tipo: TipoDeContato = 'nota', autor?: string) => mudar(id, (v) => ({ notas: [...v.notas, { em: agora(), texto, tipo, autor }] })),
+    removerNota: (id: string, em: string) => mudar(id, (v) => ({ notas: v.notas.filter((n) => n.em !== em) })),
+    restaurarNota: (id: string, nota: Nota) => mudar(id, (v) => ({ notas: [...v.notas, nota].sort((a, b) => a.em.localeCompare(b.em)) })),
+    /** marca que a pessoa esteve no culto num dia (AAAA-MM-DD) */
+    presente: (id: string, dia: string, sim = true) =>
+      mudar(id, (v) => ({ presencas: sim ? [...new Set([...(v.presencas ?? []), dia])].sort() : (v.presencas ?? []).filter((d) => d !== dia) })),
+    agendar: (id: string, proximo?: { dia: string; texto: string }) => mudar(id, () => ({ proximoContato: proximo })),
+    remover: (id: string) => {
+      const antes = visitantes.find((v) => v.id === id)
+      setVisitantes((l) => l.filter((v) => v.id !== id))
+      return antes
+    },
+    restaurar: (v: Visitante) => setVisitantes((l) => (l.some((x) => x.id === v.id) ? l : [v, ...l])),
     acompanhar: (id: string, responsavel: string) => mudar(id, () => ({ responsavel })),
     encerrar: (id: string, motivo: string) => mudar(id, () => ({ encerrado: { em: agora(), motivo } })),
     retomar: (id: string) => mudar(id, () => ({ encerrado: undefined })),

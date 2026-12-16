@@ -50,7 +50,7 @@ Endereço na demonstração: `/painel`
 - **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando ao grupo, chamadas atrasadas), próximos sete dias, pendências de escala e visitas.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, ficha completa de cada pessoa e cadastro em página própria.
-- **Visitantes:** cada pessoa que visita a igreja tem alguém que acompanha, da primeira visita até ser recebida como membro.
+- **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
 - **Escalas:** quem serve em cada culto e quem ainda não confirmou.
 - **Pequenos grupos:** cada grupo com líder, dia, endereço, chamada e frequência. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
@@ -96,11 +96,24 @@ Cada grupo tem líder, dia, horário e endereço. O líder faz a chamada pelo ce
 
 #### Visitantes até virarem membros
 
-Quem visita entra numa trilha de seis passos: primeira visita, contato feito, voltou à igreja, num pequeno grupo, classe de novos membros e membro. Cada visitante tem uma pessoa da equipe que acompanha. O painel avisa quem está sem contato há três dias, quem não voltou em duas semanas e quem ficou sem ninguém. Ao entrar num pequeno grupo, a pessoa passa a constar no cadastro e na chamada do grupo; ao ser recebida como membro, o cadastro muda sozinho. Quem marcou a visita pelo site aparece numa lista própria e, no domingo, um toque em "Chegou ao culto" já abre o acompanhamento.
+Quem visita entra numa trilha de seis passos: primeira visita, contato feito, voltou à igreja, num pequeno grupo, classe de novos membros e membro. A secretaria vê todos num quadro por etapa ou numa lista, com busca por nome, bairro ou telefone, filtro por responsável e por como a pessoa conheceu a igreja, e baixa tudo numa planilha para o Excel. No topo ficam os números do mês (quantos visitaram, quantos voltaram, quantos viraram membros), quem precisa de alguém agora e os contatos marcados para os próximos dias.
 
-| Trilha e alertas | Histórico de um visitante |
+A ficha de cada visitante reúne:
+
+- **Contato:** telefone, WhatsApp e e-mail com um toque, melhor horário e se a pessoa autorizou a igreja a entrar em contato.
+- **Próximo contato:** dia e o que fazer. Atrasou, vira alerta na lista.
+- **Histórico:** ligações, mensagens, visitas em casa, conversas e anotações, com quem registrou. Registrar o primeiro contato já avança a etapa.
+- **Presenças no culto:** cada vez que a pessoa veio, contando a primeira visita.
+- **Família e interesses:** quem veio junto (cônjuge, filhos, amigos), bairro, idade, interesses como batismo ou pequeno grupo, e pedido de oração.
+- **Etapas:** avança com o botão do próximo passo; uma etapa marcada por engano pode ser desfeita pela trilha. Ao entrar num pequeno grupo, a pessoa passa a constar no cadastro e na chamada do grupo; ao ser recebida como membro, o cadastro muda sozinho.
+
+Quem marcou a visita pelo site aparece numa lista própria e, no domingo, um toque em "Chegou ao culto" já abre a ficha. Encerrar o acompanhamento guarda o motivo; excluir a ficha pede confirmação e pode ser desfeito na hora.
+
+| Números, alertas e agenda de contatos | Quadro por etapa |
 | --- | --- |
-| ![Lista de visitantes com alertas](public/prints/visitantes.jpg) | ![Detalhe de um visitante com histórico](public/prints/visitante.jpg) |
+| ![Lista de visitantes com números e alertas](public/prints/visitantes.jpg) | ![Quadro de visitantes por etapa](public/prints/visitantes-quadro.jpg) |
+
+![Ficha de um visitante com próximo contato, histórico e contato](public/prints/visitante.jpg)
 
 #### Entrada segura das crianças
 
