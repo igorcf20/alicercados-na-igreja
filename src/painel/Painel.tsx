@@ -8,6 +8,7 @@ import { Agenda } from './Agenda'
 import { AvisoDetalhe, AvisoForm, AvisosPainel } from './Avisos'
 import { CadastroDeCriancas, CriancaDetalhe, CriancaForm, Criancas } from './Criancas'
 import { VisitanteDetalhe, VisitanteForm, Visitantes } from './Visitantes'
+import { EquipeDetalhe, EquipeForm, Equipes } from './Equipes'
 import { EscalaDetalhe, EscalaForm, Escalas } from './Escalas'
 import { Financas } from './Financas'
 import { FormularioForm } from './FormularioForm'
@@ -97,6 +98,10 @@ export default function Painel() {
             <Route path="agenda/:id" element={<EventoDetalhe />} />
             <Route path="agenda/:id/editar" element={<EventoForm />} />
             <Route path="escalas" element={<Escalas />} />
+            <Route path="escalas/equipes" element={<Equipes />} />
+            <Route path="escalas/equipes/nova" element={<EquipeForm />} />
+            <Route path="escalas/equipes/:id" element={<EquipeDetalhe />} />
+            <Route path="escalas/equipes/:id/editar" element={<EquipeForm />} />
             <Route path="escalas/nova" element={<EscalaForm />} />
             <Route path="escalas/:id" element={<EscalaDetalhe />} />
             <Route path="escalas/:id/editar" element={<EscalaForm />} />

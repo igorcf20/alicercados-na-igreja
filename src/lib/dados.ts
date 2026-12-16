@@ -8,6 +8,8 @@ import {
   type GrupoId,
   type Ministerio,
   escalasIniciais,
+  equipesIniciais,
+  type Equipe,
   eventos as eventosFixos,
   membrosIniciais,
   pedidosIniciais,
@@ -73,7 +75,7 @@ type EscalaGuardada = Omit<Escala, 'inicio'> & { inicio: string }
 const guardarEscala = (e: Escala): EscalaGuardada => ({ ...e, inicio: e.inicio.toISOString() })
 
 export function useEscalas() {
-  const [lista, setLista] = useArmazem<EscalaGuardada[]>('escalas-lista', escalasIniciais.map(guardarEscala))
+  const [lista, setLista] = useArmazem<EscalaGuardada[]>('escalas-por-equipe', escalasIniciais.map(guardarEscala))
   const escalas: Escala[] = lista.map((e) => ({ ...e, inicio: new Date(e.inicio) })).sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
   const mudarEscala = (id: string, f: (e: EscalaGuardada) => EscalaGuardada) => setLista((l) => l.map((e) => (e.id === id ? f(e) : e)))
   const ajustar = (escalaId: string, indice: number, ajuste: Ajuste) =>
@@ -96,6 +98,27 @@ export function useEscalas() {
       mudarEscala(escalaId, (e) => ({ ...e, funcoes: [...e.funcoes.slice(0, indice), f, ...e.funcoes.slice(indice)] })),
     remover: (id: string) => setLista((l) => l.filter((e) => e.id !== id)),
     restaurar: (e: Escala) => setLista((l) => (l.some((x) => x.id === e.id) ? l : [...l, guardarEscala(e)])),
+  }
+}
+
+/** Equipes de voluntários com líder, divisões e quem serve. */
+export function useEquipes() {
+  const [equipes, setEquipes] = useArmazem<Equipe[]>('equipes', equipesIniciais)
+  const ordenadas = [...equipes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  return {
+    equipes: ordenadas,
+    porId: (id: string | undefined) => equipes.find((e) => e.id === id),
+    /** equipes que a pessoa lidera (como líder ou colíder) */
+    lideradasPor: (membro: string) => ordenadas.filter((e) => e.lider === membro || e.colider === membro),
+    /** cria (sem id) ou atualiza (com id) e devolve o id */
+    salvar: (e: Omit<Equipe, 'id'> & { id?: string }) => {
+      const id = e.id ?? `eq-${Date.now()}`
+      const nova = { ...e, id }
+      setEquipes((l) => (l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? nova : x)) : [...l, nova]))
+      return id
+    },
+    remover: (id: string) => setEquipes((l) => l.filter((e) => e.id !== id)),
+    restaurar: (e: Equipe) => setEquipes((l) => (l.some((x) => x.id === e.id) ? l : [...l, e])),
   }
 }
 

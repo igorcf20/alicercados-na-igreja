@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { Escala } from '../data/igreja'
-import { choquesCom, jaPassou, repetidosNa, resumoDaEscala } from './escalas'
+import type { Equipe, Escala } from '../data/igreja'
+import { agruparPorCulto, choquesCom, jaPassou, porDivisao, repetidosNa, resumoDaEscala } from './escalas'
 
 const domingo = new Date('2026-12-20T10:00:00')
-const escala = (id: string, funcoes: Escala['funcoes'], inicio = domingo): Escala => ({ id, culto: 'Culto da família', inicio, funcoes })
+const escala = (id: string, funcoes: Escala['funcoes'], inicio = domingo): Escala => ({ id, equipe: 'midia', culto: 'Culto da família', inicio, funcoes })
 
 describe('escalas', () => {
   const manha = escala('m', [
@@ -30,5 +30,30 @@ describe('escalas', () => {
   it('considera passado só depois do fim do culto', () => {
     expect(jaPassou(manha, new Date('2026-12-20T11:00:00'))).toBe(false)
     expect(jaPassou(manha, new Date('2026-12-20T14:00:00'))).toBe(true)
+  })
+
+  it('agrupa várias pessoas na mesma divisão, na ordem da equipe', () => {
+    const equipe: Equipe = { id: 'midia', nome: 'Mídia', lider: '3', divisoes: ['Câmera principal', 'Reels', 'Vídeos'], membros: [] }
+    const e = escala('r', [
+      { funcao: 'Reels', membro: '24', resposta: 'confirmado' },
+      { funcao: 'Câmera principal', membro: '19', resposta: 'confirmado' },
+      { funcao: 'Reels', membro: '21', resposta: 'pendente' },
+      { funcao: 'Som do palco', membro: '15', resposta: 'pendente' },
+    ])
+    const grupos = porDivisao(e, equipe)
+    expect(grupos.map((g) => [g.divisao, g.pessoas.map((p) => p.membro)])).toEqual([
+      ['Câmera principal', ['19']],
+      ['Reels', ['24', '21']],
+      ['Vídeos', []],
+      ['Som do palco', ['15']],
+    ])
+    expect(grupos[1].pessoas[1].indice).toBe(2)
+  })
+
+  it('junta as escalas das equipes do mesmo culto', () => {
+    const a = escala('a', [])
+    const b = { ...escala('b', []), equipe: 'louvor' }
+    const c = escala('c', [], new Date('2026-12-20T18:30:00'))
+    expect(agruparPorCulto([a, b, c]).map((g) => g.escalas.map((e) => e.id))).toEqual([['a', 'b'], ['c']])
   })
 })

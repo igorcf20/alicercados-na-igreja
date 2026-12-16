@@ -365,59 +365,69 @@ export const bannersIniciais: Banner[] = [
 /** Quem está "logado" no portal do membro da demonstração. */
 export const EU = '3'
 
+/** Equipe de voluntários: cada uma tem líder, divisões (o que se faz no culto) e quem serve nela. */
+export type Equipe = {
+  id: string
+  nome: string
+  lider: string
+  colider?: string
+  /** divisões da equipe, ex.: na mídia, câmera principal, transmissão, vídeos e reels */
+  divisoes: string[]
+  /** quem pode ser escalado nesta equipe */
+  membros: string[]
+}
+
+export const equipesIniciais: Equipe[] = [
+  { id: 'louvor', nome: 'Louvor', lider: '5', colider: '20', divisoes: ['Direção do louvor', 'Voz principal', 'Back vocal', 'Violão', 'Guitarra', 'Baixo', 'Teclado', 'Bateria'], membros: ['5', '20', '6', '13', '3'] },
+  { id: 'midia', nome: 'Mídia', lider: '3', colider: '12', divisoes: ['Câmera principal', 'Câmera 2', 'Transmissão', 'Projeção', 'Vídeos', 'Reels', 'Fotografia'], membros: ['3', '12', '19', '17', '24', '21'] },
+  { id: 'som', nome: 'Som e luz', lider: '15', divisoes: ['Mesa de som', 'Monitores', 'Iluminação'], membros: ['15', '19', '8'] },
+  { id: 'recepcao', nome: 'Recepção', lider: '9', colider: '22', divisoes: ['Porta de entrada', 'Acolhimento de visitantes', 'Limpeza', 'Decoração', 'Café', 'Estacionamento'], membros: ['9', '14', '22', '23', '16', '26'] },
+  { id: 'criancas', nome: 'Crianças', lider: '10', divisoes: ['Berçário', 'Maternal', 'Jardim', 'Primários', 'Juniores'], membros: ['10', '4', '18'] },
+  { id: 'direcao', nome: 'Direção e Palavra', lider: '1', divisoes: ['Direção do culto', 'Pregação', 'Intercessão'], membros: ['1', '2', '7', '16', '26'] },
+]
+
 export type Resposta = 'confirmado' | 'pendente' | 'recusou'
 
+/** Escala de uma equipe num culto. Cada linha é uma pessoa numa divisão; a mesma divisão pode ter várias pessoas. */
 export type Escala = {
   id: string
+  equipe: string
   culto: string
   inicio: Date
   funcoes: { funcao: string; membro: string; resposta: Resposta }[]
 }
 
+type Linha = [funcao: string, membro: string, resposta?: Resposta]
+const escala = (id: string, equipe: string, culto: string, inicio: Date, linhas: Linha[]): Escala => ({
+  id: `${id}-${equipe}`,
+  equipe,
+  culto,
+  inicio,
+  funcoes: linhas.map(([funcao, membro, resposta = 'confirmado']) => ({ funcao, membro, resposta })),
+})
+
+const manha = comHora(domingo, 10, 0)
+const noite = comHora(domingo, 18, 30)
+const oracao = comHora(quarta, 19, 30)
+
 export const escalasIniciais: Escala[] = [
-  {
-    id: 'dom-manha',
-    culto: 'Culto da família',
-    inicio: comHora(domingo, 10, 0),
-    funcoes: [
-      { funcao: 'Direção do culto', membro: '2', resposta: 'confirmado' },
-      { funcao: 'Voz principal', membro: '5', resposta: 'confirmado' },
-      { funcao: 'Violão', membro: '3', resposta: 'pendente' },
-      { funcao: 'Teclado', membro: '20', resposta: 'confirmado' },
-      { funcao: 'Bateria', membro: '13', resposta: 'confirmado' },
-      { funcao: 'Mesa de som', membro: '15', resposta: 'confirmado' },
-      { funcao: 'Projeção', membro: '12', resposta: 'pendente' },
-      { funcao: 'Recepção', membro: '9', resposta: 'confirmado' },
-      { funcao: 'Sala das crianças', membro: '10', resposta: 'confirmado' },
-    ],
-  },
-  {
-    id: 'dom-noite',
-    culto: 'Culto de celebração',
-    inicio: comHora(domingo, 18, 30),
-    funcoes: [
-      { funcao: 'Direção do culto', membro: '1', resposta: 'confirmado' },
-      { funcao: 'Voz principal', membro: '20', resposta: 'confirmado' },
-      { funcao: 'Violão', membro: '6', resposta: 'confirmado' },
-      { funcao: 'Teclado', membro: '5', resposta: 'pendente' },
-      { funcao: 'Bateria', membro: '13', resposta: 'recusou' },
-      { funcao: 'Mesa de som', membro: '19', resposta: 'confirmado' },
-      { funcao: 'Projeção', membro: '3', resposta: 'pendente' },
-      { funcao: 'Recepção', membro: '14', resposta: 'confirmado' },
-      { funcao: 'Sala das crianças', membro: '18', resposta: 'pendente' },
-    ],
-  },
-  {
-    id: 'qua',
-    culto: 'Noite de oração',
-    inicio: comHora(quarta, 19, 30),
-    funcoes: [
-      { funcao: 'Direção do culto', membro: '7', resposta: 'confirmado' },
-      { funcao: 'Violão', membro: '6', resposta: 'confirmado' },
-      { funcao: 'Mesa de som', membro: '15', resposta: 'pendente' },
-      { funcao: 'Recepção', membro: '22', resposta: 'confirmado' },
-    ],
-  },
+  escala('dom-manha', 'direcao', 'Culto da família', manha, [['Direção do culto', '2'], ['Pregação', '1'], ['Intercessão', '7']]),
+  escala('dom-manha', 'louvor', 'Culto da família', manha, [['Direção do louvor', '5'], ['Back vocal', '20'], ['Back vocal', '6', 'pendente'], ['Violão', '3', 'pendente'], ['Bateria', '13']]),
+  escala('dom-manha', 'midia', 'Culto da família', manha, [['Câmera principal', '19'], ['Transmissão', '12'], ['Projeção', '17', 'pendente'], ['Reels', '24'], ['Reels', '21', 'pendente']]),
+  escala('dom-manha', 'som', 'Culto da família', manha, [['Mesa de som', '15'], ['Iluminação', '8', 'pendente']]),
+  escala('dom-manha', 'recepcao', 'Culto da família', manha, [['Porta de entrada', '9'], ['Porta de entrada', '14'], ['Acolhimento de visitantes', '22'], ['Limpeza', '23', 'recusou'], ['Decoração', '16'], ['Café', '26', 'pendente']]),
+  escala('dom-manha', 'criancas', 'Culto da família', manha, [['Berçário', '18'], ['Maternal', '4'], ['Jardim', '10']]),
+  escala('dom-noite', 'direcao', 'Culto de celebração', noite, [['Direção do culto', '1'], ['Pregação', '2']]),
+  escala('dom-noite', 'louvor', 'Culto de celebração', noite, [['Direção do louvor', '20'], ['Violão', '6'], ['Teclado', '5', 'pendente'], ['Bateria', '13', 'recusou']]),
+  escala('dom-noite', 'midia', 'Culto de celebração', noite, [['Câmera principal', '3', 'pendente'], ['Câmera 2', '17'], ['Transmissão', '19'], ['Vídeos', '12', 'pendente'], ['Reels', '24']]),
+  escala('dom-noite', 'som', 'Culto de celebração', noite, [['Mesa de som', '15']]),
+  escala('dom-noite', 'recepcao', 'Culto de celebração', noite, [['Porta de entrada', '14'], ['Porta de entrada', '22', 'pendente'], ['Limpeza', '23'], ['Decoração', '16']]),
+  escala('dom-noite', 'criancas', 'Culto de celebração', noite, [['Berçário', '18', 'pendente'], ['Maternal', '4']]),
+  escala('qua', 'direcao', 'Noite de oração', oracao, [['Direção do culto', '7'], ['Intercessão', '16'], ['Intercessão', '26']]),
+  escala('qua', 'louvor', 'Noite de oração', oracao, [['Violão', '6']]),
+  escala('qua', 'som', 'Noite de oração', oracao, [['Mesa de som', '15', 'pendente']]),
+  escala('qua', 'recepcao', 'Noite de oração', oracao, [['Porta de entrada', '22']]),
+  escala('qua', 'midia', 'Noite de oração', oracao, [['Transmissão', '12'], ['Projeção', '3']]),
 ]
 
 /* Finanças: valores em centavos. Seis meses fechados, do mais antigo para o mais recente. */

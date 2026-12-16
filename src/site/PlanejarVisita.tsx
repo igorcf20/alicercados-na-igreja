@@ -83,6 +83,8 @@ function Roteiro({ visita, inicio, aoRecomecar }: { visita: Visita; inicio: Date
         </div>
       )}
 
+      {visita.idioma && <p className="rounded-campo bg-tom px-4 py-3 text-primaria">A recepção já sabe que você fala {visita.idioma.toLowerCase() === 'libras' ? 'Libras' : visita.idioma.toLowerCase()} e vai procurar alguém para acompanhar você.</p>}
+
       <p className="text-suave">Chegue uns 15 minutos antes. Alguém da recepção vai estar na porta principal para receber vocês.</p>
 
       <div className="flex flex-wrap gap-2">
@@ -107,6 +109,9 @@ function Roteiro({ visita, inicio, aoRecomecar }: { visita: Visita; inicio: Date
   )
 }
 
+/** sugestões; a pessoa pode escrever qualquer outro idioma */
+const IDIOMAS = ['Espanhol', 'Inglês', 'Libras', 'Francês', 'Crioulo haitiano', 'Árabe', 'Italiano', 'Alemão', 'Japonês', 'Coreano', 'Chinês']
+
 export function PlanejarVisita() {
   const { avisar } = useVisitasAvisadas()
   const { porId } = useMembros()
@@ -123,6 +128,8 @@ export function PlanejarVisita() {
   const [nome, setNome] = useState('')
   const [telefone, setTelefone] = useState('')
   const [comoConheceu, setComoConheceu] = useState<string>(quemConvidou ? 'Convite de alguém' : 'Site da igreja')
+  const [falaPortugues, setFalaPortugues] = useState(true)
+  const [idioma, setIdioma] = useState('')
   const [erro, setErro] = useState('')
   const [feita, setFeita] = useState<{ visita: Visita; inicio: Date } | null>(null)
 
@@ -143,6 +150,7 @@ export function PlanejarVisita() {
 
   const enviar = () => {
     if (nome.trim().length < 2) return setErro('Escreva o seu nome para a recepção saber quem esperar.')
+    if (!falaPortugues && idioma.trim().length < 2) return setErro('Conte qual idioma você fala, para a recepção se preparar.')
     const c = igreja.cultos[culto]
     const inicio = datas[culto]
     const visita = avisar({
@@ -151,6 +159,7 @@ export function PlanejarVisita() {
       pessoas: adultos + criancas.length,
       telefone: telefone.trim() || undefined,
       comoConheceu,
+      idioma: falaPortugues ? undefined : idioma.trim(),
       convidadoPor: quemConvidou?.id,
       criancas,
       dia: chaveDoDia(inicio),
@@ -281,6 +290,34 @@ export function PlanejarVisita() {
               <input id={`${id}-tel`} type="tel" inputMode="tel" autoComplete="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} className="campo num" />
               <p className="text-sm text-suave">Só para combinar a visita. Ninguém vai mandar propaganda.</p>
             </div>
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">Você fala português?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { valor: true, rotulo: 'Sim' },
+                  { valor: false, rotulo: 'Não' },
+                ].map((o) => (
+                  <label key={o.rotulo} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-campo border px-4 transition-colors duration-150 ${falaPortugues === o.valor ? 'border-primaria bg-tom' : 'border-linha hover:bg-superficie-2'}`}>
+                    <input type="radio" name={`${id}-pt`} checked={falaPortugues === o.valor} onChange={() => setFalaPortugues(o.valor)} className="size-5 accent-primaria" />
+                    {o.rotulo}
+                  </label>
+                ))}
+              </div>
+              {!falaPortugues && (
+                <div className="mt-2 grid gap-2 entra">
+                  <label htmlFor={`${id}-idioma`} className="text-sm font-medium">
+                    Qual idioma você fala?
+                  </label>
+                  <input id={`${id}-idioma`} list={`${id}-idiomas`} value={idioma} onChange={(e) => setIdioma(e.target.value)} className="campo" placeholder="Ex.: espanhol" />
+                  <datalist id={`${id}-idiomas`}>
+                    {IDIOMAS.map((x) => (
+                      <option key={x} value={x} />
+                    ))}
+                  </datalist>
+                  <p className="text-sm text-suave">A recepção procura alguém da igreja que fale com você no seu idioma.</p>
+                </div>
+              )}
+            </fieldset>
             <div className="grid gap-2">
               <label htmlFor={`${id}-como`} className="text-sm font-medium">
                 Como conheceu a igreja?

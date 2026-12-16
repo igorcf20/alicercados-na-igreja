@@ -31,7 +31,7 @@ Endereço na demonstração: `/igreja`
 - Abertura clara, com fotos da igreja, horários e o próximo culto calculado sozinho.
 - Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
 - Transmissão ao vivo e versículo do dia, numa faixa discreta.
-- **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
+- **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. Se a pessoa não fala português, diz o idioma, e a recepção é avisada para procurar alguém que fale com ela. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
 - **Células perto de casa:** a pessoa usa a localização do celular ou escolhe o bairro, e as células aparecem da mais perto para a mais longe, com a distância e um mapa (OpenStreetMap). No mapa cada célula é um círculo no bairro, nunca a porta da casa; o endereço fica com a liderança. Filtro por público e por dia, e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável. A localização é usada só na página: não é enviada nem guardada.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
@@ -59,7 +59,7 @@ Endereço na demonstração: `/painel`
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, filtro por célula, aniversários do mês e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
 - **Visitantes:** ficha completa de cada pessoa que visita, com família, interesses, presenças, histórico de contatos e próximo contato marcado, do primeiro culto até ser recebida como membro.
-- **Escalas:** montar a escala de cada culto (ou duplicar a da semana anterior), trocar quem serve, registrar quem confirmou por telefone e ver na hora quem precisa de substituto.
+- **Escalas:** cada equipe (louvor, mídia, som, recepção, crianças...) tem as suas divisões e a sua escala em cada culto, com várias pessoas por divisão. A secretaria vê tudo junto, por culto, e sabe na hora quem precisa de substituto.
 - **Células:** lista com foto, local, bairro, líder e colíder, dia e horário; página de cada célula com mapa, chamada, frequência e quem participa; pedidos para entrar que chegam do portal; o ponto do bairro é marcado com um clique no mapa. Avisa quem faltou a três reuniões seguidas.
 - **Pedidos de oração:** a equipe pastoral assume cada pedido, anota ligações e visitas e marca quando a oração foi respondida.
 - **Ministério infantil:** entrada das crianças com código da família, salas por idade, alergias à vista e saída só com o código.
@@ -98,13 +98,17 @@ A ficha de cada pessoa reúne a célula e a presença nas últimas reuniões, as
 
 ![Gestão dos banners](public/prints/banners.jpg)
 
-#### Escalas
+#### Escalas por equipe
 
-Cada culto tem a sua escala: as funções (direção, louvor, som, projeção, recepção, sala das crianças...) e quem serve em cada uma. A pessoa recebe o convite no portal e confirma por lá. Se alguém avisou por telefone, a secretaria marca a resposta no painel. Quem não pode aparece no topo da lista como "precisa de substituto", e o painel avisa quando a mesma pessoa ficou em duas funções do mesmo culto ou em dois cultos no mesmo horário. Uma escala pode começar copiando outra, e duplicar já traz a data da semana seguinte.
+Cada equipe tem a sua escala em cada culto, com líder, colíder e as próprias divisões. Na mídia, por exemplo: câmera principal, câmera 2, transmissão, projeção, vídeos, reels e fotografia. Na recepção: porta de entrada, acolhimento de visitantes, limpeza, decoração, café e estacionamento. Cada divisão aceita quantas pessoas precisar, e o líder escolhe primeiro entre quem serve na equipe.
 
-| Escalas da semana | Escala de um culto |
+A lista junta as escalas de todas as equipes por culto e mostra quais equipes ainda não montaram a delas. Quem é escalado recebe o convite no portal e confirma por lá; se avisou por telefone, a secretaria marca a resposta. Quem não pode aparece no topo como "precisa de substituto", e o painel avisa quando a mesma pessoa ficou em duas equipes no mesmo horário. Uma escala nova pode repetir quem serviu na última da equipe, e duplicar já traz a data da semana seguinte.
+
+| Escalas da semana, por equipe | Escala da mídia, divisão por divisão |
 | --- | --- |
-| ![Escalas com quem precisa de substituto](public/prints/escalas.jpg) | ![Escala de um culto com as respostas de cada função](public/prints/escala.jpg) |
+| ![Escalas agrupadas por culto, com cada equipe e as respostas](public/prints/escalas.jpg) | ![Divisões da mídia com várias pessoas em cada uma](public/prints/escala.jpg) |
+
+![Equipe da recepção com líder, divisões e quem serve](public/prints/equipe.jpg)
 
 ![Finanças](public/prints/financas.jpg)
 
@@ -181,7 +185,7 @@ Endereço na demonstração: `/membro`
 
 Pensado primeiro para o celular.
 
-- Início com a escala da semana, banners, a célula da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
+- Início com a escala da semana (com a equipe de cada função), banners, a célula da pessoa, os eventos reservados aos grupos dela e, no domingo, as crianças que estão nas salas, com o código para buscar.
 - Bíblia completa, com busca por referência, tamanho de letra e destaque de versículos.
 - Devocionais com passagem, anotação pessoal e marcação de leitura.
 - Eventos com inscrição e cancelamento.
@@ -190,6 +194,7 @@ Pensado primeiro para o celular.
 - **Convide alguém:** cada membro tem um link e um QR próprios, com a mensagem pronta para o WhatsApp. Quem planeja a visita por esse link aparece para a recepção como convidado da pessoa, e o membro vê quem veio pelo convite dele.
 - Inscrições e formulários abertos pela igreja.
 - Células: a da pessoa, com próxima reunião, endereço no mapa e, para o líder, a chamada; e todas as outras, com busca por bairro e pedido para participar.
+- **Equipe do líder:** quem lidera uma equipe vê os próximos cultos, monta a escala da equipe pelo celular, põe quantas pessoas precisar em cada divisão e acompanha quem confirmou.
 
 | Início | Bíblia | Eventos |
 | --- | --- | --- |
@@ -198,6 +203,10 @@ Pensado primeiro para o celular.
 | Células perto de casa | Pedido para participar | Chamada pelo líder |
 | --- | --- | --- |
 | ![Lista de células no celular](public/prints/celulas-celular.jpg) | ![Página de uma célula com o pedido para participar](public/prints/celula-celular.jpg) | ![Chamada da célula no celular](public/prints/chamada-celular.jpg) |
+
+| Equipe do líder | Escala montada pelo líder |
+| --- | --- |
+| ![Próximos cultos da equipe de mídia, com o botão de montar a escala](public/prints/equipe-celular.jpg) | ![Divisões da mídia no celular, com quem serve em cada uma](public/prints/escala-celular.jpg) |
 
 ![Formulário de pedido de visita no celular](public/prints/formulario-celular.jpg)
 
@@ -274,7 +283,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, as contas e alertas das escalas em `src/lib/escalas.ts`, e a data do próximo culto, o arquivo de agenda e os convites em `src/lib/visita.ts`. Todas têm testes (`*.test.ts`).
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, as contas, divisões e alertas das escalas em `src/lib/escalas.ts`, e a data do próximo culto, o arquivo de agenda e os convites em `src/lib/visita.ts`. Todas têm testes (`*.test.ts`).
 
 ## O que falta
 

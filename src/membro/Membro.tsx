@@ -14,6 +14,7 @@ import { EventoDoMembro } from './EventoDoMembro'
 import { FormularioDoMembro, FormulariosDoMembro } from './Formularios'
 import { Inscricoes } from './Inscricoes'
 import { CelulaDoMembro, Celulas, MeuGrupo } from './MeuGrupo'
+import { EscalaDaEquipe, MinhaEquipe } from './MinhaEquipe'
 import { CreditoKodemi } from '../componentes/Credito'
 
 const abas = [
@@ -90,6 +91,8 @@ export default function Membro() {
             <Route path="formularios" element={<FormulariosDoMembro />} />
             <Route path="formularios/:id" element={<FormularioDoMembro />} />
             <Route path="grupo" element={<MeuGrupo />} />
+            <Route path="equipe" element={<MinhaEquipe />} />
+            <Route path="equipe/:id" element={<EscalaDaEquipe />} />
             <Route path="celulas" element={<Celulas />} />
             <Route path="celulas/:id" element={<CelulaDoMembro />} />
             <Route path="*" element={<Navigate to="/membro" replace />} />

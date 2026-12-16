@@ -1,4 +1,4 @@
-import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, UserPlus, X } from '@phosphor-icons/react'
+import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, UserPlus, UsersThree, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
@@ -7,7 +7,8 @@ import { Avatar, Etiqueta } from '../componentes/ui'
 import { devocionais, EU } from '../data/igreja'
 import { Banners } from '../componentes/banner'
 import { rotuloDeAcesso } from '../componentes/evento'
-import { gruposDe, podeVer, useBanners, useCriancas, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos } from '../lib/dados'
+import { gruposDe, podeVer, useBanners, useCriancas, useEquipes, useEscalas, useEventos, useFormularios, useGrupos, useMembros, usePedidos } from '../lib/dados'
+import { jaPassou, resumoDaEscala } from '../lib/escalas'
 import { SALAS } from '../lib/criancas'
 import { situacaoDe } from '../lib/formularios'
 import { chaveDaChamada, encontrosPassados, proximoEncontro } from '../lib/grupos'
@@ -25,6 +26,10 @@ export function Inicio() {
   const [reservado, setReservado] = useState(false)
   const id = useId()
 
+  const { lideradasPor, porId: equipePorId } = useEquipes()
+  const lidero = lideradasPor(EU)
+  const daMinhaEquipe = escalas.filter((e) => lidero.some((q) => q.id === e.equipe) && !jaPassou(e))
+  const faltamNaEquipe = daMinhaEquipe.reduce((s, e) => s + resumoDaEscala(e).recusas + resumoDaEscala(e).pendentes, 0)
   const minhas = escalas.flatMap((e) =>
     e.funcoes.map((f, indice) => ({ ...f, indice, escala: e })).filter((f) => f.membro === EU),
   )
@@ -109,6 +114,21 @@ export function Inicio() {
         </section>
       )}
 
+      {lidero.length > 0 && (
+        <Link to="/membro/equipe" className="group flex items-center gap-4 rounded-cartao border border-linha bg-superficie p-5 transition-colors hover:border-primaria/40">
+          <span className="grid size-11 shrink-0 place-items-center rounded-campo bg-tom text-primaria">
+            <UsersThree size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Escalas da equipe {lidero.map((q) => q.nome).join(' e ')}</span>
+            <span className="num block text-sm text-suave">
+              {daMinhaEquipe.length === 0 ? 'Nenhuma escala montada ainda' : faltamNaEquipe === 0 ? 'Todo mundo confirmou' : `${faltamNaEquipe} ${faltamNaEquipe === 1 ? 'resposta pendente ou recusa' : 'respostas pendentes ou recusas'}`}
+            </span>
+          </span>
+          <CaretRight size={18} className="shrink-0 text-suave transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      )}
+
       {minhas.length > 0 && (
         <section aria-labelledby="t-escala">
           <h2 id="t-escala" className="text-lg font-semibold">
@@ -120,6 +140,7 @@ export function Inicio() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-lg font-semibold">{f.funcao}</p>
+                    <p className="text-sm font-medium text-primaria">Equipe {equipePorId(f.escala.equipe)?.nome ?? ''}</p>
                     <p className="num text-sm text-suave">
                       {f.escala.culto} · {formatar.diaSemanaCurto(f.escala.inicio)}, {formatar.hora(f.escala.inicio)} · {relativo(f.escala.inicio)}
                     </p>

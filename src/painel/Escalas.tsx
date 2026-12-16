@@ -1,59 +1,28 @@
-import { ArrowRight, CalendarPlus, CheckCircle, Copy, PaperPlaneTilt, PencilSimple, Plus, Trash, Warning, XCircle } from '@phosphor-icons/react'
+import { ArrowRight, CalendarPlus, Copy, PaperPlaneTilt, PencilSimple, Plus, Trash, UsersThree, Warning, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { QuadroDaEscala } from '../componentes/QuadroDaEscala'
 import { useToque } from '../componentes/Toque'
 import { Avatar, Campo, Dialogo, Etiqueta, Segmentado } from '../componentes/ui'
-import type { Escala, Membro, Resposta } from '../data/igreja'
-import { useEscalas, useMembros } from '../lib/dados'
+import { igreja, type Escala, type Resposta } from '../data/igreja'
+import { useEquipes, useEscalas, useMembros } from '../lib/dados'
 import { chaveDoDia, formatar, relativo } from '../lib/datas'
-import { choquesCom, FUNCOES_COMUNS, jaPassou, repetidosNa, resumoDaEscala } from '../lib/escalas'
+import { agruparPorCulto, jaPassou, repetidosNa, resumoDaEscala, rotulosDeResposta } from '../lib/escalas'
 import { useRascunho, useTemRascunho } from '../lib/rascunho'
 import { AvisoDeRascunho, PaginaDeCadastro, Secao, TopoDeDetalhe } from './cadastro'
 
-const rotulos: Record<Resposta, { texto: string; tom: 'ok' | 'alerta' | 'erro'; quadro: string }> = {
-  confirmado: { texto: 'Confirmado', tom: 'ok', quadro: 'bg-ok' },
-  pendente: { texto: 'Aguardando', tom: 'alerta', quadro: 'bg-alerta/70' },
-  recusou: { texto: 'Não pode', tom: 'erro', quadro: 'bg-erro' },
-}
-
 const pessoas = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`
 const horaDe = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+const TODAS = 'todas'
 
-/** Pessoas para escolher numa função: primeiro quem já serve em ministérios. */
-function OpcoesDePessoas({ membros }: { membros: Membro[] }) {
-  const ordem = [...membros].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  const servem = ordem.filter((m) => m.ministerios.length > 0)
-  const outras = ordem.filter((m) => m.ministerios.length === 0)
-  return (
-    <>
-      <optgroup label="Servem em ministérios">
-        {servem.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.nome}
-          </option>
-        ))}
-      </optgroup>
-      {outras.length > 0 && (
-        <optgroup label="Outras pessoas">
-          {outras.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.nome}
-            </option>
-          ))}
-        </optgroup>
-      )}
-    </>
-  )
-}
-
-/** Uma linha de quadradinhos: cada função com a cor da resposta. */
+/** Uma linha de quadradinhos: cada pessoa escalada com a cor da resposta. */
 function Respostas({ escala }: { escala: Escala }) {
   return (
-    <ul className="flex flex-wrap gap-1" aria-label="Respostas por função">
+    <ul className="flex flex-wrap gap-1" aria-label="Respostas de quem foi escalado">
       {escala.funcoes.map((f, i) => (
-        <li key={`${f.funcao}-${i}`} title={`${f.funcao}: ${rotulos[f.resposta].texto}`} className={`size-5 rounded-[6px] ${rotulos[f.resposta].quadro}`}>
+        <li key={`${f.funcao}-${i}`} title={`${f.funcao}: ${rotulosDeResposta[f.resposta].texto}`} className={`size-4 rounded-[6px] ${rotulosDeResposta[f.resposta].quadro}`}>
           <span className="sr-only">
-            {f.funcao}: {rotulos[f.resposta].texto}
+            {f.funcao}: {rotulosDeResposta[f.resposta].texto}
           </span>
         </li>
       ))}
@@ -63,12 +32,15 @@ function Respostas({ escala }: { escala: Escala }) {
 
 export function Escalas() {
   const { escalas } = useEscalas()
+  const { equipes, porId: equipePorId } = useEquipes()
   const { porId } = useMembros()
   const rascunho = useTemRascunho('escala:nova')
   const [vista, setVista] = useState<'proximas' | 'passadas'>('proximas')
-  const proximas = escalas.filter((e) => !jaPassou(e))
-  const passadas = escalas.filter((e) => jaPassou(e)).reverse()
-  const lista = vista === 'proximas' ? proximas : passadas
+  const [equipe, setEquipe] = useState(TODAS)
+  const daEquipe = escalas.filter((e) => equipe === TODAS || e.equipe === equipe)
+  const proximas = daEquipe.filter((e) => !jaPassou(e))
+  const passadas = daEquipe.filter((e) => jaPassou(e)).reverse()
+  const cultos = agruparPorCulto(vista === 'proximas' ? proximas : passadas)
   const total = proximas.reduce((s, e) => s + e.funcoes.length, 0)
   const confirmados = proximas.reduce((s, e) => s + resumoDaEscala(e).confirmados, 0)
   const pendentes = proximas.reduce((s, e) => s + resumoDaEscala(e).pendentes, 0)
@@ -79,18 +51,23 @@ export function Escalas() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold md:text-4xl">Escalas</h1>
-          <p className="mt-1 max-w-2xl text-suave">Quem serve em cada culto. Cada pessoa confirma pelo portal do membro, e a resposta aparece aqui na hora.</p>
+          <p className="mt-1 max-w-2xl text-suave">Cada equipe tem a sua escala em cada culto, com quantas pessoas precisar em cada divisão. O líder da equipe também monta a dele pelo portal do membro.</p>
         </div>
-        <Link to="/painel/escalas/nova" className="botao botao-cheio">
-          <Plus size={18} weight="bold" /> Nova escala
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/painel/escalas/equipes" className="botao botao-contorno">
+            <UsersThree size={18} /> Equipes
+          </Link>
+          <Link to="/painel/escalas/nova" className="botao botao-cheio">
+            <Plus size={18} weight="bold" /> Nova escala
+          </Link>
+        </div>
       </header>
 
       <AvisoDeRascunho em={rascunho} texto="Você começou uma escala e não salvou" para="/painel/escalas/nova" />
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-cartao border border-linha bg-linha lg:grid-cols-4">
         {[
-          { rotulo: 'Próximos cultos', valor: String(proximas.length) },
+          { rotulo: 'Escalas por vir', valor: String(proximas.length) },
           { rotulo: 'Confirmados', valor: `${confirmados} de ${total}` },
           { rotulo: 'Aguardando resposta', valor: String(pendentes) },
           { rotulo: 'Precisam de substituto', valor: String(recusas.length) },
@@ -113,10 +90,10 @@ export function Escalas() {
                 <Link to={`/painel/escalas/${e.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-campo bg-superficie px-4 py-3 hover:bg-superficie-2">
                   <span className="min-w-0">
                     <span className="block font-medium">
-                      {f.funcao} · {e.culto}
+                      {equipePorId(e.equipe)?.nome}: {f.funcao}
                     </span>
                     <span className="num block text-sm text-suave">
-                      {porId(f.membro)?.nome ?? 'Pessoa removida'} não pode · <span className="first-letter:uppercase">{formatar.diaSemana(e.inicio)}</span>, {formatar.hora(e.inicio)}
+                      {porId(f.membro)?.nome ?? 'Pessoa removida'} não pode · {e.culto}, <span className="first-letter:uppercase">{formatar.diaSemana(e.inicio)}</span> às {formatar.hora(e.inicio)}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 text-sm font-semibold text-primaria">
@@ -129,64 +106,103 @@ export function Escalas() {
         </section>
       )}
 
-      <div className="sem-barra max-w-full overflow-x-auto">
-        <Segmentado
-          rotulo="Quais escalas"
-          opcoes={[
-            { valor: 'proximas', rotulo: `Próximas (${proximas.length})` },
-            { valor: 'passadas', rotulo: `Já passaram (${passadas.length})` },
-          ]}
-          valor={vista}
-          aoMudar={setVista}
-        />
+      <div className="grid gap-3">
+        <div className="sem-barra -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por equipe">
+          {[{ id: TODAS, nome: 'Todas as equipes' }, ...equipes].map((q) => (
+            <button
+              key={q.id}
+              type="button"
+              aria-pressed={equipe === q.id}
+              onClick={() => setEquipe(q.id)}
+              className={`botao shrink-0 whitespace-nowrap ${equipe === q.id ? 'botao-cheio' : 'botao-contorno'}`}
+            >
+              {q.nome}
+            </button>
+          ))}
+        </div>
+        <div className="sem-barra max-w-full overflow-x-auto">
+          <Segmentado
+            rotulo="Quais escalas"
+            opcoes={[
+              { valor: 'proximas', rotulo: `Próximas (${proximas.length})` },
+              { valor: 'passadas', rotulo: `Já passaram (${passadas.length})` },
+            ]}
+            valor={vista}
+            aoMudar={setVista}
+          />
+        </div>
       </div>
 
       <p className="-mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-suave" aria-hidden="true">
-        {Object.values(rotulos).map((r) => (
+        {Object.values(rotulosDeResposta).map((r) => (
           <span key={r.texto} className="flex items-center gap-1.5">
             <span className={`size-4 rounded-[6px] ${r.quadro}`} /> {r.texto}
           </span>
         ))}
       </p>
 
-      {lista.length === 0 ? (
+      {cultos.length === 0 ? (
         <div className="rounded-cartao border border-dashed border-linha p-8 text-center">
-          <p className="text-suave">{vista === 'proximas' ? 'Nenhum culto com escala montada.' : 'Nenhuma escala de cultos passados.'}</p>
+          <p className="text-suave">{vista === 'proximas' ? 'Nenhuma escala montada para os próximos cultos.' : 'Nenhuma escala de cultos passados.'}</p>
           {vista === 'proximas' && (
-            <Link to="/painel/escalas/nova" className="botao botao-contorno mt-4">
-              <CalendarPlus size={18} /> Montar a primeira
+            <Link to={`/painel/escalas/nova${equipe !== TODAS ? `?equipe=${equipe}` : ''}`} className="botao botao-contorno mt-4">
+              <CalendarPlus size={18} /> Montar uma escala
             </Link>
           )}
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {lista.map((e) => {
-            const r = resumoDaEscala(e)
-            const repetidos = repetidosNa(e).length
+        <ul className="grid gap-5">
+          {cultos.map((c) => {
+            const faltam = equipe === TODAS ? equipes.filter((q) => !c.escalas.some((e) => e.equipe === q.id)) : []
+            const prefixo = `culto=${encodeURIComponent(c.culto)}&data=${chaveDoDia(c.inicio)}&hora=${horaDe(c.inicio)}`
             return (
-              <li key={e.id}>
-                <Link to={`/painel/escalas/${e.id}`} className="cartao flex h-full gap-4 p-5 transition-colors hover:border-primaria/40 md:p-6">
-                  <span className="grid h-fit w-14 shrink-0 justify-items-center rounded-campo bg-tom py-2 text-primaria">
-                    <span className="num text-2xl leading-none font-semibold">{formatar.dia(e.inicio)}</span>
-                    <span className="text-xs font-medium uppercase">{formatar.mesCurto(e.inicio)}</span>
+              <li key={`${c.culto}-${c.inicio.getTime()}`} className="cartao overflow-hidden">
+                <div className="flex flex-wrap items-center gap-4 border-b border-linha px-5 py-4 md:px-6">
+                  <span className="grid w-14 shrink-0 justify-items-center rounded-campo bg-tom py-2 text-primaria">
+                    <span className="num text-2xl leading-none font-semibold">{formatar.dia(c.inicio)}</span>
+                    <span className="text-xs font-medium uppercase">{formatar.mesCurto(c.inicio)}</span>
                   </span>
-                  <span className="grid min-w-0 flex-1 gap-3">
-                    <span>
-                      <span className="block text-lg font-semibold">{e.culto}</span>
-                      <span className="num block text-sm text-suave">
-                        <span className="first-letter:uppercase">{formatar.diaSemana(e.inicio)}</span>, {formatar.hora(e.inicio)} · {relativo(e.inicio)}
-                      </span>
-                    </span>
-                    <Respostas escala={e} />
-                    <span className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="num text-suave">
-                        <span className="font-semibold text-tinta">{r.confirmados}</span> de {r.total} confirmados
-                      </span>
-                      {r.recusas > 0 && <Etiqueta tom="erro">{r.recusas === 1 ? '1 recusa' : `${r.recusas} recusas`}</Etiqueta>}
-                      {repetidos > 0 && <Etiqueta tom="alerta">Pessoa em duas funções</Etiqueta>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-semibold">{c.culto}</span>
+                    <span className="num block text-sm text-suave">
+                      <span className="first-letter:uppercase">{formatar.diaSemana(c.inicio)}</span>, {formatar.hora(c.inicio)} · {relativo(c.inicio)}
                     </span>
                   </span>
-                </Link>
+                </div>
+                <ul>
+                  {c.escalas.map((e) => {
+                    const r = resumoDaEscala(e)
+                    const eq = equipePorId(e.equipe)
+                    return (
+                      <li key={e.id} className="not-last:border-b not-last:border-linha">
+                        <Link to={`/painel/escalas/${e.id}`} className="grid gap-2 px-5 py-3 hover:bg-superficie-2 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-center md:px-6">
+                          <span className="min-w-0">
+                            <span className="block font-semibold">{eq?.nome ?? 'Equipe removida'}</span>
+                            {eq && <span className="block truncate text-sm text-suave">Líder: {porId(eq.lider)?.nome ?? 'sem líder'}</span>}
+                          </span>
+                          <Respostas escala={e} />
+                          <span className="flex flex-wrap items-center gap-2 text-sm">
+                            <span className="num text-suave">
+                              <span className="font-semibold text-tinta">{r.confirmados}</span> de {r.total}
+                            </span>
+                            {r.recusas > 0 && <Etiqueta tom="erro">{r.recusas === 1 ? '1 recusa' : `${r.recusas} recusas`}</Etiqueta>}
+                            {repetidosNa(e).length > 0 && <Etiqueta tom="alerta">Pessoa repetida</Etiqueta>}
+                          </span>
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {vista === 'proximas' && faltam.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-linha bg-superficie-2 px-5 py-3 text-sm md:px-6">
+                    <span className="text-suave">Sem escala neste culto:</span>
+                    {faltam.map((q) => (
+                      <Link key={q.id} to={`/painel/escalas/nova?equipe=${q.id}&${prefixo}`} className="inline-flex min-h-8 items-center gap-1 font-medium text-primaria">
+                        <Plus size={14} weight="bold" /> {q.nome}
+                      </Link>
+                    ))}
+                  </p>
+                )}
               </li>
             )
           })}
@@ -198,33 +214,20 @@ export function Escalas() {
 
 export function EscalaDetalhe() {
   const { id } = useParams()
-  const { escalas, porId: escalaPorId, ajustar, acrescentarFuncao, tirarFuncao, devolverFuncao, remover, restaurar } = useEscalas()
-  const { membros, porId } = useMembros()
+  const { porId: escalaPorId, remover, restaurar } = useEscalas()
+  const { porId: equipePorId } = useEquipes()
+  const { porId } = useMembros()
   const avisar = useToque()
   const navegar = useNavigate()
-  const campo = useId()
-  const [novaFuncao, setNovaFuncao] = useState('')
-  const [novaPessoa, setNovaPessoa] = useState('')
-  const [erroNova, setErroNova] = useState('')
   const [excluir, setExcluir] = useState(false)
   const e = escalaPorId(id)
   if (!e) return <Navigate to="/painel/escalas" replace />
 
+  const equipe = equipePorId(e.equipe)
   const r = resumoDaEscala(e)
   const repetidos = repetidosNa(e)
   const passou = jaPassou(e)
   const pendentes = e.funcoes.filter((f) => f.resposta === 'pendente')
-  const primeiro = (membro: string) => porId(membro)?.nome.split(' ')[0] ?? 'a pessoa'
-
-  const acrescentar = () => {
-    if (novaFuncao.trim().length < 2) return setErroNova('Escreva o nome da função.')
-    if (!novaPessoa) return setErroNova('Escolha quem vai servir.')
-    acrescentarFuncao(e.id, novaFuncao.trim(), novaPessoa)
-    avisar(`${novaFuncao.trim()}: convite enviado para ${primeiro(novaPessoa)}`)
-    setNovaFuncao('')
-    setNovaPessoa('')
-    setErroNova('')
-  }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
@@ -240,10 +243,26 @@ export function EscalaDetalhe() {
       <header className="grid gap-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold md:text-4xl">{e.culto}</h1>
+            <p className="text-lg font-semibold text-primaria">
+              {equipe ? (
+                <Link to={`/painel/escalas/equipes/${equipe.id}`} className="hover:underline">
+                  Equipe {equipe.nome}
+                </Link>
+              ) : (
+                'Equipe removida'
+              )}
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{e.culto}</h1>
             <p className="num mt-2 text-lg text-suave">
               <span className="first-letter:uppercase">{formatar.dataLonga(e.inicio)}</span>, às {formatar.hora(e.inicio)} · {relativo(e.inicio)}
             </p>
+            {equipe && (
+              <p className="mt-3 flex items-center gap-2 text-sm text-suave">
+                <Avatar nome={porId(equipe.lider)?.nome ?? '?'} tamanho={28} />
+                Líder: <span className="font-medium text-tinta">{porId(equipe.lider)?.nome ?? 'sem líder'}</span>
+                {equipe.colider && <span>· colíder {porId(equipe.colider)?.nome}</span>}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -257,7 +276,7 @@ export function EscalaDetalhe() {
 
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-cartao border border-linha bg-linha lg:grid-cols-4">
           {[
-            { rotulo: 'Funções', valor: String(r.total) },
+            { rotulo: 'Pessoas escaladas', valor: String(r.total) },
             { rotulo: 'Confirmados', valor: String(r.confirmados) },
             { rotulo: 'Aguardando', valor: String(r.pendentes) },
             { rotulo: 'Não podem', valor: String(r.recusas) },
@@ -273,124 +292,19 @@ export function EscalaDetalhe() {
         {repetidos.map((x) => (
           <p key={x.membro} role="status" className="flex items-start gap-2 rounded-campo bg-alerta-fundo px-4 py-3 text-sm text-alerta">
             <Warning size={18} className="mt-0.5 shrink-0" />
-            {porId(x.membro)?.nome ?? 'Uma pessoa'} está em {x.funcoes.join(' e ')} neste culto.
+            {porId(x.membro)?.nome ?? 'Uma pessoa'} está em {x.funcoes.join(' e ')} nesta escala.
           </p>
         ))}
       </header>
 
-      <section aria-labelledby="t-funcoes" className="grid gap-4">
-        <h2 id="t-funcoes" className="text-xl font-semibold">
-          Quem serve
-        </h2>
-        {e.funcoes.length === 0 ? (
-          <p className="rounded-cartao border border-dashed border-linha p-8 text-center text-suave">Nenhuma função nesta escala. Acrescente a primeira logo abaixo.</p>
-        ) : (
-          <ul className="cartao">
-            {e.funcoes.map((f, i) => {
-              const choques = choquesCom(e, escalas, f.membro)
-              const rot = rotulos[f.resposta]
-              return (
-                <li key={`${f.funcao}-${i}`} className="grid gap-x-4 gap-y-3 px-5 py-4 not-last:border-b not-last:border-linha md:grid-cols-[11rem_minmax(0,1fr)_15rem] md:items-center md:px-6">
-                  <p className="font-medium text-suave">{f.funcao}</p>
-                  <div className="grid min-w-0 gap-1">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar nome={porId(f.membro)?.nome ?? '?'} tamanho={34} />
-                      <label className="sr-only" htmlFor={`${campo}-${i}`}>
-                        Pessoa em {f.funcao}
-                      </label>
-                      <select
-                        id={`${campo}-${i}`}
-                        value={f.membro}
-                        onChange={(ev) => {
-                          const anterior = f
-                          ajustar(e.id, i, { membro: ev.target.value, resposta: 'pendente' })
-                          avisar(`${f.funcao}: convite enviado para ${primeiro(ev.target.value)}`, () => ajustar(e.id, i, { membro: anterior.membro, resposta: anterior.resposta }))
-                        }}
-                        className="min-h-11 max-w-80 min-w-0 flex-1 truncate rounded-campo bg-transparent pr-2 text-base font-semibold hover:bg-superficie-2"
-                      >
-                        {!porId(f.membro) && <option value={f.membro}>Pessoa removida</option>}
-                        <OpcoesDePessoas membros={membros} />
-                      </select>
-                    </div>
-                    {choques.length > 0 && (
-                      <p className="flex items-center gap-1.5 text-sm text-alerta">
-                        <Warning size={16} className="shrink-0" /> Também está escalada em {choques.map((c) => c.culto).join(', ')}, no mesmo horário.
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
-                    <Etiqueta tom={rot.tom}>{rot.texto}</Etiqueta>
-                    {f.resposta !== 'confirmado' && (
-                      <button
-                        type="button"
-                        aria-label={`Marcar ${f.funcao} como confirmado`}
-                        title="Confirmou por outro meio"
-                        onClick={() => {
-                          const antes = f.resposta
-                          ajustar(e.id, i, { resposta: 'confirmado' })
-                          avisar(`${primeiro(f.membro)} confirmado em ${f.funcao}`, () => ajustar(e.id, i, { resposta: antes }))
-                        }}
-                        className="grid size-11 place-items-center rounded-campo text-suave hover:bg-ok-fundo hover:text-ok"
-                      >
-                        <CheckCircle size={20} />
-                      </button>
-                    )}
-                    {f.resposta !== 'recusou' && (
-                      <button
-                        type="button"
-                        aria-label={`Marcar que ${primeiro(f.membro)} não pode em ${f.funcao}`}
-                        title="Avisou que não pode"
-                        onClick={() => {
-                          const antes = f.resposta
-                          ajustar(e.id, i, { resposta: 'recusou' })
-                          avisar(`${f.funcao} precisa de substituto`, () => ajustar(e.id, i, { resposta: antes }))
-                        }}
-                        className="grid size-11 place-items-center rounded-campo text-suave hover:bg-erro-fundo hover:text-erro"
-                      >
-                        <XCircle size={20} />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`Tirar a função ${f.funcao}`}
-                      onClick={() => {
-                        tirarFuncao(e.id, i)
-                        avisar(`${f.funcao} saiu da escala`, () => devolverFuncao(e.id, i, f))
-                      }}
-                      className="grid size-11 place-items-center rounded-campo text-suave hover:bg-superficie-2 hover:text-erro"
-                    >
-                      <Trash size={18} />
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-
-        <div className="cartao grid gap-4 p-5 md:p-6">
-          <h3 className="font-semibold">Acrescentar uma função</h3>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
-            <Campo rotulo="Função" id={`${campo}-nova`}>
-              <input id={`${campo}-nova`} list={`${campo}-funcoes`} value={novaFuncao} onChange={(ev) => setNovaFuncao(ev.target.value)} className="campo" placeholder="Ex.: Transmissão" />
-            </Campo>
-            <datalist id={`${campo}-funcoes`}>
-              {FUNCOES_COMUNS.map((x) => (
-                <option key={x} value={x} />
-              ))}
-            </datalist>
-            <Campo rotulo="Pessoa" id={`${campo}-pessoa`}>
-              <select id={`${campo}-pessoa`} value={novaPessoa} onChange={(ev) => setNovaPessoa(ev.target.value)} className="campo">
-                <option value="">Escolha</option>
-                <OpcoesDePessoas membros={membros} />
-              </select>
-            </Campo>
-            <button type="button" className="botao botao-cheio" onClick={acrescentar}>
-              <Plus size={18} weight="bold" /> Acrescentar
-            </button>
-          </div>
-          {erroNova && <p className="text-sm text-erro">{erroNova}</p>}
+      <section aria-labelledby="t-divisoes" className="grid gap-4">
+        <div>
+          <h2 id="t-divisoes" className="text-xl font-semibold">
+            Quem serve em cada divisão
+          </h2>
+          <p className="mt-1 text-sm text-suave">Cada divisão aceita quantas pessoas precisar. Quem entra recebe o convite no portal.</p>
         </div>
+        <QuadroDaEscala escala={e} equipe={equipe} travada={passou} />
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-4 border-t border-linha pt-6">
@@ -402,7 +316,7 @@ export function EscalaDetalhe() {
 
       <Dialogo aberto={excluir} aoFechar={() => setExcluir(false)} titulo="Excluir esta escala?">
         <p className="leading-relaxed text-suave">
-          A escala do {e.culto} de {formatar.dataCurta(e.inicio)} sai do painel, e {pessoas(new Set(e.funcoes.map((f) => f.membro)).size)} deixam de ver o convite no portal.
+          A escala da equipe {equipe?.nome ?? ''} no {e.culto} de {formatar.dataCurta(e.inicio)} sai do painel, e {pessoas(new Set(e.funcoes.map((f) => f.membro)).size)} deixam de ver o convite no portal.
         </p>
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" className="botao botao-quieto" onClick={() => setExcluir(false)}>
@@ -426,13 +340,14 @@ export function EscalaDetalhe() {
 }
 
 type Linha = { funcao: string; membro: string }
-type Ficha = { culto: string; data: string; hora: string; funcoes: Linha[] }
+type Ficha = { equipe: string; culto: string; data: string; hora: string; funcoes: Linha[] }
 
 export function EscalaForm() {
   const { id: idDaEscala } = useParams()
   const [busca] = useSearchParams()
   const { escalas, porId, salvar } = useEscalas()
-  const { membros } = useMembros()
+  const { equipes, porId: equipePorId } = useEquipes()
+  const { membros, porId: membroPorId } = useMembros()
   const avisar = useToque()
   const navegar = useNavigate()
   const id = useId()
@@ -440,39 +355,46 @@ export function EscalaForm() {
   const origem = existente ? undefined : porId(busca.get('de') ?? undefined)
   const base = existente ?? origem
   const dataBase = existente ? existente.inicio : origem ? new Date(origem.inicio.getTime() + 7 * 864e5) : null
-  const rascunho = useRascunho<Ficha>(
-    existente ? `escala:${existente.id}` : origem ? `escala:nova:${origem.id}` : 'escala:nova',
-    {
-      culto: base?.culto ?? '',
-      data: dataBase ? chaveDoDia(dataBase) : '',
-      hora: dataBase ? horaDe(dataBase) : '10:00',
-      funcoes: base ? base.funcoes.map((f) => ({ funcao: f.funcao, membro: f.membro })) : [{ funcao: 'Direção do culto', membro: '' }],
-    },
-  )
+  const rascunho = useRascunho<Ficha>(existente ? `escala:${existente.id}` : origem ? `escala:nova:${origem.id}` : 'escala:nova', {
+    equipe: base?.equipe ?? busca.get('equipe') ?? '',
+    culto: base?.culto ?? busca.get('culto') ?? '',
+    data: dataBase ? chaveDoDia(dataBase) : (busca.get('data') ?? ''),
+    hora: dataBase ? horaDe(dataBase) : (busca.get('hora') ?? '10:00'),
+    funcoes: base ? base.funcoes.map((f) => ({ funcao: f.funcao, membro: f.membro })) : [],
+  })
   const [erros, setErros] = useState<Record<string, string>>({})
-  const [copiar, setCopiar] = useState('')
+  const [novaDivisao, setNovaDivisao] = useState('')
   const f = rascunho.valor
 
   if (idDaEscala && !existente) return <Navigate to="/painel/escalas" replace />
 
-  const mudarLinha = (i: number, parte: Partial<Linha>) => rascunho.mudar({ funcoes: f.funcoes.map((l, j) => (j === i ? { ...l, ...parte } : l)) })
-  const cultos = [...new Set(escalas.map((e) => e.culto))]
-  const repetidas = f.funcoes.filter((l, i) => l.membro && f.funcoes.findIndex((x) => x.membro === l.membro) !== i).length
+  const equipe = equipePorId(f.equipe)
+  const ordem = [...membros].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  const daEquipe = ordem.filter((m) => equipe?.membros.includes(m.id))
+  const outras = ordem.filter((m) => !equipe?.membros.includes(m.id) && m.situacao !== 'Visitante')
+  const divisoes = [...(equipe?.divisoes ?? [])]
+  for (const l of f.funcoes) if (!divisoes.includes(l.funcao)) divisoes.push(l.funcao)
+  const anteriores = escalas.filter((e) => e.equipe === f.equipe && e.id !== existente?.id).reverse()
+  const nomesDeCulto = [...new Set([...igreja.cultos.map((c) => c.nome), ...escalas.map((e) => e.culto)])]
 
   const enviar = () => {
     const achados: Record<string, string> = {}
+    if (!equipe) achados.equipe = 'Escolha a equipe.'
     if (f.culto.trim().length < 3) achados.culto = 'Escreva o nome do culto.'
     if (!f.data) achados.data = 'Escolha a data.'
-    if (f.funcoes.length === 0) achados.funcoes = 'Acrescente pelo menos uma função.'
-    else if (f.funcoes.some((l) => !l.funcao.trim() || !l.membro)) achados.funcoes = 'Cada função precisa de nome e de alguém para servir.'
+    if (equipe && f.data && !existente) {
+      const inicio = new Date(`${f.data}T${f.hora || '10:00'}`).getTime()
+      if (escalas.some((e) => e.equipe === equipe.id && e.inicio.getTime() === inicio)) achados.data = `A equipe ${equipe.nome} já tem escala neste dia e horário.`
+    }
+    if (f.funcoes.length === 0) achados.funcoes = 'Ponha pelo menos uma pessoa em alguma divisão.'
     setErros(achados)
     if (Object.keys(achados).length) return
     const funcoes = f.funcoes.map((l) => {
-      // quem já tinha respondido mantém a resposta se continuou na mesma função
-      const antes = existente?.funcoes.find((x) => x.funcao === l.funcao.trim() && x.membro === l.membro)
-      return { funcao: l.funcao.trim(), membro: l.membro, resposta: antes?.resposta ?? ('pendente' as Resposta) }
+      // quem já tinha respondido mantém a resposta se continuou na mesma divisão
+      const antes = existente?.funcoes.find((x) => x.funcao === l.funcao && x.membro === l.membro)
+      return { funcao: l.funcao, membro: l.membro, resposta: antes?.resposta ?? ('pendente' as Resposta) }
     })
-    const novoId = salvar({ id: existente?.id, culto: f.culto.trim(), inicio: new Date(`${f.data}T${f.hora || '10:00'}`), funcoes })
+    const novoId = salvar({ id: existente?.id, equipe: f.equipe, culto: f.culto.trim(), inicio: new Date(`${f.data}T${f.hora || '10:00'}`), funcoes })
     rascunho.descartar()
     const convidados = new Set(funcoes.filter((x) => x.resposta === 'pendente').map((x) => x.membro)).size
     avisar(existente ? 'Escala atualizada' : `Escala criada. Convite enviado a ${pessoas(convidados)}`)
@@ -493,12 +415,22 @@ export function EscalaForm() {
       rotuloSalvar={existente ? 'Salvar alterações' : 'Criar e enviar convites'}
       erros={Object.values(erros)}
     >
-      <Secao titulo="O culto">
-        <Campo rotulo="Nome do culto" id={`${id}-culto`} erro={erros.culto}>
+      <Secao titulo="Equipe e culto">
+        <Campo rotulo="Equipe" id={`${id}-equipe`} erro={erros.equipe}>
+          <select id={`${id}-equipe`} value={f.equipe} onChange={(e) => rascunho.mudar({ equipe: e.target.value })} className="campo" aria-invalid={!!erros.equipe} disabled={!!existente}>
+            <option value="">Escolha a equipe</option>
+            {equipes.map((q) => (
+              <option key={q.id} value={q.id}>
+                {q.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo rotulo="Culto" id={`${id}-culto`} erro={erros.culto}>
           <input id={`${id}-culto`} list={`${id}-cultos`} value={f.culto} maxLength={60} onChange={(e) => rascunho.mudar({ culto: e.target.value })} className="campo" aria-invalid={!!erros.culto} placeholder="Ex.: Culto da família" />
         </Campo>
         <datalist id={`${id}-cultos`}>
-          {cultos.map((c) => (
+          {nomesDeCulto.map((c) => (
             <option key={c} value={c} />
           ))}
         </datalist>
@@ -512,75 +444,102 @@ export function EscalaForm() {
         </div>
       </Secao>
 
-      <Secao titulo="Funções e quem serve" nota="Cada pessoa recebe o convite no portal e responde por lá. Quem continuar na mesma função mantém a resposta que já deu.">
-        {!existente && escalas.length > 0 && (
-          <div className="flex flex-wrap items-end gap-3 rounded-campo bg-superficie-2 p-4">
-            <div className="grid min-w-0 flex-1 basis-56 grid-cols-[minmax(0,1fr)] gap-2">
-              <label htmlFor={`${id}-copiar`} className="text-sm font-medium">
-                Começar a partir de outra escala
-              </label>
-              <select id={`${id}-copiar`} value={copiar} onChange={(e) => setCopiar(e.target.value)} className="campo">
-                <option value="">Escolha um culto</option>
-                {escalas.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.culto}, {formatar.dataCurta(e.inicio)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              type="button"
-              className="botao botao-contorno"
-              disabled={!copiar}
-              onClick={() => {
-                const de = porId(copiar)
-                if (!de) return
-                rascunho.mudar({ funcoes: de.funcoes.map((x) => ({ funcao: x.funcao, membro: x.membro })), culto: f.culto || de.culto })
-                avisar(`${de.funcoes.length} funções copiadas`)
-              }}
-            >
-              <Copy size={18} /> Copiar funções
-            </button>
-          </div>
-        )}
-
-        <datalist id={`${id}-funcoes`}>
-          {FUNCOES_COMUNS.map((x) => (
-            <option key={x} value={x} />
-          ))}
-        </datalist>
-        <ol className="grid grid-cols-[minmax(0,1fr)] gap-3">
-          {f.funcoes.map((l, i) => (
-            <li key={i} className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-campo border border-linha p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
-              <label className="sr-only" htmlFor={`${id}-f-${i}`}>
-                Função {i + 1}
-              </label>
-              <input id={`${id}-f-${i}`} list={`${id}-funcoes`} value={l.funcao} onChange={(e) => mudarLinha(i, { funcao: e.target.value })} className="campo" placeholder="Função" />
-              <label className="sr-only" htmlFor={`${id}-p-${i}`}>
-                Quem serve em {l.funcao || `função ${i + 1}`}
-              </label>
-              <select id={`${id}-p-${i}`} value={l.membro} onChange={(e) => mudarLinha(i, { membro: e.target.value })} className="campo">
-                <option value="">Quem serve</option>
-                <OpcoesDePessoas membros={membros} />
-              </select>
+      <Secao titulo="Quem serve em cada divisão" nota="Ponha quantas pessoas precisar em cada divisão. Cada uma recebe o convite no portal e responde por lá.">
+        {!equipe ? (
+          <p className="rounded-campo bg-superficie-2 px-4 py-3 text-suave">Escolha a equipe para ver as divisões dela.</p>
+        ) : (
+          <>
+            {anteriores.length > 0 && !existente && (
+              <div className="flex flex-wrap items-center gap-3 rounded-campo bg-superficie-2 p-4">
+                <span className="text-sm">Repetir quem serviu na última escala da equipe ({anteriores[0].culto}, {formatar.dataCurta(anteriores[0].inicio)})?</span>
+                <button
+                  type="button"
+                  className="botao botao-contorno"
+                  onClick={() => {
+                    rascunho.mudar({ funcoes: anteriores[0].funcoes.map((x) => ({ funcao: x.funcao, membro: x.membro })) })
+                    avisar(`${pessoas(anteriores[0].funcoes.length)} copiadas`)
+                  }}
+                >
+                  <Copy size={18} /> Copiar
+                </button>
+              </div>
+            )}
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+              {divisoes.map((divisao, d) => {
+                const nela = f.funcoes.map((l, i) => ({ ...l, i })).filter((l) => l.funcao === divisao)
+                return (
+                  <li key={divisao} className="grid content-start gap-2 rounded-campo border border-linha p-3">
+                    <p className="font-medium">{divisao}</p>
+                    {nela.length > 0 && (
+                      <ul className="flex flex-wrap gap-2">
+                        {nela.map((l) => (
+                          <li key={`${l.membro}-${l.i}`} className="flex items-center gap-1 rounded-[6px] bg-tom py-1 pr-1 pl-3 text-sm font-medium text-primaria">
+                            {membroPorId(l.membro)?.nome ?? 'Pessoa removida'}
+                            <button
+                              type="button"
+                              aria-label={`Tirar ${membroPorId(l.membro)?.nome ?? 'pessoa'} de ${divisao}`}
+                              onClick={() => rascunho.mudar({ funcoes: f.funcoes.filter((_, j) => j !== l.i) })}
+                              className="grid size-8 place-items-center rounded-[6px] hover:bg-superficie"
+                            >
+                              <X size={14} weight="bold" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <label htmlFor={`${id}-d-${d}`} className="sr-only">
+                      Pôr alguém em {divisao}
+                    </label>
+                    <select
+                      id={`${id}-d-${d}`}
+                      value=""
+                      onChange={(e) => e.target.value && rascunho.mudar({ funcoes: [...f.funcoes, { funcao: divisao, membro: e.target.value }] })}
+                      className="campo"
+                    >
+                      <option value="">{nela.length ? '+ Mais uma pessoa' : '+ Escolher quem serve'}</option>
+                      {daEquipe.length > 0 && (
+                        <optgroup label={`Equipe ${equipe.nome}`}>
+                          {daEquipe.map((m) => (
+                            <option key={m.id} value={m.id} disabled={nela.some((l) => l.membro === m.id)}>
+                              {m.nome}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      <optgroup label="Outras pessoas da igreja">
+                        {outras.map((m) => (
+                          <option key={m.id} value={m.id} disabled={nela.some((l) => l.membro === m.id)}>
+                            {m.nome}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="grid min-w-0 flex-1 basis-56 gap-2">
+                <label htmlFor={`${id}-nova`} className="text-sm font-medium">
+                  Divisão só para este culto
+                </label>
+                <input id={`${id}-nova`} value={novaDivisao} onChange={(e) => setNovaDivisao(e.target.value)} className="campo" placeholder="Ex.: Batismo, Santa ceia" />
+              </div>
               <button
                 type="button"
-                aria-label={`Tirar ${l.funcao || `função ${i + 1}`}`}
-                onClick={() => rascunho.mudar({ funcoes: f.funcoes.filter((_, j) => j !== i) })}
-                className="grid size-11 place-items-center justify-self-end rounded-campo text-suave hover:bg-superficie-2 hover:text-erro"
+                className="botao botao-contorno"
+                disabled={novaDivisao.trim().length < 2 || divisoes.includes(novaDivisao.trim())}
+                onClick={() => {
+                  const membro = equipe.lider
+                  rascunho.mudar({ funcoes: [...f.funcoes, { funcao: novaDivisao.trim(), membro }] })
+                  avisar(`${novaDivisao.trim()} entrou com ${membroPorId(membro)?.nome.split(' ')[0] ?? 'o líder'}; troque se precisar`)
+                  setNovaDivisao('')
+                }}
               >
-                <Trash size={18} />
+                <Plus size={18} weight="bold" /> Acrescentar divisão
               </button>
-            </li>
-          ))}
-        </ol>
-        <button type="button" className="botao botao-contorno justify-self-start" onClick={() => rascunho.mudar({ funcoes: [...f.funcoes, { funcao: '', membro: '' }] })}>
-          <Plus size={18} weight="bold" /> Acrescentar função
-        </button>
-        {repetidas > 0 && (
-          <p className="flex items-center gap-2 text-sm text-alerta">
-            <Warning size={18} /> Há pessoa escalada em mais de uma função. Pode salvar assim, se for de propósito.
-          </p>
+            </div>
+          </>
         )}
         {erros.funcoes && <p className="text-sm text-erro">{erros.funcoes}</p>}
       </Secao>

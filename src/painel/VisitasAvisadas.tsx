@@ -1,4 +1,4 @@
-import { ArrowRight, Baby, HandWaving, Trophy } from '@phosphor-icons/react'
+import { ArrowRight, Baby, HandWaving, Translate, Trophy } from '@phosphor-icons/react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useToque } from '../componentes/Toque'
 import { useMembros, useVisitantes, useVisitasAvisadas } from '../lib/dados'
@@ -38,7 +38,7 @@ export function VisitasAvisadas() {
       convidadoPor: v.convidadoPor ? porId(v.convidadoPor)?.nome : undefined,
       acompanhantes: (v.criancas ?? []).map((anos) => ({ nome: 'Criança', parentesco: 'Filho(a)', idade: String(anos) })),
       aceitaContato: !!v.telefone,
-      observacoes: `Avisou a visita pelo site para ${v.culto.split(' · ')[1] ?? v.culto}, com ${v.pessoas} ${v.pessoas === 1 ? 'pessoa' : 'pessoas'}.`,
+      observacoes: `Avisou a visita pelo site para ${v.culto.split(' · ')[1] ?? v.culto}, com ${v.pessoas} ${v.pessoas === 1 ? 'pessoa' : 'pessoas'}.${v.idioma ? ` Não fala português: idioma ${v.idioma}.` : ''}`,
     })
     chegou(v.id, id)
     avisar(`${v.nome.split(' ')[0]} chegou. Ficha de visitante aberta.`)
@@ -73,6 +73,11 @@ export function VisitasAvisadas() {
                   {v.pessoas} {v.pessoas === 1 ? 'pessoa' : 'pessoas'}, {v.culto.split(' · ')[1] ?? v.culto}
                   {quem && `. Convite de ${quem.nome.split(' ')[0]}`}
                 </p>
+                {v.idioma && (
+                  <p className="flex items-center gap-1.5 text-sm font-medium text-alerta">
+                    <Translate size={16} className="shrink-0" /> Não fala português: {v.idioma}
+                  </p>
+                )}
                 {(v.criancas?.length ?? 0) > 0 && (
                   <p className="flex items-center gap-1.5 text-sm text-suave">
                     <Baby size={16} className="shrink-0" /> Crianças de {v.criancas!.join(', ')} {v.criancas!.length === 1 && v.criancas![0] === 1 ? 'ano' : 'anos'}

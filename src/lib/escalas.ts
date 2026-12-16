@@ -1,4 +1,4 @@
-import type { Escala } from '../data/igreja'
+import type { Equipe, Escala, Resposta } from '../data/igreja'
 
 /* Regras das escalas: contagem de respostas e avisos de quem ficou em dois lugares ao mesmo tempo. */
 
@@ -39,3 +39,31 @@ export function choquesCom(e: Escala, todas: Escala[], membro: string) {
 }
 
 export const jaPassou = (e: Escala, agora = new Date()) => e.inicio.getTime() + 3 * 3_600_000 < agora.getTime()
+
+/** Linhas da escala agrupadas por divisão, na ordem das divisões da equipe; divisões fora da lista vêm no fim. */
+export function porDivisao(e: Escala, equipe?: Equipe) {
+  const ordem = [...(equipe?.divisoes ?? [])]
+  for (const f of e.funcoes) if (!ordem.includes(f.funcao)) ordem.push(f.funcao)
+  return ordem.map((divisao) => ({
+    divisao,
+    pessoas: e.funcoes.map((f, indice) => ({ ...f, indice })).filter((f) => f.funcao === divisao),
+  }))
+}
+
+/** as escalas de um mesmo culto (mesmo nome e horário), uma por equipe */
+export function agruparPorCulto(escalas: Escala[]) {
+  const grupos = new Map<string, { culto: string; inicio: Date; escalas: Escala[] }>()
+  for (const e of escalas) {
+    const chave = `${e.culto}|${e.inicio.getTime()}`
+    const g = grupos.get(chave) ?? { culto: e.culto, inicio: e.inicio, escalas: [] }
+    g.escalas.push(e)
+    grupos.set(chave, g)
+  }
+  return [...grupos.values()]
+}
+
+export const rotulosDeResposta: Record<Resposta, { texto: string; tom: 'ok' | 'alerta' | 'erro'; quadro: string }> = {
+  confirmado: { texto: 'Confirmado', tom: 'ok', quadro: 'bg-ok' },
+  pendente: { texto: 'Aguardando', tom: 'alerta', quadro: 'bg-alerta/70' },
+  recusou: { texto: 'Não pode', tom: 'erro', quadro: 'bg-erro' },
+}

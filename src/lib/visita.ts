@@ -19,6 +19,8 @@ export type Visita = {
   comoConheceu?: string
   /** id do membro que convidou, vindo do link de convite */
   convidadoPor?: string
+  /** idioma de quem vem, quando não fala português (ex.: espanhol, Libras); vazio = fala português */
+  idioma?: string
   /** idades das crianças que vêm junto */
   criancas?: number[]
   /** AAAA-MM-DD do culto escolhido */
