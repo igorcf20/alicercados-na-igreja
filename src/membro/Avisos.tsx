@@ -1,4 +1,5 @@
 import { CalendarCheck, HandsPraying, Megaphone, UserList } from '@phosphor-icons/react'
+import { useNavigate } from 'react-router-dom'
 import type { Aviso } from '../data/igreja'
 import { useAvisos } from '../lib/dados'
 
@@ -9,10 +10,17 @@ export function IconeDeAviso({ tipo, size }: { tipo: Aviso['tipo']; size: number
   return <Icone size={size} />
 }
 
+/** Para onde o toque leva, pelo tipo; o recado é só leitura. */
+const destinos: Partial<Record<Aviso['tipo'], { para: string; rotulo: string }>> = {
+  escala: { para: '/membro#t-escala', rotulo: 'Ver minha escala' },
+  evento: { para: '/membro/inscricoes', rotulo: 'Ver eventos' },
+  oracao: { para: '/membro#t-oracao', rotulo: 'Ver pedidos de oração' },
+}
+
 const quando = (dias: number) => (dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`)
 
 /** O aviso como aparece no portal; o painel usa o mesmo para a prévia. */
-export function CartaoDeAviso({ aviso: a, lido, aoTocar }: { aviso: Aviso; lido: boolean; aoTocar?: () => void }) {
+export function CartaoDeAviso({ aviso: a, lido, aoTocar, acao }: { aviso: Aviso; lido: boolean; aoTocar?: () => void; acao?: string }) {
   const Elemento = aoTocar ? 'button' : 'div'
   return (
     <Elemento
@@ -28,7 +36,8 @@ export function CartaoDeAviso({ aviso: a, lido, aoTocar }: { aviso: Aviso; lido:
           <span className="num shrink-0 text-xs text-suave">{quando(a.diasAtras)}</span>
         </span>
         <span className={`mt-1 block leading-relaxed whitespace-pre-line ${lido ? 'text-suave' : ''}`}>{a.texto || 'O texto aparece aqui.'}</span>
-        {!lido && aoTocar && <span className="sr-only">Não lido. Tocar para marcar como lido.</span>}
+        {acao && <span className="mt-2 block text-sm font-semibold text-primaria">{acao}</span>}
+        {!lido && aoTocar && <span className="sr-only">Não lido.</span>}
       </span>
     </Elemento>
   )
@@ -36,6 +45,7 @@ export function CartaoDeAviso({ aviso: a, lido, aoTocar }: { aviso: Aviso; lido:
 
 export function Avisos() {
   const { avisos, naoLidos, marcarLido, marcarTodos } = useAvisos()
+  const ir = useNavigate()
   return (
     <div>
       <div className="flex items-end justify-between gap-4">
@@ -55,7 +65,16 @@ export function Avisos() {
         <ul className="mt-6 grid gap-2">
           {avisos.map((a) => (
             <li key={a.id}>
-              <CartaoDeAviso aviso={a} lido={a.lido} aoTocar={() => marcarLido(a.id)} />
+              <CartaoDeAviso
+                aviso={a}
+                lido={a.lido}
+                acao={destinos[a.tipo]?.rotulo}
+                aoTocar={() => {
+                  marcarLido(a.id)
+                  const destino = destinos[a.tipo]
+                  if (destino) ir(destino.para)
+                }}
+              />
             </li>
           ))}
         </ul>

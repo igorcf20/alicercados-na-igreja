@@ -1,6 +1,6 @@
 import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, UserPlus, UsersThree, X } from '@phosphor-icons/react'
-import { useId, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useId, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
 import { useToque } from '../componentes/Toque'
 import { Avatar, Etiqueta } from '../componentes/ui'
@@ -34,6 +34,11 @@ export function Inicio() {
   const [pedido, setPedido] = useState('')
   const [reservado, setReservado] = useState(false)
   const id = useId()
+  const { hash } = useLocation()
+  // quem chega por um aviso cai direto na parte que ele menciona
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
 
   const { lideradasPor, porId: equipePorId } = useEquipes()
   const lidero = lideradasPor(EU)
@@ -76,7 +81,7 @@ export function Inicio() {
 
       {minhas.length > 0 && (
         <section aria-labelledby="t-escala">
-          <h2 id="t-escala" className="text-lg font-semibold">
+          <h2 id="t-escala" className="scroll-mt-6 text-lg font-semibold">
             Sua escala
           </h2>
           <ul className="mt-3 grid gap-3">
@@ -307,7 +312,7 @@ export function Inicio() {
       </Link>
 
       <section aria-labelledby="t-oracao">
-        <h2 id="t-oracao" className="text-lg font-semibold">
+        <h2 id="t-oracao" className="scroll-mt-6 text-lg font-semibold">
           Pedidos de oração
         </h2>
         <form
