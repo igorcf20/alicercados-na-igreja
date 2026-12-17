@@ -41,7 +41,8 @@ export default function App() {
   useTema()
   const { pathname } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // com âncora, quem rola é a própria página; este efeito roda depois do dela e desfaria a rolagem
+    if (!window.location.hash) window.scrollTo(0, 0)
   }, [pathname])
 
   return (
