@@ -13,6 +13,7 @@ import { reais, reaisCurto } from '../lib/dinheiro'
 import { contagem, estadoDaTransmissao, mesFechado, referenciaDoDia, useAgora, usePassagem } from '../lib/igreja'
 import { CreditoKodemi } from '../componentes/Credito'
 import { PlanejarVisita } from './PlanejarVisita'
+import { playerDoYoutube } from '../lib/video'
 
 const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
@@ -84,6 +85,10 @@ export function AoVivo() {
   const falta = contagem(estado.inicio, agora)
   const [lembrete, setLembrete] = useArmazem('lembrete-transmissao', false)
   const [tocando, setTocando] = useState(false)
+  const [endereco] = useArmazem('transmissao-youtube', '')
+  const player = playerDoYoutube(endereco)
+  // o canal só tem o que tocar durante o culto; um vídeo colado pode ser visto a qualquer hora
+  const podeTocar = estado.aoVivo || (!!player && !player.canal)
 
   const partes = [
     falta.dias > 0 && `${falta.dias} ${falta.dias === 1 ? 'dia' : 'dias'}`,
@@ -96,8 +101,18 @@ export function AoVivo() {
     <section id="ao-vivo" className="py-24 md:py-32" aria-labelledby="titulo-ao-vivo">
       <div className={`${container} grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
         <div data-revela className="relative">
-          <Foto chave="pregacao" proporcao="16/10" className="rounded-cartao" />
-          {estado.aoVivo && !tocando && (
+          {tocando && player ? (
+            <iframe
+              src={player.src}
+              title="Transmissão da igreja"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-[16/10] w-full rounded-cartao bg-noite"
+            />
+          ) : (
+            <Foto chave="pregacao" proporcao="16/10" className="rounded-cartao" />
+          )}
+          {podeTocar && !tocando && (
             <button
               type="button"
               onClick={() => setTocando(true)}
@@ -107,7 +122,7 @@ export function AoVivo() {
               <Play size={32} weight="fill" />
             </button>
           )}
-          {tocando && (
+          {tocando && !player && (
             <p className="absolute inset-x-4 bottom-4 rounded-campo bg-superficie p-4 text-sm leading-relaxed text-tinta md:inset-x-auto md:left-6 md:bottom-6 md:max-w-sm">
               Aqui entra o vídeo da transmissão. No painel, a igreja cola o endereço do YouTube e o player aparece neste
               lugar.

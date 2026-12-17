@@ -14,7 +14,10 @@ const menu = [
   { id: 'agenda', nome: 'Agenda' },
   { id: 'ministerios', nome: 'Ministérios' },
   { id: 'contas', nome: 'Prestação de contas' },
+  { id: 'ofertar', nome: 'Ofertar' },
 ]
+
+import { Ofertar } from './Ofertar'
 
 export default function Site() {
   const raiz = useRef<HTMLDivElement>(null)
@@ -251,6 +254,7 @@ export default function Site() {
         <Agenda />
         <Ministerios />
         <Contas />
+        <Ofertar />
         <CelulasPublicas />
         <Visite />
       </main>

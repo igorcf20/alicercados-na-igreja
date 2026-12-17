@@ -34,6 +34,8 @@ Endereço na demonstração: `/igreja`
 - **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. Se a pessoa não fala português, diz o idioma, e a recepção é avisada para procurar alguém que fale com ela. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
 - **Células perto de casa:** a pessoa usa a localização do celular ou escolhe o bairro, e as células aparecem da mais perto para a mais longe, com a distância e um mapa (OpenStreetMap). No mapa cada célula é um círculo no bairro, nunca a porta da casa; o endereço fica com a liderança. Filtro por público e por dia, e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável. A localização é usada só na página: não é enviada nem guardada.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.
+- **Dízimos e ofertas por Pix:** QR Code e "copia e cola" com o valor escolhido. A tesouraria define a chave em Finanças; a demonstração usa uma chave que não existe.
+- **Transmissão ao vivo:** a igreja cola em Site o endereço do canal ou de um vídeo do YouTube e o player aparece na página.
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
 - Prestação de contas resumida.
 - Página de cada evento com foto de capa, data, local, vagas e galeria de fotos.
@@ -55,6 +57,7 @@ Endereço na demonstração: `/igreja`
 
 Endereço na demonstração: `/painel`
 
+- **Novidades:** o que chegou pelo site e pelo portal e ainda pede resposta (visitas avisadas, pedidos de oração, pedidos de célula, respostas de formulários e quem não pode servir), com contador no menu.
 - **Visão geral:** indicadores, o que pede cuidado com as pessoas (pedidos sem ninguém acompanhando, quem está faltando à célula, chamadas atrasadas), próximos sete dias, pendências de escala e visitas avisadas pelo site. Na porta, "Chegou" abre a ficha de visitante já preenchida (nome, telefone, crianças, quem convidou), e a lista "Quem mais tem convidado" mostra quem está trazendo gente.
 - **Agenda:** calendário do mês, filtro por público e página de detalhe de cada evento.
 - **Membros:** lista com busca, filtro por célula, calendário de aniversários com a lista ao lado e planilha; ficha de cada pessoa com célula e presença, escalas, crianças, pedidos de oração e contato com um toque.
@@ -69,6 +72,10 @@ Endereço na demonstração: `/painel`
 - **Site:** banners e páginas dos ministérios, com capa e galeria.
 
 ![Visão geral do painel](public/prints/painel.jpg)
+
+| Oferta por Pix no site | Novidades no painel |
+| --- | --- |
+| ![Dízimos e ofertas com QR Code do Pix](public/prints/ofertar.jpg) | ![Lista de novidades esperando resposta](public/prints/novidades.jpg) |
 
 #### Eventos só para alguns grupos
 
@@ -292,7 +299,7 @@ scripts/
 
 Feito com React 19, TypeScript, Vite, Tailwind CSS 4, GSAP e Lenis.
 
-A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, as contas, divisões e alertas das escalas em `src/lib/escalas.ts`, e a data do próximo culto, o arquivo de agenda e os convites em `src/lib/visita.ts`. Todas têm testes (`*.test.ts`).
+A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeVer`). A validação das respostas e a planilha ficam em `src/lib/formularios.ts`; datas das reuniões, frequência e faltas seguidas, em `src/lib/grupos.ts`. As salas e os códigos do ministério infantil ficam em `src/lib/criancas.ts`, a trilha e os alertas dos visitantes em `src/lib/visitantes.ts`, quem recebe cada aviso em `src/lib/avisos.ts`, as contas, divisões e alertas das escalas em `src/lib/escalas.ts`, e a data do próximo culto, o arquivo de agenda e os convites em `src/lib/visita.ts`, o código do Pix em `src/lib/pix.ts`, o endereço da transmissão em `src/lib/video.ts` e as novidades do painel em `src/lib/novidades.ts`. Todas têm testes (`*.test.ts`).
 
 ## O que falta
 
@@ -300,9 +307,8 @@ Para uma igreja usar no dia a dia, ainda falta:
 
 - **Servidor e banco de dados.** Hoje tudo fica no navegador de quem abre a página. Nada é compartilhado entre aparelhos.
 - **Login e permissões de verdade.** A demonstração entra direto como uma secretária e um membro fictícios. A regra de grupos já existe na interface, mas precisa ser aplicada também no servidor antes de guardar dados reais.
-- **Transmissão ao vivo real.** A seção existe, mas não está ligada a um canal.
-- **Pagamentos e ofertas online.**
-- **Notificações** por e-mail ou no celular, por exemplo para avisar a equipe de um pedido de oração novo ou de uma resposta de formulário.
+- **Confirmação automática de ofertas.** O Pix vai direto para a conta da igreja; o sistema não sabe quem pagou e o lançamento é feito à mão.
+- **Notificações fora do sistema**, por e-mail ou no celular, por exemplo para avisar a equipe de um pedido de oração novo ou de uma resposta de formulário.
 
 Não coloque dados reais de pessoas nesta versão.
 

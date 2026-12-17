@@ -6,6 +6,7 @@ import { Etiqueta } from '../componentes/ui'
 import { useBanners, useMinisterios } from '../lib/dados'
 import { useTemRascunho } from '../lib/rascunho'
 import { AvisoDeRascunho } from './cadastro'
+import { Transmissao } from './Transmissao'
 
 export function SitePainel() {
   const { banners, alternar, mover } = useBanners()
@@ -15,7 +16,7 @@ export function SitePainel() {
   const noAr = banners.filter((b) => b.ativo).length
 
   return (
-    <div className="grid gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold md:text-4xl">Site</h1>
@@ -25,6 +26,8 @@ export function SitePainel() {
           Abrir o site <ArrowSquareOut size={16} />
         </Link>
       </header>
+
+      <Transmissao />
 
       <section aria-labelledby="titulo-banners">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -49,7 +52,7 @@ export function SitePainel() {
             <p className="mt-1 text-suave">Use um banner para divulgar uma campanha, um evento ou um aviso importante.</p>
           </div>
         ) : (
-          <ol className="mt-4 grid gap-3">
+          <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
             {banners.map((b, i) => (
               <li key={b.id} className="cartao flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap">
                 <Foto chave={b.imagem} alt="" proporcao="16/9" className={`w-full shrink-0 rounded-campo sm:w-44 ${b.ativo ? '' : 'opacity-50'}`} />

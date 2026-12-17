@@ -9,6 +9,7 @@ import { formatar, somarDias } from '../lib/datas'
 import { porcento, reais } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
 import { GraficoMeses } from './GraficoMeses'
+import { OfertaPix } from './OfertaPix'
 
 function Quebra({ titulo, nomes, valores, cor }: { titulo: string; nomes: readonly string[]; valores: number[]; cor: string }) {
   const total = soma(valores)
@@ -107,6 +108,8 @@ export function Financas() {
         <Quebra titulo="De onde veio" nomes={categoriasEntrada} valores={mes.entradas} cor="bg-primaria" />
         <Quebra titulo="Para onde foi" nomes={categoriasSaida} valores={mes.saidas} cor="bg-acento-claro" />
       </div>
+
+      <OfertaPix />
 
       <section>
         <h2 className="text-lg font-semibold">Seis meses lado a lado</h2>

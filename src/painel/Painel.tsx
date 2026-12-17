@@ -1,5 +1,7 @@
 import { Aniversarios } from './Aniversarios'
-import { ArrowSquareOut, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
+import { Novidades } from './Novidades'
+import { useNovidades } from '../lib/useNovidades'
+import { ArrowSquareOut, Bell, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
@@ -29,6 +31,7 @@ import { CreditoKodemi } from '../componentes/Credito'
 
 const itens = [
   { para: '/painel', fim: true, nome: 'Visão geral', Icone: House },
+  { para: '/painel/novidades', nome: 'Novidades', Icone: Bell },
   { para: '/painel/agenda', nome: 'Agenda', Icone: CalendarDots },
   { para: '/painel/escalas', nome: 'Escalas', Icone: UserList },
   { para: '/painel/membros', nome: 'Membros', Icone: UsersThree },
@@ -44,6 +47,7 @@ const itens = [
 
 export default function Painel() {
   const { pathname } = useLocation()
+  const { novas } = useNovidades()
   return (
     <ProvedorDeToque>
       <div className="min-h-dvh bg-fundo lg:grid lg:grid-cols-[256px_1fr]">
@@ -71,6 +75,12 @@ export default function Painel() {
                   <>
                     <Icone size={20} weight={isActive ? 'fill' : 'regular'} />
                     {nome}
+                    {para === '/painel/novidades' && novas > 0 && (
+                      <span className="num ml-auto grid min-w-6 place-items-center rounded-campo bg-erro px-1 text-xs font-semibold text-neve">
+                        {novas}
+                        <span className="sr-only"> novas</span>
+                      </span>
+                    )}
                   </>
                 )}
               </NavLink>
@@ -94,6 +104,7 @@ export default function Painel() {
         <main key={pathname} className="entra mx-auto w-full max-w-[1200px] min-w-0 px-5 py-8 md:px-10 md:py-12">
           <Routes>
             <Route index element={<Visao />} />
+            <Route path="novidades" element={<Novidades />} />
             <Route path="agenda" element={<Agenda />} />
             <Route path="agenda/novo" element={<EventoForm />} />
             <Route path="agenda/:id" element={<EventoDetalhe />} />
