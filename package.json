@@ -1,6 +1,9 @@
 {
   "name": "alicercados-na-igreja",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -8,7 +11,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "servidor": "node servidor/iniciar.ts",
+    "criar-pastor": "node servidor/iniciar.ts criar-pastor"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

@@ -21,6 +21,7 @@ import {
   type Resposta,
 } from '../data/igreja'
 import { useArmazem } from './armazem'
+import { emServidor } from './servidor'
 import type { Visita } from './visita'
 import { formulariosIniciais, respostasIniciais, type Formulario, type RespostaDeFormulario } from './formularios'
 import { chamadasIniciais, chaveDaChamada, gruposIniciais, type Chamada, type PedidoDeCelula, type PequenoGrupo } from './grupos'
@@ -143,7 +144,7 @@ export function useEventos() {
   const [removidos, setRemovidos] = useArmazem<string[]>('eventos-removidos', [])
   const [inscricoes, setInscricoes] = useArmazem<string[]>('inscricoes', [])
   const eventos: Evento[] = [
-    ...eventosFixos.filter((e) => !(e.id in editados)),
+    ...(emServidor ? [] : eventosFixos).filter((e) => !(e.id in editados)),
     ...Object.values(editados).map((e) => ({ ...e, inicio: new Date(e.inicio) })),
   ]
     .filter((e) => !removidos.includes(e.id))
@@ -194,7 +195,7 @@ export function useBanners() {
 
 export function useMinisterios() {
   const [editados, setEditados] = useArmazem<Record<string, Ministerio>>('ministerios', {})
-  const ministerios = ministeriosIniciais.map((m) => editados[m.id] ?? m)
+  const ministerios = ministeriosIniciais.map((m) => editados[m.id] ?? (emServidor ? { ...m, lider: 'Liderança a definir' } : m))
   return {
     ministerios,
     porId: (id: string | undefined) => ministerios.find((m) => m.id === id),

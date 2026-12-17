@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fotos, type ChaveFoto } from '../data/igreja'
+import { emServidor } from './servidor'
 
 /*
   Imagens enviadas na demonstração ficam no IndexedDB do navegador, já reduzidas.
@@ -48,6 +49,12 @@ export async function guardarImagem(arquivo: File): Promise<string> {
   bitmap.close()
   const reduzida = await new Promise<Blob | null>((ok) => tela.toBlob(ok, 'image/jpeg', 0.82))
   if (!reduzida) throw new Error('Não foi possível preparar essa foto.')
+  if (emServidor) {
+    const r = await fetch('/api/imagens', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: reduzida })
+    const dados = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(dados.erro ?? 'Não foi possível enviar a foto.')
+    return `srv:${dados.id}`
+  }
   const id = crypto.randomUUID()
   await operar('readwrite', (loja) => loja.put(reduzida, id))
   enderecos.set(`idb:${id}`, URL.createObjectURL(reduzida))
@@ -88,6 +95,7 @@ export function useImagem(ref: string | undefined) {
   }, [ref, enviada])
   if (!ref) return { src: '', alt: '', faltando: true }
   if (ehDaBiblioteca(ref)) return { ...fotos[ref], faltando: false }
+  if (ref.startsWith('srv:')) return { src: `/api/imagens/${ref.slice(4)}`, alt: '', faltando: false }
   const src = enderecos.get(ref)
   return { src: src ?? '', alt: '', faltando: src === '' }
 }

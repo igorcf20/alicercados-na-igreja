@@ -363,7 +363,11 @@ export const bannersIniciais: Banner[] = [
 ]
 
 /** Quem está "logado" no portal do membro da demonstração. */
-export const EU = '3'
+export let EU = '3'
+/** com o servidor, passa a ser o cadastro ligado à conta que entrou */
+export const definirEU = (id: string) => {
+  EU = id
+}
 
 /** Equipe de voluntários: cada uma tem líder, divisões (o que se faz no culto) e quem serve nela. */
 export type Equipe = {

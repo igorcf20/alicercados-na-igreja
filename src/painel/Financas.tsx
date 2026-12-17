@@ -9,6 +9,7 @@ import { formatar, somarDias } from '../lib/datas'
 import { porcento, reais } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
 import { GraficoMeses } from './GraficoMeses'
+import { emServidor } from '../lib/servidor'
 import { OfertaPix } from './OfertaPix'
 
 function Quebra({ titulo, nomes, valores, cor }: { titulo: string; nomes: readonly string[]; valores: number[]; cor: string }) {
@@ -38,6 +39,21 @@ function Quebra({ titulo, nomes, valores, cor }: { titulo: string; nomes: readon
 }
 
 export function Financas() {
+  // com dados reais, nada de números de exemplo: por enquanto a tela só configura o Pix
+  return emServidor ? (
+    <div className="grid gap-8">
+      <header>
+        <h1 className="text-3xl font-semibold">Finanças</h1>
+        <p className="text-suave">Os lançamentos ainda não são guardados no servidor. Aqui você define o Pix que aparece no site.</p>
+      </header>
+      <OfertaPix />
+    </div>
+  ) : (
+    <FinancasDeExemplo />
+  )
+}
+
+function FinancasDeExemplo() {
   const [mesesAtras, setMesesAtras] = useState('0')
   const [publico, setPublico] = useArmazem('contas-publicas', true)
   const avisar = useToque()

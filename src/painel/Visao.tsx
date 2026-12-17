@@ -10,6 +10,8 @@ import { diasEntre, formatar, relativo, saudacao } from '../lib/datas'
 import { numero, reaisCurto } from '../lib/dinheiro'
 import { soma } from '../lib/igreja'
 import { GraficoMeses } from './GraficoMeses'
+import { usuario } from '../lib/armazem'
+import { emServidor } from '../lib/servidor'
 import { resumoDoGrupo } from '../lib/grupos'
 import { VisitasAvisadas } from './VisitasAvisadas'
 
@@ -105,12 +107,14 @@ export function Visao() {
     { rotulo: 'Escalas a confirmar', valor: numero(pendentes.length), nota: pendentes.length ? 'respostas pendentes ou recusadas' : 'tudo confirmado' },
     { rotulo: 'Entradas do mês', valor: reaisCurto(soma(mesAtual.entradas)), nota: `saídas: ${reaisCurto(soma(mesAtual.saidas))}` },
   ]
+    // presença e finanças ainda são de exemplo: com dados reais ficam de fora
+    .filter((i) => !emServidor || !/Presença|Entradas/.test(i.rotulo))
 
   return (
     <div className="grid gap-12">
       <header>
         <p className="text-sm text-suave first-letter:uppercase">{formatar.dataLonga(hoje)}</p>
-        <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{saudacao()}, Cláudia</h1>
+        <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{saudacao()}, {usuario?.nome.split(' ')[0] ?? 'Cláudia'}</h1>
       </header>
 
       <dl className="grid grid-cols-2 gap-y-8 border-y border-linha py-8 lg:grid-cols-4">
@@ -182,8 +186,12 @@ export function Visao() {
             </ul>
           )}
 
-          <h2 className="mt-12 text-xl font-semibold">Entradas e saídas</h2>
-          <GraficoMeses className="mt-6" />
+          {!emServidor && (
+            <>
+              <h2 className="mt-12 text-xl font-semibold">Entradas e saídas</h2>
+              <GraficoMeses className="mt-6" />
+            </>
+          )}
         </section>
 
         <div className="grid content-start gap-10">

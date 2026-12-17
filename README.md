@@ -10,12 +10,13 @@ O evento criado no painel aparece no site, abre inscrição no portal e entra na
 
 **Veja funcionando:** [alicercados-igreja.62-129-141-82.sslip.io](https://alicercados-igreja.62-129-141-82.sslip.io). É a demonstração completa, com uma igreja fictícia. O que você altera fica só no seu navegador, e o endereço ainda é provisório.
 
-> **Estado do projeto:** esta versão é uma demonstração completa da interface. Ela roda inteira no navegador, com uma igreja fictícia, e guarda o que você altera só no seu aparelho. Ainda não há servidor, login nem banco de dados. Veja [O que falta](#o-que-falta).
+> **Estado do projeto:** sem configuração nenhuma, roda como demonstração, inteira no navegador e com uma igreja fictícia. Com o [servidor incluído](#usar-com-servidor), ganha banco de dados, login e permissões. O servidor é novo e ainda não foi usado por uma igreja no dia a dia: veja [O que falta](#o-que-falta).
 
 ## Sumário
 
 - [O que tem dentro](#o-que-tem-dentro)
 - [Como rodar](#como-rodar)
+- [Usar com servidor](#usar-com-servidor)
 - [Como adaptar à sua igreja](#como-adaptar-à-sua-igreja)
 - [Estrutura do código](#estrutura-do-código)
 - [O que falta](#o-que-falta)
@@ -245,7 +246,7 @@ Todas as áreas funcionam nos dois temas.
 
 ## Como rodar
 
-Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo.
+Você precisa do [Node.js](https://nodejs.org/) 24 ou mais novo.
 
 ```bash
 git clone https://github.com/igorcf20/alicercados-na-igreja.git
@@ -266,6 +267,40 @@ Outros comandos:
 | `npm run lint` | Roda o verificador de código |
 
 Para voltar a demonstração ao estado inicial, use o botão **Demonstração** no canto da tela e escolha **Limpar dados**.
+
+## Usar com servidor
+
+O servidor guarda tudo num arquivo SQLite, sem banco de dados para instalar e sem nenhuma dependência além do Node.
+
+```bash
+npm install
+npm run build
+npm run criar-pastor -- pastor@suaigreja.org "Nome do pastor"
+npm run servidor
+```
+
+O terceiro comando mostra uma senha provisória. Abra `http://127.0.0.1:3000/entrar`, entre com ela e troque a senha em "Sua conta". Os outros acessos são criados em **Painel > Acessos**.
+
+Com o servidor, a igreja começa vazia: nenhuma pessoa, escala ou pedido de exemplo.
+
+| Acesso | O que pode |
+| --- | --- |
+| Pastor | Tudo, inclusive os pedidos de oração "só equipe pastoral" |
+| Secretaria | O painel inteiro, menos os pedidos pastorais |
+| Membro | Só o portal: os próprios dados, avisos para ele, escalas e a sua resposta |
+| Líder de equipe ou célula | O que o membro pode, mais as escalas da equipe e a chamada da célula. O sistema descobre pelo cadastro |
+| Sem conta | O site público. Pode avisar que vai visitar, pedir uma célula e responder formulários abertos |
+
+As regras ficam em `servidor/regras.ts` e o que não está liberado ali é negado.
+
+| Variável | Padrão | Para quê |
+| --- | --- | --- |
+| `PORTA` | `3000` | porta do servidor |
+| `ENDERECO` | `127.0.0.1` | só aceita conexões da própria máquina |
+| `DADOS` | `./dados` | onde ficam o banco e as fotos enviadas |
+| `PROXY` | | `1` atrás de um Nginx com HTTPS |
+
+**Na internet, use sempre HTTPS**, com um Nginx ou outro proxy na frente, `PROXY=1` e os cabeçalhos `X-Real-IP` e `X-Forwarded-Proto` repassados. **Backup:** pare o servidor e copie a pasta de dados.
 
 ## Como adaptar à sua igreja
 
@@ -289,6 +324,8 @@ src/
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
   lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, escalas, visitas e convites, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
+  conta/          entrada, senha e saída (só com servidor)
+servidor/         API, banco SQLite, contas e permissões
 public/
   biblia/         os 66 livros em JSON
   fotos/          fotos da demonstração
@@ -305,19 +342,20 @@ A regra de quem vê cada evento fica em `src/lib/dados.ts` (`ehPublico` e `podeV
 
 Para uma igreja usar no dia a dia, ainda falta:
 
-- **Servidor e banco de dados.** Hoje tudo fica no navegador de quem abre a página. Nada é compartilhado entre aparelhos.
-- **Login e permissões de verdade.** A demonstração entra direto como uma secretária e um membro fictícios. A regra de grupos já existe na interface, mas precisa ser aplicada também no servidor antes de guardar dados reais.
+- **Partes que ainda são de exemplo.** Lançamentos financeiros e gráficos, presença no culto e os eventos de fábrica ficam fora quando há servidor: eventos são só os que a igreja criar, e Finanças mostra apenas o Pix. Nome, endereço e horários de culto se mudam no código.
+- **Recuperar senha por e-mail.** Hoje a secretaria gera uma senha nova.
+- **Uso real.** O servidor foi testado por nós, mas ainda não passou por uma auditoria de segurança nem por uma igreja no dia a dia. Antes de guardar dados de pessoas, considere a LGPD.
 - **Confirmação automática de ofertas.** O Pix vai direto para a conta da igreja; o sistema não sabe quem pagou e o lançamento é feito à mão.
 - **Notificações fora do sistema**, por e-mail ou no celular, por exemplo para avisar a equipe de um pedido de oração novo ou de uma resposta de formulário.
 
-Não coloque dados reais de pessoas nesta versão.
+Não coloque dados reais de pessoas na demonstração sem servidor.
 
 ## Quer isto pronto para a sua igreja?
 
 Este projeto é mantido pela [KodeMI](https://www.kodemi.pt/). Fazemos a versão personalizada e entregamos pronta para a equipe usar no domingo:
 
 - as cores, as fotos e os textos da sua igreja;
-- banco de dados com login e permissões para secretaria, pastores, líderes e membros;
+- instalação do servidor, com login para secretaria, pastores, líderes e membros;
 - publicação no domínio da igreja;
 - ajustes e módulos sob medida para o jeito da sua igreja trabalhar.
 

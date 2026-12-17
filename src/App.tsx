@@ -1,6 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { ErroDeGravacao } from './componentes/ErroDeGravacao'
 import { MenuDemo } from './componentes/MenuDemo'
+import { usuario } from './lib/armazem'
+import { emServidor } from './lib/servidor'
 import { useTema } from './lib/tema'
 
 const Apresentacao = lazy(() => import('./apresentacao/Apresentacao'))
@@ -12,6 +15,15 @@ const Painel = lazy(() => import('./painel/Painel'))
 const Membro = lazy(() => import('./membro/Membro'))
 const Central = lazy(() => import('./culto/Central'))
 const Telao = lazy(() => import('./culto/Telao'))
+const Entrar = lazy(() => import('./conta/Entrar'))
+
+/** Com servidor, o painel e o culto são da gestão e o portal é de quem tem cadastro. A API confere tudo de novo. */
+function Protegido({ area, children }: { area: 'gestao' | 'membro'; children: ReactNode }) {
+  const { pathname } = useLocation()
+  if (!emServidor) return children
+  const pode = area === 'gestao' ? usuario && usuario.papel !== 'membro' : usuario?.membro
+  return pode ? children : <Navigate to="/entrar" replace state={usuario ? undefined : { de: pathname }} />
+}
 
 function Carregando() {
   return (
@@ -36,19 +48,20 @@ export default function App() {
     <>
       <Suspense fallback={<Carregando />}>
         <Routes>
-          <Route path="/" element={<Apresentacao />} />
+          <Route path="/" element={emServidor ? <Navigate to="/igreja" replace /> : <Apresentacao />} />
+          <Route path="/entrar" element={emServidor ? <Entrar /> : <Navigate to="/" replace />} />
           <Route path="/igreja" element={<Site />} />
           <Route path="/igreja/eventos/:id" element={<EventoPublico />} />
           <Route path="/igreja/ministerios/:id" element={<MinisterioPublico />} />
           <Route path="/igreja/formularios/:id" element={<FormularioPublico />} />
-          <Route path="/painel/*" element={<Painel />} />
-          <Route path="/membro/*" element={<Membro />} />
-          <Route path="/culto" element={<Central />} />
-          <Route path="/culto/tela" element={<Telao />} />
+          <Route path="/painel/*" element={<Protegido area="gestao"><Painel /></Protegido>} />
+          <Route path="/membro/*" element={<Protegido area="membro"><Membro /></Protegido>} />
+          <Route path="/culto" element={<Protegido area="gestao"><Central /></Protegido>} />
+          <Route path="/culto/tela" element={<Protegido area="gestao"><Telao /></Protegido>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <MenuDemo />
+      {emServidor ? <ErroDeGravacao /> : <MenuDemo />}
     </>
   )
 }

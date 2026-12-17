@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
+# banco, sessões e fotos do servidor
+dados
+
 # originais das fotos, antes de reduzir
 fotos-originais

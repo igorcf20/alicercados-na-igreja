@@ -1,8 +1,9 @@
-import { BellRinging, Cake, CalendarPlus, CaretRight, Plus, Trash } from '@phosphor-icons/react'
+import { BellRinging, Cake, CalendarPlus, CaretRight, Plus, Trash, Key } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useToque } from '../componentes/Toque'
 import { Avatar, Campo } from '../componentes/ui'
+import { emServidor } from '../lib/servidor'
 import { EU, igreja } from '../data/igreja'
 import { useEquipes, useMembros } from '../lib/dados'
 import { formatar, relativo } from '../lib/datas'
@@ -38,6 +39,14 @@ export function Perfil() {
           </p>
         </div>
       </header>
+
+      {emServidor && (
+        <Link to="/entrar" className="cartao flex items-center gap-4 p-4 hover:bg-superficie-2">
+          <Key size={24} className="shrink-0 text-primaria" />
+          <span className="flex-1 font-semibold">Minha conta, senha e saída</span>
+          <CaretRight size={18} className="text-suave" />
+        </Link>
+      )}
 
       <Link to="/membro/aniversarios" className="cartao flex items-center gap-4 p-4 hover:bg-superficie-2">
         <Cake size={24} className="shrink-0 text-primaria" />

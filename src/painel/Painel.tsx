@@ -1,7 +1,10 @@
+import { Acessos } from './Acessos'
 import { Aniversarios } from './Aniversarios'
+import { usuario } from '../lib/armazem'
+import { emServidor } from '../lib/servidor'
 import { Novidades } from './Novidades'
 import { useNovidades } from '../lib/useNovidades'
-import { ArrowSquareOut, Bell, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, Bell, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Key, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
@@ -43,6 +46,7 @@ const itens = [
   { para: '/painel/avisos', nome: 'Avisos', Icone: Megaphone },
   { para: '/painel/financas', nome: 'Finanças', Icone: ChartPieSlice },
   { para: '/painel/site', nome: 'Site', Icone: Browsers },
+  ...(emServidor ? [{ para: '/painel/acessos', nome: 'Acessos', Icone: Key }] : []),
 ]
 
 export default function Painel() {
@@ -92,10 +96,10 @@ export default function Painel() {
               <ArrowSquareOut size={16} />
             </Link>
             <div className="flex items-center gap-3 rounded-cartao bg-superficie-2 p-3">
-              <Avatar nome="Cláudia Moura" />
+              <Avatar nome={usuario?.nome ?? 'Cláudia Moura'} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">Cláudia Moura</p>
-                <p className="truncate text-xs text-suave">Secretaria</p>
+                <p className="truncate text-sm font-semibold">{usuario?.nome ?? 'Cláudia Moura'}</p>
+                <p className="truncate text-xs text-suave">{usuario?.papel === 'pastor' ? 'Pastor' : 'Secretaria'}</p>
               </div>
             </div>
           </div>
@@ -149,6 +153,7 @@ export default function Painel() {
             <Route path="site/banners/:id" element={<BannerForm />} />
             <Route path="site/ministerios/:id" element={<MinisterioForm />} />
             <Route path="financas" element={<Financas />} />
+            {emServidor && <Route path="acessos" element={<Acessos />} />}
             <Route path="*" element={<Navigate to="/painel" replace />} />
           </Routes>
           <footer className="mt-16 border-t border-linha pt-4">
