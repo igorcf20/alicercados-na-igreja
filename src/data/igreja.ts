@@ -10,6 +10,7 @@ export const igreja = {
   nome: 'Igreja Alicerçados',
   nomeCurto: 'Alicerçados',
   lema: 'Uma casa firmada na Palavra',
+  apresentacao: 'Uma igreja de bairro, de portas abertas. Venha como está, traga a família e fique para o café.',
   endereco: 'Rua das Acácias, 120',
   bairro: 'Jardim Primavera',
   email: 'contato@alicercados.exemplo',

@@ -168,7 +168,7 @@ export function CelulasPublicas() {
     <section id="celulas" aria-labelledby="titulo-celulas" className="py-24 md:py-32">
       <div className="mx-auto w-full max-w-[1400px] px-6 md:px-10">
         <div data-revela className="max-w-3xl">
-          <h2 id="titulo-celulas" className="text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-celulas" className="text-4xl leading-none font-semibold md:text-6xl">
             Uma célula perto de casa
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-suave">Grupos pequenos que se reúnem nas casas durante a semana. Veja qual fica mais perto de você e peça para conhecer.</p>

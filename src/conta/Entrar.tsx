@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { Campo } from '../componentes/ui'
-import { igreja } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { usuario } from '../lib/armazem'
 import { chamar } from '../lib/servidor'
 
@@ -10,6 +10,7 @@ const destinoPadrao = () => (usuario?.papel === 'membro' ? '/membro' : '/painel'
 
 /** Entrada, troca de senha e saída. Recarrega a página ao mudar de conta, para nada de outra pessoa ficar na tela. */
 export default function Entrar() {
+  const igreja = useIgreja()
   const { state } = useLocation()
   const voltarPara = (state as { de?: string } | null)?.de
   const [erro, setErro] = useState('')

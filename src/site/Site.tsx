@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
 import { Marca } from '../componentes/Marca'
-import { igreja } from '../data/igreja'
+import { linhasDoLema, useIgreja } from '../lib/cadastroIgreja'
 import { gsap, MEDIA, ScrollTrigger, useGSAP } from '../lib/animar'
 import { CelulasPublicas } from './CelulasPublicas'
+import { marcarSecao, movimentoDoSite, passeioDosMinisterios } from './movimento'
 import { Agenda, AoVivo, Contas, Destaques, Horarios, Ministerios, Rodape, VersiculoDoDia, Visite } from './secoes'
 
 const menu = [
@@ -20,6 +21,8 @@ const menu = [
 import { Ofertar } from './Ofertar'
 
 export default function Site() {
+  const igreja = useIgreja()
+  const linhas = linhasDoLema(igreja.lema || 'Bem-vindo')
   const raiz = useRef<HTMLDivElement>(null)
   const lenis = useRef<Lenis | null>(null)
   const [menuAberto, setMenuAberto] = useState(false)
@@ -102,27 +105,17 @@ export default function Site() {
           stagger: 0.08,
           scrollTrigger: { trigger: '[data-barras]', start: 'top 80%', once: true },
         })
+
+        return movimentoDoSite()
       })
 
       // Ministérios: no computador a rolagem vertical vira um passeio horizontal pelas fotos.
-      mm.add(MEDIA.desktop, () => {
-        const trilho = document.querySelector<HTMLElement>('[data-trilho]')
-        const palco = document.querySelector<HTMLElement>('[data-palco]')
-        if (!trilho || !palco) return
-        const distancia = () => Math.max(0, trilho.scrollWidth - palco.clientWidth)
-        gsap.to(trilho, {
-          x: () => -distancia(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: palco,
-            start: 'top top',
-            end: () => `+=${distancia()}`,
-            pin: true,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
-        })
-      })
+      mm.add(MEDIA.desktop, passeioDosMinisterios)
+
+      marcarSecao(menu.map((m) => m.id))
+      // a seção fixada muda a altura da página: ordena e mede de novo
+      ScrollTrigger.sort()
+      ScrollTrigger.refresh()
 
       return () => mm.revert()
     },
@@ -142,6 +135,7 @@ export default function Site() {
   return (
     <div ref={raiz} className="overflow-x-clip bg-fundo">
       <header className="sticky top-0 z-40 bg-fundo">
+        <span data-leitura aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primaria" />
         <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
           <a href="#topo" onClick={irPara('topo')} aria-label={`${igreja.nome}, início`}>
             <Marca nome={igreja.nome} className="font-display text-2xl whitespace-nowrap" />
@@ -152,12 +146,13 @@ export default function Site() {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={irPara(item.id)}
-                className="py-2 text-base font-medium whitespace-nowrap underline-offset-8 hover:underline"
+                data-menu={item.id}
+                className="elo py-2 text-base font-medium whitespace-nowrap"
               >
                 {item.nome}
               </a>
             ))}
-            <Link to="/membro" className="py-2 text-base font-medium whitespace-nowrap underline-offset-8 hover:underline max-xl:hidden">
+            <Link to="/membro" className="elo py-2 text-base font-medium whitespace-nowrap max-xl:hidden">
               Área do membro
             </Link>
           </nav>
@@ -178,12 +173,13 @@ export default function Site() {
         </div>
         {menuAberto && (
           <nav aria-label="Seções" className="grid gap-1 border-t border-linha bg-fundo px-4 py-3 entra lg:hidden">
-            {menu.map((item) => (
+            {menu.map((item, i) => (
               <a
                 key={item.id}
+                style={{ animationDelay: `${i * 40}ms` }}
                 href={`#${item.id}`}
                 onClick={irPara(item.id)}
-                className="flex min-h-12 items-center rounded-campo px-2 text-lg font-medium hover:bg-superficie-2"
+                className="entra flex min-h-12 items-center rounded-campo px-2 text-lg font-medium hover:bg-superficie-2"
               >
                 {item.nome}
               </a>
@@ -203,24 +199,23 @@ export default function Site() {
         <section id="topo" data-hero className="mx-auto grid w-full max-w-[1400px] gap-8 px-6 pt-4 pb-6 md:px-10 lg:h-[calc(100dvh-5rem-8rem)] lg:min-h-[34rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
           <div className="flex flex-col justify-center">
             <h1 className="text-[clamp(3rem,6vw,5.75rem)] leading-[0.98]">
-              <span className="block overflow-hidden pb-[0.06em]">
-                <span data-hero-linha className="block">
-                  Uma casa
+              {linhas.map((linha, i) => (
+                <span key={linha} className={`block overflow-hidden ${i === linhas.length - 1 ? '-mb-[0.14em] pb-[0.2em]' : 'pb-[0.06em]'}`}>
+                  <span data-hero-linha className="block">
+                    {i === linhas.length - 1 ? (
+                      <>
+                        {linha.split(' ').slice(0, -1).join(' ')}{linha.includes(' ') && ' '}
+                        <em>{linha.split(' ').at(-1)}.</em>
+                      </>
+                    ) : (
+                      linha
+                    )}
+                  </span>
                 </span>
-              </span>
-              <span className="block overflow-hidden pb-[0.06em]">
-                <span data-hero-linha className="block">
-                  firmada
-                </span>
-              </span>
-              <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em]">
-                <span data-hero-linha className="block">
-                  na <em>Palavra.</em>
-                </span>
-              </span>
+              ))}
             </h1>
             <p data-hero-apoio className="mt-7 max-w-md text-lg leading-relaxed text-suave md:text-xl">
-              Uma igreja de bairro, de portas abertas. Venha como está, traga a família e fique para o café.
+              {igreja.apresentacao}
             </p>
             <div data-hero-apoio className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
               <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio h-13 px-7">

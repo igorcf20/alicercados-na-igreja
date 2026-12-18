@@ -4,15 +4,16 @@ import { AvisoDeServico } from '../componentes/AvisoDeServico'
 import { QuadroDaEscala } from '../componentes/QuadroDaEscala'
 import { useToque } from '../componentes/Toque'
 import { Etiqueta } from '../componentes/ui'
-import { EU, igreja } from '../data/igreja'
+import { EU } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useEquipes, useEscalas } from '../lib/dados'
 import { formatar, relativo } from '../lib/datas'
 import { jaPassou, resumoDaEscala } from '../lib/escalas'
-import { proximaData } from '../lib/visita'
+import { proximaData, type Culto } from '../lib/visita'
 
 /** os próximos cultos da agenda da igreja, em ordem, cobrindo as próximas duas semanas */
-function proximosCultos(agora = new Date()) {
-  const lista = igreja.cultos.flatMap((c) => {
+function proximosCultos(horarios: Culto[], agora = new Date()) {
+  const lista = horarios.flatMap((c) => {
     const primeira = proximaData(c, agora)
     return [0, 7].map((dias) => ({ culto: c.nome, inicio: new Date(primeira.getTime() + dias * 864e5) }))
   })
@@ -21,6 +22,7 @@ function proximosCultos(agora = new Date()) {
 
 /** Portal: o líder da equipe monta a escala da sua equipe, culto a culto. */
 export function MinhaEquipe() {
+  const igreja = useIgreja()
   const { lideradasPor } = useEquipes()
   const { escalas, salvar } = useEscalas()
   const navegar = useNavigate()
@@ -28,7 +30,7 @@ export function MinhaEquipe() {
   const minhas = lideradasPor(EU)
   if (minhas.length === 0) return <Navigate to="/membro" replace />
 
-  const cultos = proximosCultos()
+  const cultos = proximosCultos(igreja.cultos)
 
   return (
     <div className="grid gap-10">

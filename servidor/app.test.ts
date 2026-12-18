@@ -116,6 +116,12 @@ describe('leitura', () => {
 })
 
 describe('gravação', () => {
+  it('dados da igreja: todos leem, só a equipe grava', async () => {
+    expect((await gravar('igreja', { nome: 'Trocada' }, ana)).status).toBe(403)
+    expect((await gravar('igreja', { nome: 'Trocada' })).status).toBe(401)
+    expect((await gravar('igreja', { nome: 'Igreja da Serra' }, secretaria)).status).toBe(200)
+    expect((await pedir('/api/inicio')).json.dados.igreja.valor.nome).toBe('Igreja da Serra')
+  })
   it('sem conta ou como membro não mexe no cadastro', async () => {
     expect((await gravar('membros', [], undefined)).status).toBe(401)
     expect((await gravar('membros', [], ana)).status).toBe(403)

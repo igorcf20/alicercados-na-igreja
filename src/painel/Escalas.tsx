@@ -4,7 +4,8 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { QuadroDaEscala } from '../componentes/QuadroDaEscala'
 import { useToque } from '../componentes/Toque'
 import { Avatar, Campo, Dialogo, Etiqueta, Segmentado } from '../componentes/ui'
-import { igreja, type Escala, type Resposta } from '../data/igreja'
+import type { Escala, Resposta } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useEquipes, useEscalas, useMembros } from '../lib/dados'
 import { chaveDoDia, formatar, relativo } from '../lib/datas'
 import { agruparPorCulto, jaPassou, repetidosNa, resumoDaEscala, rotulosDeResposta } from '../lib/escalas'
@@ -343,6 +344,7 @@ type Linha = { funcao: string; membro: string }
 type Ficha = { equipe: string; culto: string; data: string; hora: string; funcoes: Linha[] }
 
 export function EscalaForm() {
+  const igreja = useIgreja()
   const { id: idDaEscala } = useParams()
   const [busca] = useSearchParams()
   const { escalas, porId, salvar } = useEscalas()

@@ -1,12 +1,14 @@
-import { EU, igreja } from '../data/igreja'
+import { EU } from '../data/igreja'
 import { montarAgenda, type Compromisso } from './agenda'
 import { useArmazem } from './armazem'
+import { useIgreja } from './cadastroIgreja'
 import { gruposDe, podeVer, useEquipes, useEscalas, useEventos, useGrupos, useMembros } from './dados'
 import { somarDias } from './datas'
 import { proximoEncontro } from './grupos'
 
 /** A agenda de quem está no portal, os compromissos anotados e a preferência de lembrete. */
 export function useAgenda() {
+  const igreja = useIgreja()
   const eu = useMembros().porId(EU)
   const { escalas } = useEscalas()
   const { equipes } = useEquipes()

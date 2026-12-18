@@ -339,3 +339,79 @@ h1,
 h2 {
   letter-spacing: -0.015em;
 }
+
+/* Menu do site: o traço cresce da esquerda e fica na seção em que a pessoa está. */
+.elo {
+  position: relative;
+}
+.elo::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.15rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms var(--ease-saida);
+}
+.elo[aria-current]::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .elo:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Telão: o slide antigo se desfaz para cima, as linhas do novo sobem uma a uma. */
+.quadro-sai {
+  animation: quadro-sai 360ms var(--ease-saida) forwards;
+}
+.quadro-linha {
+  animation: quadro-linha 700ms var(--ease-saida) both;
+}
+.quadro-sobe {
+  animation: quadro-sobe 500ms var(--ease-saida) both;
+}
+@keyframes quadro-sai {
+  to {
+    opacity: 0;
+    transform: translateY(-2.5cqw);
+  }
+}
+@keyframes quadro-linha {
+  from {
+    opacity: 0;
+    transform: translateY(3cqw);
+  }
+}
+@keyframes quadro-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Destaques: o próximo banner abre por cima, da direita para a esquerda. */
+.troca {
+  animation: troca 700ms var(--ease-saida) both;
+}
+@keyframes troca {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quadro-sai {
+    display: none;
+  }
+  .quadro-linha,
+  .quadro-sobe,
+  .troca {
+    animation: none;
+  }
+}

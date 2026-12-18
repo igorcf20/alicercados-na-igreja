@@ -27,7 +27,7 @@ export function Ofertar() {
     <section id="ofertar" className="bg-tom py-20 md:py-28" aria-labelledby="titulo-ofertar">
       <div className="mx-auto grid w-full max-w-[1400px] items-center gap-10 px-6 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:px-10 lg:gap-24">
         <div data-revela>
-          <h2 id="titulo-ofertar" className="text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-ofertar" className="text-4xl leading-none font-semibold md:text-6xl">
             Dízimos e ofertas
           </h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-suave">Aponte a câmera do banco para o código ou copie o Pix. Escolha um valor ou digite no aplicativo do banco.</p>

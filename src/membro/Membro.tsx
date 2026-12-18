@@ -4,7 +4,8 @@ import { LembreteDoDia } from '../componentes/LembreteDoDia'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
 import { Avatar } from '../componentes/ui'
-import { EU, igreja } from '../data/igreja'
+import { EU } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useAvisos, useMembros } from '../lib/dados'
 import { AniversariosDoPortal } from './Aniversarios'
 import { Avisos } from './Avisos'
@@ -29,6 +30,7 @@ const abas = [
 ]
 
 export default function Membro() {
+  const igreja = useIgreja()
   const { pathname } = useLocation()
   const { naoLidos } = useAvisos()
   const eu = useMembros().porId(EU)

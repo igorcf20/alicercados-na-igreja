@@ -306,7 +306,8 @@ As regras ficam em `servidor/regras.ts` e o que não está liberado ali é negad
 
 | O que mudar | Onde |
 | --- | --- |
-| Nome, endereço, horários, eventos, ministérios e pessoas | `src/data/igreja.ts` |
+| Nome, frase de abertura, endereço e horários dos cultos | **Painel > Igreja**, sem mexer no código |
+| Eventos, ministérios e pessoas | pelo próprio painel; os dados de exemplo estão em `src/data/igreja.ts` |
 | Cores, raios e tipografia | variáveis no começo de `src/index.css` |
 | Fotos | `public/fotos/` |
 | Marca | `src/componentes/Marca.tsx` e `public/favicon.svg` |

@@ -4,12 +4,12 @@ import { usuario } from '../lib/armazem'
 import { emServidor } from '../lib/servidor'
 import { Novidades } from './Novidades'
 import { useNovidades } from '../lib/useNovidades'
-import { ArrowSquareOut, Bell, Baby, Browsers, CalendarDots, ChartPieSlice, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Key, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, Bell, Baby, Browsers, CalendarDots, ChartPieSlice, Church, ClipboardText, HandsPraying, HandWaving, House, HouseLine, Key, Megaphone, UserList, UsersThree } from '@phosphor-icons/react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque } from '../componentes/Toque'
 import { Avatar } from '../componentes/ui'
-import { igreja } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { Agenda } from './Agenda'
 import { AvisoDetalhe, AvisoForm, AvisosPainel } from './Avisos'
 import { CadastroDeCriancas, CriancaDetalhe, CriancaForm, Criancas } from './Criancas'
@@ -17,6 +17,7 @@ import { VisitanteDetalhe, VisitanteForm, Visitantes } from './Visitantes'
 import { EquipeDetalhe, EquipeForm, Equipes } from './Equipes'
 import { EscalaDetalhe, EscalaForm, Escalas } from './Escalas'
 import { Financas } from './Financas'
+import { IgrejaForm } from './IgrejaForm'
 import { FormularioForm } from './FormularioForm'
 import { FormularioDetalhe, Formularios } from './Formularios'
 import { GrupoDetalhe, GrupoForm, Grupos } from './Grupos'
@@ -46,12 +47,14 @@ const itens = [
   { para: '/painel/avisos', nome: 'Avisos', Icone: Megaphone },
   { para: '/painel/financas', nome: 'Finanças', Icone: ChartPieSlice },
   { para: '/painel/site', nome: 'Site', Icone: Browsers },
+  { para: '/painel/igreja', nome: 'Igreja', Icone: Church },
   ...(emServidor ? [{ para: '/painel/acessos', nome: 'Acessos', Icone: Key }] : []),
 ]
 
 export default function Painel() {
   const { pathname } = useLocation()
   const { novas } = useNovidades()
+  const igreja = useIgreja()
   return (
     <ProvedorDeToque>
       <div className="min-h-dvh bg-fundo lg:grid lg:grid-cols-[256px_1fr]">
@@ -109,6 +112,7 @@ export default function Painel() {
           <Routes>
             <Route index element={<Visao />} />
             <Route path="novidades" element={<Novidades />} />
+            <Route path="igreja" element={<IgrejaForm />} />
             <Route path="agenda" element={<Agenda />} />
             <Route path="agenda/novo" element={<EventoForm />} />
             <Route path="agenda/:id" element={<EventoDetalhe />} />

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, CalendarPlus, Check, Minus, NavigationArrow, Plus, ShareNetwork, UserCircle, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
-import { igreja } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useMembros, useVisitasAvisadas } from '../lib/dados'
 import { chaveDoDia, formatar, relativo } from '../lib/datas'
 import { baixarArquivo } from '../lib/formularios'
@@ -15,7 +15,6 @@ import { arquivoDeAgenda, linkDoMapaDe, linkDoWhatsApp, proximaData, rotuloDoCul
 
 const PARTES = ['Culto', 'Quem vem', 'Contato'] as const
 const IDADES = Array.from({ length: 12 }, (_, i) => i)
-const endereco = `${igreja.endereco}, ${igreja.bairro}`
 
 function Contador({ rotulo, valor, min, max, aoMudar }: { rotulo: string; valor: number; min: number; max: number; aoMudar: (n: number) => void }) {
   return (
@@ -37,6 +36,8 @@ function Contador({ rotulo, valor, min, max, aoMudar }: { rotulo: string; valor:
 }
 
 function Roteiro({ visita, inicio, aoRecomecar }: { visita: Visita; inicio: Date; aoRecomecar: () => void }) {
+  const igreja = useIgreja()
+  const endereco = `${igreja.endereco}, ${igreja.bairro}`
   const primeiro = visita.nome.split(' ')[0]
   const [quando, culto = visita.culto] = visita.culto.split(' · ')
   const hora = quando.split(', ')[1] ?? formatar.hora(inicio)
@@ -113,6 +114,7 @@ function Roteiro({ visita, inicio, aoRecomecar }: { visita: Visita; inicio: Date
 const IDIOMAS = ['Espanhol', 'Inglês', 'Libras', 'Francês', 'Crioulo haitiano', 'Árabe', 'Italiano', 'Alemão', 'Japonês', 'Coreano', 'Chinês']
 
 export function PlanejarVisita() {
+  const igreja = useIgreja()
   const { avisar } = useVisitasAvisadas()
   const { porId } = useMembros()
   const id = useId()
@@ -151,8 +153,8 @@ export function PlanejarVisita() {
   const enviar = () => {
     if (nome.trim().length < 2) return setErro('Escreva o seu nome para a recepção saber quem esperar.')
     if (!falaPortugues && idioma.trim().length < 2) return setErro('Conte qual idioma você fala, para a recepção se preparar.')
-    const c = igreja.cultos[culto]
-    const inicio = datas[culto]
+    const c = igreja.cultos[culto] ?? igreja.cultos[0]
+    const inicio = datas[culto] ?? datas[0]
     const visita = avisar({
       nome: nome.trim(),
       culto: rotuloDoCulto(c),
@@ -200,7 +202,7 @@ export function PlanejarVisita() {
           <fieldset key="culto" className="grid gap-2 entra">
             <legend className="mb-3 text-lg font-semibold">Em qual culto você quer vir?</legend>
             {igreja.cultos.map((c, i) => (
-              <label key={c.nome} className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-campo border px-4 py-3 transition-colors duration-150 ${culto === i ? 'border-primaria bg-tom' : 'border-linha hover:bg-superficie-2'}`}>
+              <label key={i} className={`flex min-h-16 cursor-pointer items-center gap-4 rounded-campo border px-4 py-3 transition-colors duration-150 ${culto === i ? 'border-primaria bg-tom' : 'border-linha hover:bg-superficie-2'}`}>
                 <input type="radio" name="culto" checked={culto === i} onChange={() => setCulto(i)} className="size-5 accent-primaria" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{c.nome}</span>

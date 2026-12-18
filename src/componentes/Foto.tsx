@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useImagem } from '../lib/imagens'
 
 type Props = {
@@ -33,6 +33,15 @@ export function Foto({ chave, alt, proporcao, className = '', classeImagem = '',
         }}
         className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${pronta ? 'opacity-100' : 'opacity-0'} ${classeImagem}`}
       />}
+    </div>
+  )
+}
+
+/** Moldura que o movimento do site abre como cortina quando a foto chega à tela. */
+export function Cortina({ className = '', children }: { className?: string; children: ReactNode }) {
+  return (
+    <div data-cortina className={`overflow-hidden ${className}`}>
+      <div>{children}</div>
     </div>
   )
 }

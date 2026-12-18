@@ -16,9 +16,9 @@ export default function Telao() {
     <main className="grid h-dvh place-items-center bg-noite">
       <h1 className="sr-only">Telão do culto</h1>
       <div className="@container relative aspect-video w-[min(100vw,177.78dvh)]">
-        <Quadro sinal={sinal} className="absolute inset-0" />
+        <Quadro sinal={sinal} animar className="size-full" />
         {chamados.length > 0 && (
-          <p role="status" className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-[1.4cqw] bg-acento-claro px-[3cqw] py-[1.2cqw] text-[1.9cqw] font-semibold text-noite">
+          <p role="status" className="quadro-sobe absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-[1.4cqw] bg-acento-claro px-[3cqw] py-[1.2cqw] text-[1.9cqw] font-semibold text-noite">
             Ministério infantil chama:
             {chamados.map((e) => (
               <span key={e.crianca} className="num">

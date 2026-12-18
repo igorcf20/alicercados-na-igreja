@@ -42,7 +42,7 @@ export function Banners({ banners, compacto }: { banners: Banner[]; compacto?: b
   const seta = 'grid size-11 place-items-center rounded-campo bg-superficie text-tinta transition-colors hover:bg-acento-claro hover:text-noite'
   return (
     <section aria-roledescription="carrossel" aria-label="Destaques" className="relative">
-      <div key={atual.id} className="entra" aria-live="polite">
+      <div key={atual.id} className="troca" aria-live="polite">
         <FaixaDeBanner banner={atual} compacto={compacto} />
       </div>
       {banners.length > 1 && (

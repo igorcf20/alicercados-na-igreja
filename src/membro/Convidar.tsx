@@ -3,7 +3,8 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useToque } from '../componentes/Toque'
-import { EU, igreja } from '../data/igreja'
+import { EU } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useMembros, useVisitantes, useVisitasAvisadas } from '../lib/dados'
 import { formatar, relativo } from '../lib/datas'
 import { linkDeConvite, linkDoWhatsApp, proximaData } from '../lib/visita'
@@ -14,6 +15,7 @@ import { linkDeConvite, linkDoWhatsApp, proximaData } from '../lib/visita'
 */
 
 export function Convidar() {
+  const igreja = useIgreja()
   const eu = useMembros().porId(EU)
   const { visitas } = useVisitasAvisadas()
   const { visitantes } = useVisitantes()

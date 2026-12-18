@@ -20,6 +20,7 @@ export const gestao = (u: Quem) => u?.papel === 'pastor' || u?.papel === 'secret
 
 /** chaves compartilhadas pela igreja e o valor de quando ainda não há nada */
 export const VAZIO: Record<string, unknown> = {
+  igreja: {},
   membros: [],
   'pedidos-celula': [],
   'escalas-por-equipe': [],
@@ -101,6 +102,7 @@ export function ver(chave: string, u: Quem, ler: Ler): unknown {
   switch (chave) {
     case 'banners':
       return lista(v).filter((b) => b.ativo)
+    case 'igreja':
     case 'ministerios':
     case 'contas-publicas':
     case 'oferta-pix':

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowSquareOut, BookOpenText, CaretDown, CaretUp, MagnifyingGlass, MoonStars, MusicNotes, X } from '@phosphor-icons/react'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { Marca } from '../componentes/Marca'
 import { ProvedorDeToque, useToque } from '../componentes/Toque'
@@ -94,6 +95,11 @@ function Mesa() {
   )
 
   const indiceAtual = noAr && noAr.item === aberto ? noAr.indice : -1
+  const lista = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const suave = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    lista.current?.children[indiceAtual]?.scrollIntoView({ block: 'nearest', behavior: suave ? 'smooth' : 'auto' })
+  }, [indiceAtual])
   const passo = useCallback((d: number) => mostrar(Math.max(0, Math.min((slides?.length ?? 1) - 1, indiceAtual + d))), [mostrar, slides, indiceAtual])
   const alternarEscuro = useCallback(() => enviar({ ...local, escuro: !local.escuro }), [enviar, local])
 
@@ -135,7 +141,9 @@ function Mesa() {
     const copia = [...roteiro]
     const [x] = copia.splice(indice, 1)
     copia.splice(indice + d, 0, x)
-    setRoteiro(copia)
+    const aplicar = () => flushSync(() => setRoteiro(copia))
+    if (document.startViewTransition && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) document.startViewTransition(aplicar)
+    else aplicar()
   }
 
   const foraDoRoteiro = musicas.filter((m) => !roteiro.some((i) => i.tipo === 'musica' && i.musica === m.id))
@@ -163,11 +171,11 @@ function Mesa() {
               const Icone = i.tipo === 'musica' ? MusicNotes : BookOpenText
               const ativo = i.id === aberto
               return (
-                <li key={i.id} className={`group flex items-center rounded-campo ${ativo ? 'bg-tom' : 'hover:bg-superficie-2'}`}>
+                <li key={i.id} style={{ viewTransitionName: `roteiro-${i.id.replace(/[^a-z0-9-]/gi, '')}` }} className={`group flex items-center rounded-campo transition-colors duration-200 ${ativo ? 'bg-tom' : 'hover:bg-superficie-2'}`}>
                   <button type="button" onClick={() => setAberto(i.id)} aria-current={ativo ? 'true' : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 text-left">
                     <Icone size={20} className={ativo ? 'text-primaria' : 'text-suave'} />
                     <span className={`truncate ${ativo ? 'font-semibold' : ''}`}>{nomeDoItem(i)}</span>
-                    {noAr?.item === i.id && !local.escuro && <span className="ml-auto size-2 shrink-0 rounded-full bg-erro" aria-label="No telão agora" />}
+                    {noAr?.item === i.id && !local.escuro && <span className="ml-auto size-2 shrink-0 rounded-full bg-erro [animation:pulso-vivo_1.6s_ease-in-out_infinite]" aria-label="No telão agora" />}
                   </button>
                   <div className="flex pr-1 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     <button type="button" disabled={n === 0} onClick={() => mover(n, -1)} aria-label={`Subir ${nomeDoItem(i)}`} className="grid size-8 place-items-center rounded-campo text-suave hover:text-tinta disabled:opacity-30">
@@ -233,7 +241,10 @@ function Mesa() {
               <h2 className="text-sm font-semibold text-suave">No telão</h2>
               <span className={`etiqueta ${local.escuro || !local.slide ? '' : 'bg-erro-fundo text-erro'}`}>{local.escuro ? 'Tela escura' : local.slide ? 'Ao vivo' : 'Nada no ar'}</span>
             </div>
-            <Quadro sinal={local} className="mt-3 aspect-video rounded-cartao shadow-flutuante" />
+            <Quadro sinal={local} animar className="mt-3 aspect-video rounded-cartao shadow-flutuante" />
+            <div className="mt-3 h-1 overflow-hidden bg-linha" role="progressbar" aria-label="Posição no item" aria-valuemin={0} aria-valuemax={slides?.length ?? 0} aria-valuenow={indiceAtual + 1}>
+              <div className="h-full origin-left bg-primaria transition-transform duration-300 ease-saida" style={{ transform: `scaleX(${slides?.length ? (indiceAtual + 1) / slides.length : 0})` }} />
+            </div>
             <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
               <button type="button" onClick={() => passo(-1)} disabled={indiceAtual <= 0} className="botao botao-contorno disabled:opacity-40">
                 <ArrowLeft size={18} weight="bold" /> Anterior
@@ -245,6 +256,16 @@ function Mesa() {
                 <MoonStars size={18} />
               </button>
             </div>
+            {slides?.[indiceAtual + 1] && (
+              <div className="mt-5 grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 max-lg:hidden">
+                <Quadro key={indiceAtual} sinal={{ slide: slides[indiceAtual + 1].slide, escuro: false }} className="entra aspect-video rounded-campo" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-suave">A seguir</p>
+                  <p className="truncate font-medium">{slides[indiceAtual + 1].rotulo}</p>
+                  <p className="num text-sm text-suave">{indiceAtual + 2} de {slides.length}</p>
+                </div>
+              </div>
+            )}
             <p className="mt-4 hidden text-sm leading-relaxed text-suave lg:block">
               Atalhos: <kbd className="font-sans font-semibold text-tinta">seta direita</kbd> ou <kbd className="font-sans font-semibold text-tinta">espaço</kbd> avança,{' '}
               <kbd className="font-sans font-semibold text-tinta">seta esquerda</kbd> volta, <kbd className="font-sans font-semibold text-tinta">B</kbd> escurece.
@@ -265,16 +286,16 @@ function Mesa() {
               ))}
             </div>
           )}
-          <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ol ref={lista} key={aberto} className="mt-4 grid gap-3 sm:grid-cols-2">
             {slides?.map((s, i) => {
               const ativo = i === indiceAtual
               return (
-                <li key={i}>
+                <li key={i} className="entra scroll-m-6" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}>
                   <button
                     type="button"
                     onClick={() => mostrar(i)}
                     aria-pressed={ativo}
-                    className={`block w-full rounded-cartao text-left outline-offset-4 transition-shadow duration-150 ${ativo ? 'ring-3 ring-erro' : 'ring-1 ring-linha hover:ring-primaria'}`}
+                    className={`block w-full rounded-cartao text-left outline-offset-4 transition-[box-shadow,transform] duration-200 ease-saida active:scale-[0.98] ${ativo ? 'ring-3 ring-erro' : 'ring-1 ring-linha hover:ring-primaria'}`}
                   >
                     <Quadro sinal={{ slide: s.slide, escuro: false }} className="pointer-events-none aspect-video rounded-cartao" />
                   </button>

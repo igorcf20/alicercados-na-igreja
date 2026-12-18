@@ -1,13 +1,13 @@
 import { ArrowRight, ArrowUpRight, BellRinging, BellSimple, MapPin, Play } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Foto } from '../componentes/Foto'
+import { Cortina, Foto } from '../componentes/Foto'
 import { Marca } from '../componentes/Marca'
 import { Banners } from '../componentes/banner'
-import { igreja } from '../data/igreja'
 import { ehPublico, useBanners, useEventos, useFormularios, useMinisterios } from '../lib/dados'
 import { situacaoDe } from '../lib/formularios'
 import { useArmazem } from '../lib/armazem'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { formatar, relativo } from '../lib/datas'
 import { reais, reaisCurto } from '../lib/dinheiro'
 import { contagem, estadoDaTransmissao, mesFechado, referenciaDoDia, useAgora, usePassagem } from '../lib/igreja'
@@ -18,11 +18,13 @@ import { playerDoYoutube } from '../lib/video'
 const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
 export function Horarios() {
+  const igreja = useIgreja()
   return (
     <section aria-label="Horários dos cultos" className={container}>
-      <ul className="grid grid-cols-2 gap-y-6 border-t border-linha py-7 lg:grid-cols-4">
+      <span data-fio aria-hidden className="block h-px origin-left bg-linha" />
+      <ul className="grid grid-cols-2 gap-y-6 py-7 lg:grid-cols-4">
         {igreja.cultos.map((culto) => (
-          <li key={culto.nome} data-revela className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <li key={`${culto.nome}-${culto.dia}-${culto.hora}`} data-revela className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="num font-display text-4xl leading-none md:text-5xl">{culto.hora}</p>
             <p className="text-sm leading-snug text-suave">
               {culto.dia}
@@ -109,7 +111,9 @@ export function AoVivo() {
               className="aspect-[16/10] w-full rounded-cartao bg-noite"
             />
           ) : (
-            <Foto chave="pregacao" proporcao="16/10" className="rounded-cartao" />
+            <Cortina className="rounded-cartao">
+              <Foto chave="pregacao" proporcao="16/10" />
+            </Cortina>
           )}
           {podeTocar && !tocando && (
             <button
@@ -136,7 +140,7 @@ export function AoVivo() {
               Ao vivo agora
             </p>
           )}
-          <h2 id="titulo-ao-vivo" className="text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-ao-vivo" className="text-4xl leading-none font-semibold md:text-6xl">
             {estado.aoVivo ? 'O culto está no ar' : 'Assista de onde estiver'}
           </h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-suave">
@@ -191,14 +195,16 @@ export function Agenda() {
   return (
     <section id="agenda" className="pb-24 md:pb-36" aria-labelledby="titulo-agenda">
       <div className={container}>
-        <h2 id="titulo-agenda" data-revela className="text-4xl leading-none font-semibold md:text-6xl">
+        <h2 data-titulo id="titulo-agenda" className="text-4xl leading-none font-semibold md:text-6xl">
           Esta semana na igreja
         </h2>
 
         <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <article data-revela>
             <Link to={`/igreja/eventos/${destaque.id}`} className="group block">
-            <Foto chave={destaque.foto} proporcao="4/3" className="rounded-cartao" classeImagem="transition-transform duration-700 ease-saida [@media(hover:hover)]:group-hover:scale-[1.03]" />
+            <Cortina className="rounded-cartao">
+              <Foto chave={destaque.foto} proporcao="4/3" classeImagem="transition-transform duration-700 ease-saida [@media(hover:hover)]:group-hover:scale-[1.03]" />
+            </Cortina>
             <p className="num mt-5 text-sm text-suave">
               {formatar.dataLonga(destaque.inicio)}, {formatar.hora(destaque.inicio)} · {relativo(destaque.inicio)}
             </p>
@@ -255,7 +261,7 @@ export function Ministerios() {
     <section id="ministerios" aria-labelledby="titulo-ministerios" className="bg-tom">
       <div data-palco className="flex flex-col justify-center overflow-hidden py-20 lg:h-[100dvh] lg:py-0">
         <div className={`${container} mb-10 lg:mb-12`}>
-          <h2 id="titulo-ministerios" className="max-w-3xl text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-ministerios" className="max-w-3xl text-4xl leading-none font-semibold md:text-6xl">
             Tem lugar para você servir
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-suave">
@@ -269,7 +275,11 @@ export function Ministerios() {
           {ministerios.map((m) => (
             <article key={m.id} className="w-[72vw] shrink-0 snap-start sm:w-[42vw] lg:w-[min(22vw,340px)]">
               <Link to={`/igreja/ministerios/${m.id}`} className="group block">
-              <Foto chave={m.foto} proporcao="4/5" className="rounded-cartao" classeImagem="transition-transform duration-700 ease-saida [@media(hover:hover)]:group-hover:scale-[1.03]" />
+              <div className="overflow-hidden rounded-cartao">
+                <div data-deriva>
+                  <Foto chave={m.foto} proporcao="4/5" classeImagem="transition-transform duration-700 ease-saida [@media(hover:hover)]:group-hover:scale-[1.06]" />
+                </div>
+              </div>
               <h3 className="mt-4 text-2xl font-semibold group-hover:text-primaria">{m.nome}</h3>
               <p className="mt-1.5 leading-relaxed text-suave">{m.resumo}</p>
               <p className="mt-3 text-sm font-medium">
@@ -278,6 +288,11 @@ export function Ministerios() {
               </Link>
             </article>
           ))}
+        </div>
+        <div aria-hidden className={`${container} mt-10 max-lg:hidden`}>
+          <div className="h-0.5 bg-linha">
+            <div data-progresso className="h-full origin-left bg-primaria" />
+          </div>
         </div>
       </div>
     </section>
@@ -293,7 +308,7 @@ export function Contas() {
     <section id="contas" className="py-24 md:py-36" aria-labelledby="titulo-contas">
       <div className={`${container} grid gap-12 lg:grid-cols-2 lg:gap-24`}>
         <div data-revela>
-          <h2 id="titulo-contas" className="text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-contas" className="text-4xl leading-none font-semibold md:text-6xl">
             Cada real, à vista de todos
           </h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-suave">
@@ -302,11 +317,11 @@ export function Contas() {
           <dl className="num mt-10 flex flex-wrap gap-x-12 gap-y-6">
             <div>
               <dt className="text-sm text-suave">Entradas</dt>
-              <dd className="mt-1 text-3xl font-semibold md:text-4xl">{reais(mes.entradas)}</dd>
+              <dd data-conta={mes.entradas} className="mt-1 text-3xl font-semibold md:text-4xl">{reais(mes.entradas)}</dd>
             </div>
             <div>
               <dt className="text-sm text-suave">Saídas</dt>
-              <dd className="mt-1 text-3xl font-semibold md:text-4xl">{reais(mes.saidas)}</dd>
+              <dd data-conta={mes.saidas} className="mt-1 text-3xl font-semibold md:text-4xl">{reais(mes.saidas)}</dd>
             </div>
           </dl>
         </div>
@@ -334,12 +349,13 @@ export function Contas() {
 }
 
 export function Visite() {
+  const igreja = useIgreja()
   return (
     <section id="visite" className="pb-24 md:pb-36" aria-labelledby="titulo-visite">
       {/* o formulário leva a maior parte da tela; a foto e as dúvidas comuns acompanham ao lado */}
       <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16`}>
         <div data-revela>
-          <h2 id="titulo-visite" className="text-4xl leading-none font-semibold md:text-6xl">
+          <h2 data-titulo id="titulo-visite" className="text-4xl leading-none font-semibold md:text-6xl">
             Avise que vem
           </h2>
           <p className="mt-4 flex items-start gap-2 text-lg text-suave">
@@ -351,7 +367,9 @@ export function Visite() {
         </div>
 
         <aside data-revela className="grid content-start gap-8 lg:sticky lg:top-24" aria-label="Dúvidas de quem vem pela primeira vez">
-          <Foto chave="criancas" proporcao="4/5" className="rounded-cartao max-lg:hidden" />
+          <Cortina className="rounded-cartao max-lg:hidden">
+            <Foto chave="criancas" proporcao="4/5" />
+          </Cortina>
           <dl className="grid gap-5 border-l-2 border-acento-claro pl-5">
             {[
               ['Como é o culto?', 'Cerca de 1h30: música, oração e uma mensagem da Bíblia.'],
@@ -371,6 +389,7 @@ export function Visite() {
 }
 
 export function Rodape() {
+  const igreja = useIgreja()
   const { formularios } = useFormularios()
   return (
     <footer className="bg-primaria-forte text-neve">
@@ -378,14 +397,14 @@ export function Rodape() {
         <div>
           <Marca nome={igreja.nome} className="text-xl" />
           <p className="mt-4 max-w-sm leading-relaxed text-neve/70">
-            {igreja.lema}. {igreja.endereco}, {igreja.bairro}.
+            {igreja.lema.replace(/\.$/, '')}. {igreja.endereco}, {igreja.bairro}.
           </p>
         </div>
         <div>
           <h2 className="text-sm font-semibold text-neve/60">Cultos</h2>
           <ul className="num mt-4 grid gap-2 text-base">
             {igreja.cultos.map((c) => (
-              <li key={c.nome}>
+              <li key={`${c.nome}-${c.dia}-${c.hora}`}>
                 {c.dia}, {c.hora}
               </li>
             ))}

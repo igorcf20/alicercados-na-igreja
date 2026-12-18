@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useToque } from '../componentes/Toque'
 import { Avatar, Campo } from '../componentes/ui'
 import { emServidor } from '../lib/servidor'
-import { EU, igreja } from '../data/igreja'
+import { EU } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { useEquipes, useMembros } from '../lib/dados'
 import { formatar, relativo } from '../lib/datas'
 import { baixarArquivo } from '../lib/formularios'
@@ -19,6 +20,7 @@ const LEMBRETES = [
 const CALENDARIO = 'text/calendar;charset=utf-8'
 
 export function Perfil() {
+  const igreja = useIgreja()
   const eu = useMembros().porId(EU)
   const { equipes } = useEquipes()
   const { itens, antes, setAntes, anotar, apagar, restaurar } = useAgenda()

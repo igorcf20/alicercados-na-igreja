@@ -6,7 +6,7 @@ import { PreencherFormulario, RespostaRecebida } from '../componentes/formulario
 import { Foto } from '../componentes/Foto'
 import { Galeria } from '../componentes/imagens'
 import { Marca } from '../componentes/Marca'
-import { igreja } from '../data/igreja'
+import { useIgreja } from '../lib/cadastroIgreja'
 import { ehPublico, useEventos, useFormularios, useMinisterios } from '../lib/dados'
 import { situacaoDe } from '../lib/formularios'
 import { formatar } from '../lib/datas'
@@ -16,6 +16,7 @@ const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
 /** Moldura das páginas internas do site: barra simples, conteúdo e o mesmo rodapé. */
 function PaginaDoSite({ voltar, rotuloVoltar, children }: { voltar: string; rotuloVoltar: string; children: ReactNode }) {
+  const igreja = useIgreja()
   return (
     <div className="bg-fundo">
       <header className="sticky top-0 z-40 border-b border-linha bg-fundo">
@@ -174,6 +175,7 @@ export function MinisterioPublico() {
 
 /** Formulário aberto ao público: pedido de visita, inscrição de visitante e outros. */
 export function FormularioPublico() {
+  const igreja = useIgreja()
   const { id } = useParams()
   const { porId, responder } = useFormularios()
   const [enviado, setEnviado] = useState(false)
