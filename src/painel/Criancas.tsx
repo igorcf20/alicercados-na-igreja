@@ -286,7 +286,7 @@ function LinhaDaSala({ entrada: e, aoSair }: { entrada: Entrada; aoSair: () => v
             {rotuloDeIdade(c.nascimento)} · entrou às {hora(e.entrada)}
           </p>
         </div>
-        <span className="num rounded-[6px] bg-superficie-2 px-2 py-1 text-sm font-semibold tracking-wide" aria-label={`Código ${e.codigo}`}>
+        <span className="num rounded-[4px] bg-superficie-2 px-2 py-1 text-sm font-semibold tracking-wide" aria-label={`Código ${e.codigo}`}>
           {e.codigo}
         </span>
       </div>

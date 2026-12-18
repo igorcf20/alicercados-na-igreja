@@ -19,20 +19,19 @@ const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
 
 export function Horarios() {
   return (
-    <section aria-label="Horários dos cultos" className="bg-primaria text-sobre-primaria">
-      <div className={`${container} grid grid-cols-2 lg:grid-cols-4`}>
-        {igreja.cultos.map((culto, i) => (
-          <div
-            key={culto.nome}
-            data-revela
-            className={`py-8 md:py-10 ${i % 2 === 1 ? 'pl-6 lg:pl-8' : 'lg:pl-8'} ${i === 0 ? 'lg:pl-0' : ''} ${i > 0 ? 'lg:border-l lg:border-sobre-primaria/20' : ''} ${i % 2 === 1 ? 'max-lg:border-l max-lg:border-sobre-primaria/20' : ''} ${i > 1 ? 'max-lg:border-t max-lg:border-sobre-primaria/20' : ''}`}
-          >
-            <p className="text-base font-medium opacity-80">{culto.dia}</p>
-            <p className="num mt-1 font-display text-5xl font-bold tracking-[-0.03em] md:text-6xl">{culto.hora}</p>
-            <p className="mt-2 text-base font-medium">{culto.nome}</p>
-          </div>
+    <section aria-label="Horários dos cultos" className={container}>
+      <ul className="grid grid-cols-2 gap-y-6 border-t border-linha py-7 lg:grid-cols-4">
+        {igreja.cultos.map((culto) => (
+          <li key={culto.nome} data-revela className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="num font-display text-4xl leading-none md:text-5xl">{culto.hora}</p>
+            <p className="text-sm leading-snug text-suave">
+              {culto.dia}
+              <br />
+              {culto.nome}
+            </p>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
@@ -341,7 +340,7 @@ export function Visite() {
       <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16`}>
         <div data-revela>
           <h2 id="titulo-visite" className="text-4xl leading-none font-semibold md:text-6xl">
-            Avise que <span className="traco">vem</span>
+            Avise que vem
           </h2>
           <p className="mt-4 flex items-start gap-2 text-lg text-suave">
             <MapPin size={22} className="mt-0.5 shrink-0 text-primaria" />

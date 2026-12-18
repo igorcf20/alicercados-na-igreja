@@ -30,7 +30,7 @@ export function Convidar() {
 
   useEffect(() => {
     let vivo = true
-    QRCode.toDataURL(link, { margin: 1, width: 480, color: { dark: '#0b2e36', light: '#ffffff' } }).then((url) => vivo && setQr(url))
+    QRCode.toDataURL(link, { margin: 1, width: 480, color: { dark: '#12301f', light: '#ffffff' } }).then((url) => vivo && setQr(url))
     return () => {
       vivo = false
     }

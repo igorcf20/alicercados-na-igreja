@@ -121,7 +121,7 @@ export function EquipeDetalhe() {
         </h2>
         <ul className="flex flex-wrap gap-2">
           {q.divisoes.map((d) => (
-            <li key={d} className="rounded-[6px] bg-tom px-3 py-1.5 text-sm font-medium text-primaria">
+            <li key={d} className="rounded-[4px] bg-tom px-3 py-1.5 text-sm font-medium text-primaria">
               {d}
             </li>
           ))}
@@ -301,9 +301,9 @@ export function EquipeForm() {
         {f.divisoes.length > 0 && (
           <ol className="flex flex-wrap gap-2">
             {f.divisoes.map((d) => (
-              <li key={d} className="flex items-center gap-1 rounded-[6px] bg-tom py-1 pr-1 pl-3 text-sm font-medium text-primaria">
+              <li key={d} className="flex items-center gap-1 rounded-[4px] bg-tom py-1 pr-1 pl-3 text-sm font-medium text-primaria">
                 {d}
-                <button type="button" aria-label={`Tirar a divisão ${d}`} onClick={() => rascunho.mudar({ divisoes: f.divisoes.filter((x) => x !== d) })} className="grid size-8 place-items-center rounded-[6px] hover:bg-superficie">
+                <button type="button" aria-label={`Tirar a divisão ${d}`} onClick={() => rascunho.mudar({ divisoes: f.divisoes.filter((x) => x !== d) })} className="grid size-8 place-items-center rounded-[4px] hover:bg-superficie">
                   <X size={14} weight="bold" />
                 </button>
               </li>

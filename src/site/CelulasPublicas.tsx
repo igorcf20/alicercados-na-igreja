@@ -169,7 +169,7 @@ export function CelulasPublicas() {
       <div className="mx-auto w-full max-w-[1400px] px-6 md:px-10">
         <div data-revela className="max-w-3xl">
           <h2 id="titulo-celulas" className="text-4xl leading-none font-semibold md:text-6xl">
-            Uma célula perto de <span className="traco">casa</span>
+            Uma célula perto de casa
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-suave">Grupos pequenos que se reúnem nas casas durante a semana. Veja qual fica mais perto de você e peça para conhecer.</p>
         </div>

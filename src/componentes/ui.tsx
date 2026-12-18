@@ -51,7 +51,7 @@ export function Segmentado<T extends string>({
           type="button"
           aria-pressed={valor === o.valor}
           onClick={() => aoMudar(o.valor)}
-          className={`min-h-9 rounded-[6px] px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${valor === o.valor ? 'bg-superficie text-tinta shadow-cartao' : 'text-suave hover:text-tinta'}`}
+          className={`min-h-9 rounded-[4px] px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${valor === o.valor ? 'bg-superficie text-tinta shadow-cartao' : 'text-suave hover:text-tinta'}`}
         >
           {o.rotulo}
         </button>

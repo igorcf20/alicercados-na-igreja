@@ -1,55 +1,54 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/hanken-grotesk';
-@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/newsreader/wght-italic.css';
 
 /*
   Sistema visual do Alicerçados na Igreja.
-  Regras fixas: espaços em múltiplos de 4/8; cantos discretos (cartões 14, botões e campos 10);
-  cor chapada, sem véus nem degradês; petróleo como cor da casa e amarelo sol como único destaque.
-  Títulos em Bricolage Grotesque, texto em Hanken Grotesk, serifa só na leitura da Bíblia.
+  Regras fixas: espaços em múltiplos de 4/8; cantos quase retos (4);
+  cor chapada, sem véus nem degradês; verde escuro como cor da casa, ar de revista.
+  Títulos e Bíblia em Newsreader (serifa), texto e interface em Hanken Grotesk.
   Todas as cores passam por variáveis para o tema escuro trocar num só lugar.
 */
 
 @custom-variant dark (&:where([data-tema='escuro'], [data-tema='escuro'] *));
 
 :root {
-  --fundo: #f5f6f2;
-  --superficie: #fefefc;
-  --superficie-2: #e9ebe5;
-  --tinta: #0e2a2f;
-  --suave: #4d6064;
-  --linha: #d6dad2;
-  --primaria: #0b5a66;
-  --primaria-forte: #083b44;
-  --sobre-primaria: #fefefc;
-  --tom: #d5e9e8;
-  --acento: #7a5600;
-  --acento-claro: #ffc531;
+  --fundo: #f4f6f3;
+  --superficie: #fcfdfb;
+  --superficie-2: #e9ede7;
+  --tinta: #14241c;
+  --suave: #4d5c52;
+  --linha: #cdd5cd;
+  --primaria: #1d4a35;
+  --primaria-forte: #10281c;
+  --sobre-primaria: #fcfdfb;
+  --tom: #e3ebe2;
+  --acento: #3d6130;
+  --acento-claro: #a9c78f;
   --ok: #17694a;
   --ok-fundo: #dcefe6;
   --alerta: #8a5a0b;
   --alerta-fundo: #f6ead0;
   --erro: #a3312a;
   --erro-fundo: #f6dedb;
-  --sombra: 14 42 47;
+  --sombra: 20 36 28;
   color-scheme: light;
 }
 
 [data-tema='escuro'] {
-  --fundo: #081a1e;
-  --superficie: #0e262c;
-  --superficie-2: #14323a;
-  --tinta: #e8f0ef;
-  --suave: #9db4b7;
-  --linha: #1f4048;
-  --primaria: #7cc3cf;
-  --primaria-forte: #051215;
-  --sobre-primaria: #062a31;
-  --tom: #143840;
-  --acento: #ffc531;
-  --acento-claro: #ffc531;
+  --fundo: #0d1611;
+  --superficie: #142019;
+  --superficie-2: #1c2b22;
+  --tinta: #e9efe9;
+  --suave: #a2b3a7;
+  --linha: #2a3d31;
+  --primaria: #8fc7a6;
+  --primaria-forte: #08100b;
+  --sobre-primaria: #0b2417;
+  --tom: #1b2e23;
+  --acento: #b7d49e;
+  --acento-claro: #a9c78f;
   --ok: #7fd3ac;
   --ok-fundo: #12392d;
   --alerta: #ecc778;
@@ -80,16 +79,16 @@
   --color-erro: var(--erro);
   --color-erro-fundo: var(--erro-fundo);
   /* tons fixos para áreas sempre escuras (foto, palco, telão) */
-  --color-noite: #071b20;
-  --color-noite-2: #0b2e36;
-  --color-neve: #fefefc;
+  --color-noite: #0d1f15;
+  --color-noite-2: #153022;
+  --color-neve: #fcfdfb;
 
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
   --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
 
-  --radius-cartao: 14px;
-  --radius-campo: 10px;
+  --radius-cartao: 4px;
+  --radius-campo: 4px;
 
   --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
@@ -119,8 +118,6 @@
   /* títulos de página e de seção usam a letra de exibição; o resto da interface fica na de texto */
   :where(h1, h2) {
     font-family: var(--font-display);
-    font-variation-settings: 'wdth' 92;
-    letter-spacing: -0.025em;
   }
 
   :where(p) {
@@ -330,29 +327,15 @@ html.lenis body {
   font-family: inherit;
 }
 
-/* Assinatura do site: um traço amarelo sob a palavra-chave dos títulos principais, usado com parcimônia */
-.traco {
-  position: relative;
-  display: inline-block;
+/* Títulos de revista: serifa em peso leve. Fora das camadas para valer sobre os pesos das classes. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 450;
+  font-optical-sizing: auto;
 }
-.traco::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0.1em;
-  bottom: -0.08em;
-  height: 0.09em;
-  border-radius: 2px;
-  background: var(--color-acento-claro);
-  transform: rotate(-1deg);
-  transform-origin: left center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .traco::after {
-    transform: rotate(-1deg) scaleX(0);
-    transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.2s;
-  }
-  .traco.desenhado::after {
-    transform: rotate(-1deg) scaleX(1);
-  }
+h1,
+h2 {
+  letter-spacing: -0.015em;
 }

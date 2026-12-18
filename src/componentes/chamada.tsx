@@ -47,7 +47,7 @@ function Lista({ grupo, dia, pessoas }: { grupo: PequenoGrupo; dia: string; pess
                   <input type="checkbox" className="sr-only" checked={veio} onChange={() => setPresentes((l) => (veio ? l.filter((x) => x !== p.id) : [...l, p.id]))} />
                   <Avatar nome={p.nome} />
                   <span className="min-w-0 flex-1 truncate font-medium">{p.nome}</span>
-                  <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-[6px] border-2 transition-colors duration-150 ${veio ? 'border-primaria bg-primaria text-sobre-primaria' : 'border-linha'}`}>
+                  <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-[4px] border-2 transition-colors duration-150 ${veio ? 'border-primaria bg-primaria text-sobre-primaria' : 'border-linha'}`}>
                     {veio && <Check size={16} weight="bold" />}
                   </span>
                 </label>

@@ -11,7 +11,7 @@ import type { Ponto } from '../lib/grupos'
 
 export type Marcador = { id: string; nome: string; ponto: Ponto; fechada?: boolean }
 
-const cor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#0b5d63'
+const cor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#1d4a35'
 
 export default function MapaDeCelulas({
   marcadores,

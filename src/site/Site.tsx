@@ -1,4 +1,4 @@
-import { ArrowRight, List, X } from '@phosphor-icons/react'
+import { List, X } from '@phosphor-icons/react'
 import Lenis from 'lenis'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -27,7 +27,7 @@ export default function Site() {
   // Rolagem suave só para quem não pediu menos movimento; o ScrollTrigger segue o mesmo relógio.
   useEffect(() => {
     if (!window.matchMedia(MEDIA.movimento).matches) return
-    const instancia = new Lenis({ duration: 1.1, anchors: { offset: -72 } })
+    const instancia = new Lenis({ duration: 1.1, anchors: { offset: -80 } })
     lenis.current = instancia
     instancia.on('scroll', ScrollTrigger.update)
     const bater = (tempo: number) => instancia.raf(tempo * 1000)
@@ -54,12 +54,11 @@ export default function Site() {
       const mm = gsap.matchMedia()
 
       mm.add(MEDIA.movimento, () => {
-        // Abertura: a frase sobe linha a linha, o sublinhado amarelo se desenha e a foto assenta devagar.
+        // Abertura: a frase sobe linha a linha e a foto assenta devagar.
         gsap
           .timeline({ defaults: { ease: 'saida' } })
-          .from('[data-hero-foto]', { scale: 1.08, duration: 1.6 }, 0)
+          .from('[data-hero-foto]', { scale: 1.06, duration: 1.6 }, 0)
           .from('[data-hero-linha]', { yPercent: 112, duration: 1, stagger: 0.09 }, 0.1)
-          .from('[data-hero-traco]', { scaleX: 0, duration: 0.7 }, 0.75)
           .from('[data-hero-apoio]', { opacity: 0, y: 16, duration: 0.8, stagger: 0.08 }, 0.5)
 
         // Ao rolar, a foto se aproxima um pouco enquanto a abertura sai da tela.
@@ -77,13 +76,6 @@ export default function Site() {
           once: true,
           onEnter: (grupo) =>
             gsap.to(grupo, { opacity: 1, y: 0, duration: 0.8, ease: 'saida', stagger: 0.07, overwrite: true }),
-        })
-
-        // O traço amarelo dos títulos se desenha quando o título chega à tela (a transição fica no CSS).
-        ScrollTrigger.batch('.traco', {
-          start: 'top 85%',
-          once: true,
-          onEnter: (titulos) => titulos.forEach((t) => t.classList.add('desenhado')),
         })
 
         // Versículo do dia: as palavras acendem no ritmo da rolagem, como quem lê em voz alta.
@@ -142,17 +134,17 @@ export default function Site() {
     setMenuAberto(false)
     const alvo = document.getElementById(id)
     if (!alvo) return
-    if (lenis.current) lenis.current.scrollTo(alvo, { offset: -72 })
+    if (lenis.current) lenis.current.scrollTo(alvo, { offset: -80 })
     else alvo.scrollIntoView()
     history.replaceState(null, '', `#${id}`)
   }
 
   return (
     <div ref={raiz} className="overflow-x-clip bg-fundo">
-      <header className="sticky top-0 z-40 border-b border-linha bg-fundo">
-        <div className="mx-auto flex h-18 max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
+      <header className="sticky top-0 z-40 bg-fundo">
+        <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
           <a href="#topo" onClick={irPara('topo')} aria-label={`${igreja.nome}, início`}>
-            <Marca nome={igreja.nome} className="text-lg whitespace-nowrap text-primaria" />
+            <Marca nome={igreja.nome} className="font-display text-2xl whitespace-nowrap" />
           </a>
           <nav aria-label="Seções" className="hidden items-center gap-8 lg:flex">
             {menu.map((item) => (
@@ -207,43 +199,40 @@ export default function Site() {
       </header>
 
       <main>
-        {/* Abertura: a foto da recepção ocupa a tela inteira e a frase fica embaixo, longe dos rostos */}
-        <section id="topo" data-hero className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden lg:min-h-[calc(100dvh-4.5rem)]">
-          <div data-hero-foto className="absolute inset-0 -z-10">
-            <Foto chave="recepcao" prioridade className="size-full" classeImagem="object-[60%_28%]" />
-          </div>
-          {/* só escurece a parte de baixo, onde está o texto; o resto da foto fica com a luz do dia */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-noite/90 via-noite/55 via-40% to-transparent to-75%" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-linear-to-r from-noite/60 via-noite/25 via-40% to-transparent to-65% lg:block" />
-          <div className="mx-auto w-full max-w-[1400px] px-6 pt-40 pb-12 text-neve md:px-10 md:pb-16">
-            <h1 className="max-w-4xl text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.96] font-bold tracking-[-0.04em]">
-              <span className="block overflow-hidden pb-[0.08em]">
+        {/* Abertura de revista: a frase numa coluna, a foto em cor natural na outra */}
+        <section id="topo" data-hero className="mx-auto grid w-full max-w-[1400px] gap-8 px-6 pt-4 pb-6 md:px-10 lg:h-[calc(100dvh-5rem-8rem)] lg:min-h-[34rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+          <div className="flex flex-col justify-center">
+            <h1 className="text-[clamp(3rem,6vw,5.75rem)] leading-[0.98]">
+              <span className="block overflow-hidden pb-[0.06em]">
                 <span data-hero-linha className="block">
-                  Uma casa firmada
+                  Uma casa
                 </span>
               </span>
-              <span className="block overflow-hidden pb-[0.2em]">
+              <span className="block overflow-hidden pb-[0.06em]">
                 <span data-hero-linha className="block">
-                  na{' '}
-                  <span className="relative inline-block">
-                    Palavra.
-                    <span data-hero-traco aria-hidden="true" className="absolute right-[0.3em] -bottom-[0.06em] left-0 h-[0.09em] origin-left -rotate-1 rounded-[2px] bg-acento-claro" />
-                  </span>
+                  firmada
+                </span>
+              </span>
+              <span className="-mb-[0.14em] block overflow-hidden pb-[0.2em]">
+                <span data-hero-linha className="block">
+                  na <em>Palavra.</em>
                 </span>
               </span>
             </h1>
-            <p data-hero-apoio className="mt-5 max-w-xl text-lg leading-relaxed text-neve/90 md:text-xl">
+            <p data-hero-apoio className="mt-7 max-w-md text-lg leading-relaxed text-suave md:text-xl">
               Uma igreja de bairro, de portas abertas. Venha como está, traga a família e fique para o café.
             </p>
-            <div data-hero-apoio className="mt-8 flex flex-wrap gap-3">
-              <a href="#visite" onClick={irPara('visite')} className="botao h-14 bg-acento-claro px-7 text-lg text-noite hover:brightness-95">
+            <div data-hero-apoio className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <a href="#visite" onClick={irPara('visite')} className="botao botao-cheio h-13 px-7">
                 Planeje sua visita
-                <ArrowRight size={20} weight="bold" />
               </a>
-              <a href="#ao-vivo" onClick={irPara('ao-vivo')} className="botao h-14 border border-neve/70 px-7 text-lg text-neve hover:bg-neve/10">
+              <a href="#ao-vivo" onClick={irPara('ao-vivo')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-8">
                 Assistir ao vivo
               </a>
             </div>
+          </div>
+          <div data-hero-foto className="relative overflow-hidden rounded-cartao max-lg:aspect-[4/3]">
+            <Foto chave="recepcao" prioridade className="!absolute inset-0" classeImagem="object-[62%_30%]" />
           </div>
         </section>
 

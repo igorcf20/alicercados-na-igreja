@@ -16,7 +16,7 @@ export function Ofertar() {
 
   useEffect(() => {
     let vale = true
-    QRCode.toDataURL(codigo, { margin: 1, width: 480, color: { dark: '#0b2e36', light: '#ffffff' } }).then((url) => vale && setQr(url))
+    QRCode.toDataURL(codigo, { margin: 1, width: 480, color: { dark: '#12301f', light: '#ffffff' } }).then((url) => vale && setQr(url))
     return () => {
       vale = false
     }

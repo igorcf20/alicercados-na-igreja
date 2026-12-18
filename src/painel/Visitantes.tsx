@@ -350,7 +350,7 @@ export function Visitantes() {
                 <section key={e.id} aria-label={`${e.nome}: ${daEtapa.length}`} className="grid min-w-0 auto-rows-max grid-cols-[minmax(0,1fr)] gap-3 rounded-cartao bg-superficie-2 p-3">
                   <h3 className="flex items-center justify-between gap-2 px-1 pt-1 text-sm font-semibold">
                     {e.nome}
-                    <span className="num rounded-[6px] bg-superficie px-2 py-0.5 text-xs text-suave">{daEtapa.length}</span>
+                    <span className="num rounded-[4px] bg-superficie px-2 py-0.5 text-xs text-suave">{daEtapa.length}</span>
                   </h3>
                   {daEtapa.length === 0 ? (
                     <p className="rounded-campo border border-dashed border-linha px-3 py-6 text-center text-sm text-suave">Ninguém aqui</p>
@@ -975,13 +975,13 @@ export function VisitanteDetalhe() {
           <Bloco titulo={`Presenças no culto (${presencas.length})`}>
             <ul className="flex flex-wrap gap-2">
               {[...presencas].reverse().map((d) => (
-                <li key={d} className="num flex items-center gap-1 rounded-[6px] bg-superficie-2 py-1 pr-1 pl-3 text-sm">
+                <li key={d} className="num flex items-center gap-1 rounded-[4px] bg-superficie-2 py-1 pr-1 pl-3 text-sm">
                   {formatar.dataCurta(quando(d))}
                   {d !== v.primeiraVisita ? (
                     <button
                       type="button"
                       aria-label={`Tirar a presença de ${formatar.dataCompleta(quando(d))}`}
-                      className="grid size-7 place-items-center rounded-[6px] text-suave hover:bg-superficie hover:text-erro"
+                      className="grid size-7 place-items-center rounded-[4px] text-suave hover:bg-superficie hover:text-erro"
                       onClick={() => {
                         presente(v.id, d, false)
                         avisar('Presença tirada', () => presente(v.id, d))

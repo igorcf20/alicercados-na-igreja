@@ -20,7 +20,7 @@ function Respostas({ escala }: { escala: Escala }) {
   return (
     <ul className="flex flex-wrap gap-1" aria-label="Respostas de quem foi escalado">
       {escala.funcoes.map((f, i) => (
-        <li key={`${f.funcao}-${i}`} title={`${f.funcao}: ${rotulosDeResposta[f.resposta].texto}`} className={`size-4 rounded-[6px] ${rotulosDeResposta[f.resposta].quadro}`}>
+        <li key={`${f.funcao}-${i}`} title={`${f.funcao}: ${rotulosDeResposta[f.resposta].texto}`} className={`size-4 rounded-[4px] ${rotulosDeResposta[f.resposta].quadro}`}>
           <span className="sr-only">
             {f.funcao}: {rotulosDeResposta[f.resposta].texto}
           </span>
@@ -136,7 +136,7 @@ export function Escalas() {
       <p className="-mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-suave" aria-hidden="true">
         {Object.values(rotulosDeResposta).map((r) => (
           <span key={r.texto} className="flex items-center gap-1.5">
-            <span className={`size-4 rounded-[6px] ${r.quadro}`} /> {r.texto}
+            <span className={`size-4 rounded-[4px] ${r.quadro}`} /> {r.texto}
           </span>
         ))}
       </p>
@@ -473,13 +473,13 @@ export function EscalaForm() {
                     {nela.length > 0 && (
                       <ul className="flex flex-wrap gap-2">
                         {nela.map((l) => (
-                          <li key={`${l.membro}-${l.i}`} className="flex items-center gap-1 rounded-[6px] bg-tom py-1 pr-1 pl-3 text-sm font-medium text-primaria">
+                          <li key={`${l.membro}-${l.i}`} className="flex items-center gap-1 rounded-[4px] bg-tom py-1 pr-1 pl-3 text-sm font-medium text-primaria">
                             {membroPorId(l.membro)?.nome ?? 'Pessoa removida'}
                             <button
                               type="button"
                               aria-label={`Tirar ${membroPorId(l.membro)?.nome ?? 'pessoa'} de ${divisao}`}
                               onClick={() => rascunho.mudar({ funcoes: f.funcoes.filter((_, j) => j !== l.i) })}
-                              className="grid size-8 place-items-center rounded-[6px] hover:bg-superficie"
+                              className="grid size-8 place-items-center rounded-[4px] hover:bg-superficie"
                             >
                               <X size={14} weight="bold" />
                             </button>

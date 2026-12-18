@@ -119,7 +119,7 @@ export function MembroDetalhe() {
                       {reunioes.map((r) => {
                         const presente = r.chamada?.presentes.includes(m.id)
                         const rotulo = `${formatar.dataCurta(dataDe(r.dia))}: ${!r.chamada ? 'sem chamada' : presente ? 'veio' : 'faltou'}`
-                        return <li key={r.dia} title={rotulo} aria-label={rotulo} className={`size-6 rounded-[6px] ${!r.chamada ? 'border border-dashed border-linha' : presente ? 'bg-primaria' : 'bg-erro-fundo ring-1 ring-erro/40 ring-inset'}`} />
+                        return <li key={r.dia} title={rotulo} aria-label={rotulo} className={`size-6 rounded-[4px] ${!r.chamada ? 'border border-dashed border-linha' : presente ? 'bg-primaria' : 'bg-erro-fundo ring-1 ring-erro/40 ring-inset'}`} />
                       })}
                     </ol>
                   </div>
