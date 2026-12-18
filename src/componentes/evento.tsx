@@ -40,7 +40,7 @@ export function CorpoDoEvento({ evento: e, children }: { evento: Evento; childre
             <Etiqueta tom="primaria">{e.ministerio}</Etiqueta>
             <SeloDeAcesso evento={e} />
           </div>
-          <h1 className="mt-3 text-4xl leading-[1.05] font-semibold text-balance md:text-5xl">{e.titulo}</h1>
+          <h1 className="mt-3 text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance md:text-5xl">{e.titulo}</h1>
           {e.descricao && <p className="mt-5 max-w-[65ch] text-lg leading-relaxed whitespace-pre-line">{e.descricao}</p>}
           {!!e.galeria?.length && (
             <section className="mt-10">

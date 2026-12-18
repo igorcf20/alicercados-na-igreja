@@ -1,6 +1,7 @@
 import { Plus, Trash } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CampoDeImagem, CampoDeLogotipo } from '../componentes/imagens'
 import { useToque } from '../componentes/Toque'
 import { Campo } from '../componentes/ui'
 import { horaDoCampo, horaParaCampo, useIgreja, type DadosDaIgreja } from '../lib/cadastroIgreja'
@@ -8,6 +9,13 @@ import { useRascunho } from '../lib/rascunho'
 import { PaginaDeCadastro, Secao } from './cadastro'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+
+const FOTOS = [
+  ['fotoAbertura', 'Foto de abertura do site', '16/9'],
+  ['fotoAoVivo', 'Foto da transmissão ao vivo', '16/10'],
+  ['fotoVisita', 'Foto do convite para visitar', '4/5'],
+  ['fotoDevocional', 'Foto do devocional no portal do membro', '3/2'],
+] as const
 
 export function IgrejaForm() {
   const { salvarIgreja, ...atual } = useIgreja()
@@ -25,6 +33,8 @@ export function IgrejaForm() {
     if (f.nome.trim().length < 3) achados.nome = 'Escreva o nome da igreja.'
     if (!f.endereco.trim()) achados.endereco = 'Escreva a rua e o número, para o mapa funcionar.'
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) achados.email = 'Confira o e-mail: falta o @ ou o final.'
+    const digitosCnpj = (f.cnpj ?? '').replace(/\D/g, '')
+    if (digitosCnpj && digitosCnpj.length !== 14) achados.cnpj = 'O CNPJ tem 14 números. Confira.'
     if (!f.cultos.length) achados.cultos = 'Cadastre pelo menos um culto.'
     else if (f.cultos.some((c) => !c.nome.trim() || !c.hora)) achados.cultos = 'Cada culto precisa de nome e horário.'
     setErros(achados)
@@ -36,6 +46,13 @@ export function IgrejaForm() {
       endereco: f.endereco.trim(),
       bairro: f.bairro.trim(),
       email: f.email.trim(),
+      cnpj: (f.cnpj ?? '').trim(),
+      encarregado: (f.encarregado ?? '').trim(),
+      logo: f.logo ?? '',
+      fotoAbertura: f.fotoAbertura || atual.fotoAbertura,
+      fotoAoVivo: f.fotoAoVivo || atual.fotoAoVivo,
+      fotoVisita: f.fotoVisita || atual.fotoVisita,
+      fotoDevocional: f.fotoDevocional || atual.fotoDevocional,
       cultos: f.cultos.map((c) => ({ ...c, nome: c.nome.trim() })),
     })
     rascunho.descartar()
@@ -43,9 +60,9 @@ export function IgrejaForm() {
     navegar('/painel')
   }
 
-  const texto = (chave: 'nome' | 'lema' | 'endereco' | 'bairro' | 'email', rotulo: string) => (
+  const texto = (chave: 'nome' | 'lema' | 'endereco' | 'bairro' | 'email' | 'cnpj' | 'encarregado', rotulo: string) => (
     <Campo rotulo={rotulo} id={`${id}-${chave}`} erro={erros[chave]}>
-      <input id={`${id}-${chave}`} type={chave === 'email' ? 'email' : 'text'} value={f[chave]} onChange={(e) => rascunho.mudar({ [chave]: e.target.value })} className="campo" aria-invalid={!!erros[chave]} />
+      <input id={`${id}-${chave}`} type={chave === 'email' ? 'email' : 'text'} value={f[chave] ?? ''} onChange={(e) => rascunho.mudar({ [chave]: e.target.value })} className="campo" aria-invalid={!!erros[chave]} />
     </Campo>
   )
 
@@ -71,10 +88,22 @@ export function IgrejaForm() {
         </Campo>
       </Secao>
 
+      <Secao titulo="Imagens" nota="Use fotos da própria igreja, com autorização de quem aparece.">
+        <CampoDeLogotipo valor={f.logo ?? ''} aoMudar={(logo) => rascunho.mudar({ logo })} />
+        {FOTOS.map(([chave, rotulo, proporcao]) => (
+          <CampoDeImagem key={chave} rotulo={rotulo} proporcao={proporcao} valor={f[chave] || atual[chave]} aoMudar={(ref) => rascunho.mudar({ [chave]: ref })} />
+        ))}
+      </Secao>
+
       <Secao titulo="Onde e como falar" nota="O endereço vai para o mapa, o roteiro da visita e a agenda do celular.">
         {texto('endereco', 'Rua e número')}
         {texto('bairro', 'Bairro e cidade')}
         {texto('email', 'E-mail de contato')}
+      </Secao>
+
+      <Secao titulo="Privacidade" nota="Aparecem na página Privacidade e seus dados, no rodapé do site. O e-mail de contato acima recebe os pedidos sobre dados pessoais. Antes de receber dados reais, leia a página com quem cuida da parte jurídica da igreja.">
+        {texto('cnpj', 'CNPJ da igreja')}
+        {texto('encarregado', 'Quem responde pelos dados pessoais')}
       </Secao>
 
       <Secao titulo="Cultos" nota="Na ordem em que aparecem no site.">

@@ -16,8 +16,7 @@
     "criar-pastor": "node servidor/iniciar.ts criar-pastor"
   },
   "dependencies": {
-    "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
     "gsap": "^3.15.1",

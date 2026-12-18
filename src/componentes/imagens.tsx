@@ -1,13 +1,13 @@
 import { ArrowLeft, ArrowRight, Images, Trash, UploadSimple, X } from '@phosphor-icons/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { fotos } from '../data/igreja'
-import { guardarImagem, TIPOS_ACEITOS } from '../lib/imagens'
+import { guardarImagem, TIPOS_ACEITOS, useImagem } from '../lib/imagens'
 import { Foto } from './Foto'
 
 const BIBLIOTECA = Object.keys(fotos)
 
 /** Botão de envio: lê os arquivos, reduz e devolve as referências. O erro aparece logo abaixo. */
-function Enviar({ varias, aoEnviar, rotulo }: { varias?: boolean; aoEnviar: (refs: string[]) => void; rotulo: string }) {
+function Enviar({ varias, transparente, privada, aoEnviar, rotulo }: { varias?: boolean; transparente?: boolean; privada?: boolean; aoEnviar: (refs: string[]) => void; rotulo: string }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const entrada = useRef<HTMLInputElement>(null)
@@ -28,7 +28,7 @@ function Enviar({ varias, aoEnviar, rotulo }: { varias?: boolean; aoEnviar: (ref
           setEnviando(true)
           setErro('')
           try {
-            aoEnviar(await Promise.all(arquivos.map(guardarImagem)))
+            aoEnviar(await Promise.all(arquivos.map((a) => guardarImagem(a, transparente, privada))))
           } catch (falha) {
             setErro(falha instanceof Error ? falha.message : 'Não foi possível enviar a foto.')
           } finally {
@@ -68,6 +68,26 @@ function Biblioteca({ aoEscolher, marcadas }: { aoEscolher: (ref: string) => voi
   )
 }
 
+/** Campo do logotipo: só envio (a biblioteca é de fotos) e a prévia inteira, sem corte. */
+export function CampoDeLogotipo({ valor, aoMudar }: { valor: string; aoMudar: (ref: string) => void }) {
+  const { src } = useImagem(valor || undefined)
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="text-sm font-medium">Logotipo</legend>
+      <p className="-mt-1 text-sm text-suave">PNG com fundo transparente fica melhor. Sem logotipo, o site usa o símbolo do sistema.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        {src && <img src={src} alt="Logotipo atual" className="h-14 max-w-48 object-contain" />}
+        <Enviar rotulo="Enviar logotipo" transparente aoEnviar={([ref]) => aoMudar(ref)} />
+        {valor && (
+          <button type="button" className="botao botao-quieto text-erro" onClick={() => aoMudar('')}>
+            Tirar logotipo
+          </button>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+
 /** Campo de foto única: capa de evento, imagem de banner, foto de cadastro. */
 export function CampoDeImagem({
   rotulo,
@@ -76,6 +96,7 @@ export function CampoDeImagem({
   aoMudar,
   proporcao = '16/9',
   opcional,
+  privada,
 }: {
   rotulo: string
   ajuda?: string
@@ -83,6 +104,8 @@ export function CampoDeImagem({
   aoMudar: (ref: string | undefined) => void
   proporcao?: string
   opcional?: boolean
+  /** foto de uma pessoa: no servidor, só abre para quem entrou */
+  privada?: boolean
 }) {
   const [aberta, setAberta] = useState(false)
   const id = useId()
@@ -99,7 +122,7 @@ export function CampoDeImagem({
           </div>
         )}
         <div className="flex flex-wrap items-start gap-2">
-          <Enviar rotulo="Enviar foto" aoEnviar={([ref]) => aoMudar(ref)} />
+          <Enviar rotulo="Enviar foto" privada={privada} aoEnviar={([ref]) => aoMudar(ref)} />
           <button type="button" className="botao botao-contorno" aria-expanded={aberta} aria-controls={id} onClick={() => setAberta((v) => !v)}>
             <Images size={18} /> Biblioteca
           </button>

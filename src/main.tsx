@@ -4,8 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { definirEU } from './data/igreja'
 import { sincronizar, usuario } from './lib/armazem'
+import { limparRascunhos } from './lib/rascunho'
 import { emServidor } from './lib/servidor'
 import './index.css'
+
+limparRascunhos()
 
 const raiz = createRoot(document.getElementById('root')!)
 
@@ -22,6 +25,8 @@ if (emServidor) {
   // os dados vêm antes da primeira tela, para nada piscar vazio
   sincronizar()
     .then(() => {
+      // sem sessão (saiu ou expirou), nenhum rascunho de outra pessoa fica para trás
+      if (!usuario) limparRascunhos(0)
       definirEU(usuario?.membro ?? '')
       abrir()
       const atualizar = () => void sincronizar().catch(() => {})

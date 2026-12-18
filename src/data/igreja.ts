@@ -14,6 +14,15 @@ export const igreja = {
   endereco: 'Rua das Acácias, 120',
   bairro: 'Jardim Primavera',
   email: 'contato@alicercados.exemplo',
+  // dados da política de privacidade: a igreja preenche em Painel > Igreja
+  cnpj: '',
+  encarregado: '',
+  // imagens trocáveis em Painel > Igreja; logotipo vazio usa o símbolo do sistema
+  logo: '',
+  fotoAbertura: 'recepcao',
+  fotoAoVivo: 'pregacao',
+  fotoVisita: 'criancas',
+  fotoDevocional: 'devocional',
   cultos: [
     { dia: 'Domingo', hora: '10h', nome: 'Culto da família' },
     { dia: 'Domingo', hora: '18h30', nome: 'Culto de celebração' },
@@ -660,6 +669,8 @@ export type Musica = {
   id: string
   titulo: string
   tom: string
+  /** quem compôs, se a igreja quiser registrar */
+  autor?: string
   /** letras originais, escritas para a demonstração */
   partes: { nome: string; linhas: string[] }[]
 }

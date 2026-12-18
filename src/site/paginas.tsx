@@ -12,17 +12,17 @@ import { situacaoDe } from '../lib/formularios'
 import { formatar } from '../lib/datas'
 import { Rodape } from './secoes'
 
-const container = 'mx-auto w-full max-w-[1400px] px-6 md:px-10'
+const container = 'mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-16'
 
 /** Moldura das páginas internas do site: barra simples, conteúdo e o mesmo rodapé. */
-function PaginaDoSite({ voltar, rotuloVoltar, children }: { voltar: string; rotuloVoltar: string; children: ReactNode }) {
+export function PaginaDoSite({ voltar, rotuloVoltar, children }: { voltar: string; rotuloVoltar: string; children: ReactNode }) {
   const igreja = useIgreja()
   return (
     <div className="bg-fundo">
-      <header className="sticky top-0 z-40 border-b border-linha bg-fundo">
+      <header className="carvao sticky top-0 z-40">
         <div className={`${container} flex h-16 items-center justify-between gap-4`}>
           <Link to="/igreja" aria-label={`${igreja.nome}, início`}>
-            <Marca nome={igreja.nome} className="text-lg whitespace-nowrap text-primaria" />
+            <Marca nome={igreja.nome} logo={igreja.logo} empilhado className="text-base whitespace-nowrap" />
           </Link>
           <Link to="/igreja#visite" className="botao botao-cheio max-sm:hidden">
             Planeje sua visita
@@ -99,7 +99,7 @@ export function MinisterioPublico() {
         <Foto chave={m.foto} alt="" prioridade className="absolute! inset-0 -z-20 size-full" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-noite/90 via-noite/35 to-transparent" />
         <div className="p-6 md:p-12">
-          <h1 className="text-5xl leading-none font-semibold md:text-7xl">{m.nome}</h1>
+          <h1 className="text-5xl leading-none font-extrabold tracking-[-0.03em] md:text-7xl">{m.nome}</h1>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-neve/85 md:text-xl">{m.resumo}</p>
         </div>
       </div>
@@ -190,7 +190,7 @@ export function FormularioPublico() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <Foto chave={f.capa ?? 'recepcao'} proporcao="4/3" prioridade className="rounded-cartao" />
-          <h1 className="mt-8 text-4xl leading-none font-semibold md:text-5xl">{f.titulo}</h1>
+          <h1 className="mt-8 text-4xl leading-none font-extrabold tracking-[-0.03em] md:text-5xl">{f.titulo}</h1>
           {f.descricao && <p className="mt-4 max-w-lg text-lg leading-relaxed text-suave">{f.descricao}</p>}
           {f.encerraEm && situacao === 'aberto' && (
             <p className="num mt-4 flex items-center gap-2 text-suave">
@@ -221,7 +221,7 @@ export function FormularioPublico() {
                 setEnviado(true)
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
-              rodape={<p className="text-sm text-suave">Seus dados ficam só com a equipe da igreja.</p>}
+              rodape={<p className="text-sm text-suave">Seus dados ficam só com a equipe da igreja. <Link to="/igreja/privacidade" className="elo">Como cuidamos deles</Link></p>}
             />
           )}
         </div>

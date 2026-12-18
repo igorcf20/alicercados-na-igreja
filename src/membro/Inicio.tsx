@@ -1,3 +1,4 @@
+import { useIgreja } from '../lib/cadastroIgreja'
 import { ArrowRight, CaretRight, Check, CheckCircle, ClipboardText, HandsPraying, HouseLine, LockSimple, UserPlus, UsersThree, X } from '@phosphor-icons/react'
 import { useEffect, useId, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -25,6 +26,7 @@ function quandoServe(d: Date) {
 }
 
 export function Inicio() {
+  const { fotoDevocional } = useIgreja()
   const eu = useMembros().porId(EU)
   const { escalas, ajustar } = useEscalas()
   const { eventos, inscricoes } = useEventos()
@@ -274,7 +276,7 @@ export function Inicio() {
       </section>
 
       <Link to={`/membro/devocionais/${devocional.id}`} className="group grid grid-cols-[112px_1fr] items-center gap-4 sm:grid-cols-[160px_1fr] sm:gap-6">
-        <Foto chave="devocional" proporcao="1/1" className="rounded-cartao" />
+        <Foto chave={fotoDevocional} proporcao="1/1" className="rounded-cartao" />
         <div>
           <p className="text-sm text-suave">Devocional de hoje · {devocional.minutos} min</p>
           <h2 className="mt-1 text-xl font-semibold sm:text-2xl">{devocional.titulo}</h2>

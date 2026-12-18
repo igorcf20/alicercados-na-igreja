@@ -44,7 +44,7 @@ export default function Membro() {
           className="fixed inset-x-0 bottom-0 z-30 border-t border-linha bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-t-0 lg:border-r lg:bg-superficie lg:p-4"
         >
           <Link to="/igreja" className="mb-6 hidden px-2 pt-3 lg:block" aria-label={`${igreja.nome}, site`}>
-            <Marca nome={igreja.nome} className="text-lg text-primaria" />
+            <Marca nome={igreja.nome} logo={igreja.logo} className="text-lg text-primaria" />
           </Link>
           <ul className="grid grid-cols-5 lg:grid-cols-1 lg:gap-1">
             {abas.map(({ para, fim, nome, Icone }) => (
@@ -53,7 +53,7 @@ export default function Membro() {
                   to={para}
                   end={fim}
                   className={({ isActive }) =>
-                    `relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-campo lg:px-3 lg:text-base ${isActive ? 'text-primaria lg:bg-tom' : 'text-suave hover:text-tinta lg:hover:bg-superficie-2'}`
+                    `relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-campo lg:px-3 lg:text-base ${isActive ? 'font-semibold text-tinta lg:bg-tom lg:shadow-[inset_3px_0_0_var(--marca)]' : 'text-suave hover:text-tinta lg:hover:bg-superficie-2'}`
                   }
                 >
                   {({ isActive }) => (

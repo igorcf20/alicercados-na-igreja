@@ -43,6 +43,7 @@ export const VAZIO: Record<string, unknown> = {
   'oferta-pix': { ativa: false, chave: '', nome: '', cidade: '' },
   'transmissao-youtube': '',
   'culto-roteiro': [],
+  musicas: [],
 }
 
 /** chaves que são de cada pessoa com conta; ninguém mais lê */
@@ -140,6 +141,7 @@ export function ver(chave: string, u: Quem, ler: Ler): unknown {
     case 'equipes':
     case 'escalas-por-equipe':
     case 'culto-roteiro':
+    case 'musicas':
       return v
     case 'avisos': {
       const meu = eu(u, ler)

@@ -61,7 +61,7 @@ export default function Painel() {
         <aside className="sticky top-0 z-30 border-b border-linha bg-superficie lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
           <div className="flex h-16 items-center justify-between px-5 lg:h-20 lg:px-6">
             <Link to="/painel" aria-label="Painel, visão geral">
-              <Marca nome={igreja.nome} className="text-lg text-primaria" />
+              <Marca nome={igreja.nome} logo={igreja.logo} className="text-lg text-primaria" />
             </Link>
             <Link to="/igreja" className="flex items-center gap-1.5 text-sm font-medium text-suave hover:text-tinta lg:hidden">
               Ver site
@@ -75,7 +75,7 @@ export default function Painel() {
                 to={para}
                 end={fim}
                 className={({ isActive }) =>
-                  `flex min-h-11 shrink-0 items-center gap-3 rounded-campo px-3 text-base font-medium transition-colors duration-150 ${isActive ? 'bg-tom text-primaria' : 'text-suave hover:bg-superficie-2 hover:text-tinta'}`
+                  `flex min-h-11 shrink-0 items-center gap-3 rounded-campo px-3 text-base font-medium transition-colors duration-150 ${isActive ? 'bg-tom font-semibold text-tinta shadow-[inset_3px_0_0_var(--marca)]' : 'text-suave hover:bg-superficie-2 hover:text-tinta'}`
                 }
               >
                 {({ isActive }) => (

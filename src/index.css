@@ -1,62 +1,98 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/hanken-grotesk';
-@import '@fontsource-variable/newsreader';
-@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 
 /*
   Sistema visual do Alicerçados na Igreja.
-  Regras fixas: espaços em múltiplos de 4/8; cantos quase retos (4);
-  cor chapada, sem véus nem degradês; verde escuro como cor da casa, ar de revista.
-  Títulos e Bíblia em Newsreader (serifa), texto e interface em Hanken Grotesk.
-  Todas as cores passam por variáveis para o tema escuro trocar num só lugar.
+  Carvão quente e marfim como base, amarelo #FFBF32 como assinatura (sempre com texto escuro por cima).
+  Uma só família: Plus Jakarta Sans. Espaços em múltiplos de 4/8; botões e campos com canto de 12,
+  cartões com 16. Todas as cores passam por variáveis: o tema escuro e as seções em carvão do site
+  trocam as variáveis num só lugar.
 */
 
 @custom-variant dark (&:where([data-tema='escuro'], [data-tema='escuro'] *));
 
 :root {
-  --fundo: #f4f6f3;
-  --superficie: #fcfdfb;
-  --superficie-2: #e9ede7;
-  --tinta: #14241c;
-  --suave: #4d5c52;
-  --linha: #cdd5cd;
-  --primaria: #1d4a35;
-  --primaria-forte: #10281c;
-  --sobre-primaria: #fcfdfb;
-  --tom: #e3ebe2;
-  --acento: #3d6130;
-  --acento-claro: #a9c78f;
-  --ok: #17694a;
-  --ok-fundo: #dcefe6;
-  --alerta: #8a5a0b;
-  --alerta-fundo: #f6ead0;
-  --erro: #a3312a;
-  --erro-fundo: #f6dedb;
-  --sombra: 20 36 28;
+  --fundo: #f5f1e8;
+  --superficie: #fcfaf5;
+  --superficie-2: #eae5db;
+  --tinta: #24221f;
+  --suave: #625c53;
+  --linha: #dcd3c4;
+  --borda-campo: #8f877b;
+  --primaria: #24221f;
+  --primaria-forte: #191714;
+  --sobre-primaria: #f5f1e8;
+  --tom: #eae5db;
+  --acento: #8a5a0b;
+  --acento-claro: #ffbf32;
+  --marca: #ffbf32;
+  --marca-forte: #ebaa18;
+  --marca-claro: #ffe6a3;
+  --sobre-marca: #24221f;
+  --foco: #24221f;
+  --ok: #347451;
+  --ok-fundo: #dcebe1;
+  --alerta: #7d520a;
+  --alerta-fundo: #f7e8c6;
+  --erro: #b93832;
+  --erro-fundo: #f6dcd9;
+  --info: #426b83;
+  --vivo: #d93636;
+  --sombra: 36 34 31;
+  --areia: #eae5db;
+  --bege: #dcd3c4;
   color-scheme: light;
 }
 
 [data-tema='escuro'] {
-  --fundo: #0d1611;
-  --superficie: #142019;
-  --superficie-2: #1c2b22;
-  --tinta: #e9efe9;
-  --suave: #a2b3a7;
-  --linha: #2a3d31;
-  --primaria: #8fc7a6;
-  --primaria-forte: #08100b;
-  --sobre-primaria: #0b2417;
-  --tom: #1b2e23;
-  --acento: #b7d49e;
-  --acento-claro: #a9c78f;
-  --ok: #7fd3ac;
-  --ok-fundo: #12392d;
-  --alerta: #ecc778;
+  --areia: #24221f;
+  --bege: #2f2c28;
+  --fundo: #191714;
+  --superficie: #24221f;
+  --superficie-2: #2f2c28;
+  --tinta: #f5f1e8;
+  --suave: #c7bfb2;
+  --linha: #3b3732;
+  --borda-campo: #7b7368;
+  --primaria: #ffbf32;
+  --primaria-forte: #0f0e0c;
+  --sobre-primaria: #24221f;
+  --tom: #2f2c28;
+  --acento: #ffbf32;
+  --acento-claro: #ffbf32;
+  --foco: #ffbf32;
+  --ok: #8fd0aa;
+  --ok-fundo: #1d3527;
+  --alerta: #f0c56a;
   --alerta-fundo: #3a2e12;
-  --erro: #f0a39c;
+  --erro: #f2a19b;
   --erro-fundo: #42201d;
+  --info: #9cc3da;
   --sombra: 0 0 0;
   color-scheme: dark;
+}
+
+/* Seção em carvão do site: as mesmas classes de cor passam a ler o tom escuro. */
+.carvao {
+  --fundo: #24221f;
+  --superficie: #2f2c28;
+  --superficie-2: #36322d;
+  --tinta: #f5f1e8;
+  --suave: #c7bfb2;
+  --linha: #45403a;
+  --borda-campo: #8a8276;
+  --primaria: #ffbf32;
+  --sobre-primaria: #24221f;
+  --tom: #2f2c28;
+  --acento: #ffbf32;
+  --foco: #ffbf32;
+  background: var(--fundo);
+  color: var(--tinta);
+  color-scheme: dark;
+}
+.carvao-fundo {
+  --fundo: #191714;
 }
 
 @theme inline {
@@ -72,29 +108,38 @@
   --color-tom: var(--tom);
   --color-acento: var(--acento);
   --color-acento-claro: var(--acento-claro);
+  --color-marca: var(--marca);
+  --color-marca-forte: var(--marca-forte);
+  --color-marca-claro: var(--marca-claro);
+  --color-sobre-marca: var(--sobre-marca);
+  --color-borda-campo: var(--borda-campo);
   --color-ok: var(--ok);
   --color-ok-fundo: var(--ok-fundo);
   --color-alerta: var(--alerta);
   --color-alerta-fundo: var(--alerta-fundo);
   --color-erro: var(--erro);
   --color-erro-fundo: var(--erro-fundo);
+  --color-info: var(--info);
+  --color-vivo: var(--vivo);
   /* tons fixos para áreas sempre escuras (foto, palco, telão) */
-  --color-noite: #0d1f15;
-  --color-noite-2: #153022;
-  --color-neve: #fcfdfb;
+  --color-noite: #191714;
+  --color-noite-2: #24221f;
+  --color-neve: #f5f1e8;
+  --color-areia: var(--areia);
+  --color-bege: var(--bege);
 
-  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
-  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-cartao: 4px;
-  --radius-campo: 4px;
+  --radius-cartao: 16px;
+  --radius-campo: 12px;
 
   --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --shadow-cartao: 0 1px 2px rgb(var(--sombra) / 0.06), 0 8px 20px -14px rgb(var(--sombra) / 0.16);
-  --shadow-flutuante: 0 2px 4px rgb(var(--sombra) / 0.06), 0 20px 44px -20px rgb(var(--sombra) / 0.28);
+  --shadow-cartao: 0 1px 2px rgb(var(--sombra) / 0.05), 0 8px 20px -14px rgb(var(--sombra) / 0.14);
+  --shadow-flutuante: 0 2px 4px rgb(var(--sombra) / 0.06), 0 20px 44px -20px rgb(var(--sombra) / 0.26);
 }
 
 @layer base {
@@ -112,12 +157,11 @@
 
   :where(h1, h2, h3) {
     text-wrap: balance;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
-  /* títulos de página e de seção usam a letra de exibição; o resto da interface fica na de texto */
   :where(h1, h2) {
-    font-family: var(--font-display);
+    font-weight: 700;
   }
 
   :where(p) {
@@ -133,14 +177,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--primaria);
+    outline: 2px solid var(--foco);
     outline-offset: 3px;
     border-radius: var(--radius-campo);
   }
 
   ::selection {
-    background: var(--primaria);
-    color: var(--sobre-primaria);
+    background: var(--marca);
+    color: var(--sobre-marca);
   }
 }
 
@@ -149,8 +193,7 @@
 }
 
 @utility versiculo {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
+  font-weight: 450;
   letter-spacing: -0.005em;
 }
 
@@ -160,10 +203,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 20px;
   border-radius: var(--radius-campo);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
   line-height: 1;
   white-space: nowrap;
@@ -177,23 +220,24 @@
   }
 }
 
+/* Ação principal: amarelo da marca com texto carvão, nos dois temas. */
 @utility botao-cheio {
-  background: var(--primaria);
-  color: var(--sobre-primaria);
+  background: var(--marca);
+  color: var(--sobre-marca);
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: color-mix(in oklab, var(--primaria) 86%, var(--tinta));
+      background: var(--marca-forte);
     }
   }
 }
 
 @utility botao-contorno {
-  border: 1px solid var(--linha);
-  background: var(--superficie);
+  border: 1.5px solid var(--borda-campo);
+  background: transparent;
   color: var(--tinta);
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--primaria);
+      border-color: var(--tinta);
     }
   }
 }
@@ -215,10 +259,10 @@
 
 @utility campo {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 16px;
   border-radius: var(--radius-campo);
-  border: 1px solid var(--linha);
+  border: 1px solid var(--borda-campo);
   background: var(--superficie);
   color: var(--tinta);
   font-size: 16px;
@@ -227,9 +271,9 @@
     color: var(--suave);
   }
   &:focus {
-    border-color: var(--primaria);
+    border-color: var(--tinta);
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primaria) 22%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--marca) 55%, transparent);
   }
 }
 
@@ -319,25 +363,12 @@ html.lenis body {
   }
 }
 
-/* Mapa das células: cores do OpenStreetMap mais calmas, para conversar com o site claro */
+/* Mapa das células: cores do OpenStreetMap mais calmas, para conversar com o site */
 .leaflet-tile-pane {
   filter: saturate(0.4) contrast(0.96);
 }
 .leaflet-container {
   font-family: inherit;
-}
-
-/* Títulos de revista: serifa em peso leve. Fora das camadas para valer sobre os pesos das classes. */
-h1,
-h2,
-.font-display {
-  font-family: var(--font-display);
-  font-weight: 450;
-  font-optical-sizing: auto;
-}
-h1,
-h2 {
-  letter-spacing: -0.015em;
 }
 
 /* Menu do site: o traço cresce da esquerda e fica na seção em que a pessoa está. */
@@ -349,8 +380,9 @@ h2 {
   position: absolute;
   inset-inline: 0;
   bottom: 0.15rem;
-  height: 2px;
-  background: currentColor;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--marca);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 220ms var(--ease-saida);
@@ -414,4 +446,55 @@ h2 {
   .troca {
     animation: none;
   }
+}
+
+/*
+  Elementos gráficos do site: sublinhado de pincel, fita adesiva, foto com corte diagonal,
+  quadro inclinado em paralelogramo e um grão muito leve por cima de tudo.
+*/
+.pincel-fundo {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M4 12c30-6 70-9 120-8 28 1 50 3 72 6l-2 9c-6 1-4 4 0 6l-1 9c-40-5-90-7-130-5-22 1-40 3-60 6l-1-10c6-2 5-4-1-6z' fill='%23ffbf32'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.fita {
+  position: absolute;
+  z-index: 2;
+  height: 28px;
+  width: 112px;
+  background: color-mix(in oklab, var(--marca) 92%, transparent);
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 55%);
+  box-shadow: 0 1px 2px rgb(36 34 31 / 0.15);
+}
+.corte-diagonal {
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+}
+.corte-diagonal-direita {
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+.paralelogramo {
+  transform: skewX(-6deg);
+  overflow: hidden;
+  border-radius: var(--radius-cartao);
+}
+.paralelogramo > * {
+  transform: skewX(6deg) scale(1.16);
+}
+.papel-rasgado {
+  clip-path: polygon(0 6%, 8% 0, 22% 5%, 37% 0, 52% 6%, 70% 1%, 86% 7%, 100% 2%, 98% 40%, 100% 72%, 96% 100%, 78% 95%, 60% 100%, 41% 94%, 24% 100%, 8% 95%, 0 100%, 3% 64%, 0 32%);
+}
+.grao::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Cabeçalho do site: encolhe depois que a pessoa começa a rolar. */
+.cabecalho-site > div {
+  transition: height 240ms var(--ease-saida);
+}
+.cabecalho-site.compacto > div {
+  height: 64px;
 }

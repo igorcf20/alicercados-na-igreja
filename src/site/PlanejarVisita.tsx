@@ -1,9 +1,11 @@
 import { ArrowLeft, ArrowRight, CalendarPlus, Check, Minus, NavigationArrow, Plus, ShareNetwork, UserCircle, X } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useIgreja } from '../lib/cadastroIgreja'
 import { useMembros, useVisitasAvisadas } from '../lib/dados'
 import { chaveDoDia, formatar, relativo } from '../lib/datas'
 import { baixarArquivo } from '../lib/formularios'
+import { emServidor } from '../lib/servidor'
 import { COMO_CONHECEU } from '../lib/visitantes'
 import { arquivoDeAgenda, linkDoMapaDe, linkDoWhatsApp, proximaData, rotuloDoCulto, salaPorIdade, type Visita } from '../lib/visita'
 
@@ -344,7 +346,12 @@ export function PlanejarVisita() {
             <ArrowRight size={18} weight="bold" />
           </button>
         </div>
-        <p className="text-sm text-suave">Na demonstração, o aviso fica guardado só neste navegador e aparece no painel de gestão.</p>
+        <p className="text-sm text-suave">
+          {emServidor ? 'Seus dados ficam só com a equipe da igreja.' : 'Na demonstração, o aviso fica guardado só neste navegador e aparece no painel de gestão.'}{' '}
+          <Link to="/igreja/privacidade" className="elo">
+            Como cuidamos deles
+          </Link>
+        </p>
       </form>
     </div>
   )

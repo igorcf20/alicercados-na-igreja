@@ -1,8 +1,10 @@
-import { Check, Crosshair, MapPin, UsersThree } from '@phosphor-icons/react'
+import { Check, Crosshair, ListBullets, MapPin, MapTrifold, UsersThree } from '@phosphor-icons/react'
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Foto } from '../componentes/Foto'
 import { useGrupos, useMembros, useVisitantes } from '../lib/dados'
 import { chaveDoDia } from '../lib/datas'
+import { comPincel, FotoComFita } from './arte'
+import { container, tituloDeSecao } from './secoes'
 import { DIAS, gruposIniciais, maisPerto, quandoSeReune, rotuloDeDistancia, type PequenoGrupo, type Ponto } from '../lib/grupos'
 
 const Mapa = lazy(() => import('../componentes/MapaDeCelulas'))
@@ -88,7 +90,7 @@ function PedirParaConhecer({ grupo, aoTerminar }: { grupo: PequenoGrupo; aoTermi
 
 function Filtro({ ativo, aoClicar, children }: { ativo: boolean; aoClicar: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={ativo} onClick={aoClicar} className={`min-h-11 rounded-campo border px-4 text-sm font-medium transition-colors duration-150 ${ativo ? 'border-primaria bg-primaria text-neve' : 'border-linha hover:bg-superficie-2'}`}>
+    <button type="button" aria-pressed={ativo} onClick={aoClicar} className={`min-h-11 rounded-campo border px-4 text-sm font-medium transition-colors duration-150 ${ativo ? 'border-primaria bg-primaria text-sobre-primaria' : 'border-borda-campo hover:bg-superficie'}`}>
       {children}
     </button>
   )
@@ -119,6 +121,8 @@ export function CelulasPublicas() {
   const [origem, setOrigem] = useState<Origem | null>(null)
   const [buscando, setBuscando] = useState(false)
   const [aviso, setAviso] = useState('')
+  // no celular a lista vem primeiro; o mapa abre por um botão
+  const [verMapa, setVerMapa] = useState(false)
   const [refMapa, mapaVisivel] = useEmTela<HTMLDivElement>()
   const id = useId()
 
@@ -165,41 +169,51 @@ export function CelulasPublicas() {
   }, [maisProxima?.id, longe])
 
   return (
-    <section id="celulas" aria-labelledby="titulo-celulas" className="py-24 md:py-32">
-      <div className="mx-auto w-full max-w-[1400px] px-6 md:px-10">
-        <div data-revela className="max-w-3xl">
-          <h2 data-titulo id="titulo-celulas" className="text-4xl leading-none font-semibold md:text-6xl">
-            Uma célula perto de casa
-          </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-suave">Grupos pequenos que se reúnem nas casas durante a semana. Veja qual fica mais perto de você e peça para conhecer.</p>
-        </div>
-
-        <div data-revela className="mt-10 grid gap-4 rounded-cartao bg-tom p-4 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
-          <button type="button" onClick={usarLocalizacao} disabled={buscando} className="botao botao-cheio h-12 disabled:opacity-70">
-            <Crosshair size={18} /> {buscando ? 'Procurando você...' : 'Usar minha localização'}
-          </button>
-          <div className="grid gap-2 sm:max-w-sm">
-            <label htmlFor={`${id}-bairro`} className="text-sm font-medium">
-              Ou escolha o seu bairro
-            </label>
-            <select id={`${id}-bairro`} value={origem?.como === 'bairro' ? origem.bairro : ''} onChange={(e) => escolherBairro(e.target.value)} className="campo">
-              <option value="">Todos os bairros</option>
-              {bairros.map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
+    <section id="celulas" aria-labelledby="titulo-celulas" className="bg-areia py-20 md:py-32">
+      <div className={container}>
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div className="lg:col-span-6">
+            <div data-revela>
+              <h2 data-titulo id="titulo-celulas" className={tituloDeSecao}>
+                {comPincel('Células nos bairros')}
+              </h2>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-suave">Grupos pequenos que se reúnem nas casas durante a semana. Veja qual fica mais perto de você e peça para conhecer.</p>
+            </div>
+            <FotoComFita chave="celula" proporcao="16/10" corte="esquerda" className="mt-10 max-lg:hidden" />
           </div>
-          <p className="text-sm text-suave lg:col-span-2" aria-live="polite">
-            {aviso ||
-              (longe
-                ? `A célula mais perto fica ${rotuloDeDistancia(distancias!.get(maisProxima!.id)!)} de você. Esta é a igreja de demonstração; numa igreja de verdade aparecem as células da sua cidade.`
-                : maisProxima
-                  ? `A mais perto de ${origem?.como === 'bairro' ? origem.bairro : 'você'} é ${maisProxima.nome}, ${distancia(distancias!.get(maisProxima.id)!)}.`
-                  : 'A sua localização só é usada aqui na página, para ordenar as células. Ela não é enviada nem guardada.')}
-          </p>
+
+          {/* quadro escuro levemente inclinado com a busca, como na referência */}
+          <div data-revela className="carvao grid gap-5 rounded-cartao p-6 sm:p-8 lg:col-span-6 lg:-rotate-[1.5deg]">
+            <h3 className="text-2xl font-extrabold">Ache a célula mais perto de você</h3>
+            <button type="button" onClick={usarLocalizacao} disabled={buscando} className="botao botao-cheio h-13 justify-self-start disabled:opacity-70">
+              <Crosshair size={20} weight="bold" /> {buscando ? 'Procurando você...' : 'Usar minha localização'}
+            </button>
+            <div className="grid gap-2">
+              <label htmlFor={`${id}-bairro`} className="text-sm font-semibold">
+                Ou escolha o seu bairro
+              </label>
+              <div className="relative">
+                <MapPin size={20} weight="fill" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-marca" />
+                <select id={`${id}-bairro`} value={origem?.como === 'bairro' ? origem.bairro : ''} onChange={(e) => escolherBairro(e.target.value)} className="campo h-13 pl-12">
+                  <option value="">Todos os bairros</option>
+                  {bairros.map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed text-suave" aria-live="polite">
+              {aviso ||
+                (longe
+                  ? `A célula mais perto fica ${rotuloDeDistancia(distancias!.get(maisProxima!.id)!)} de você. Esta é a igreja de demonstração; numa igreja de verdade aparecem as células da sua cidade.`
+                  : maisProxima
+                    ? `A mais perto de ${origem?.como === 'bairro' ? origem.bairro : 'você'} é ${maisProxima.nome}, ${distancia(distancias!.get(maisProxima.id)!)}.`
+                    : 'A sua localização só é usada aqui na página, para ordenar as células. Ela não é enviada nem guardada.')}
+            </p>
+          </div>
         </div>
 
-        <div data-revela className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+        <div data-revela className="mt-16 flex flex-wrap gap-x-6 gap-y-3">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Para quem">
             {publicos.map((p) => (
               <Filtro key={p} ativo={publico === p} aoClicar={() => setPublico(p)}>
@@ -219,8 +233,19 @@ export function CelulasPublicas() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-          <div ref={refMapa} className="h-80 md:h-[26rem] lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-[40rem]">
+        <div role="group" aria-label="Como ver as células" className="mt-6 inline-flex rounded-campo border-[1.5px] border-borda-campo p-1 lg:hidden">
+          {[
+            { mapa: false, rotulo: 'Lista', Icone: ListBullets },
+            { mapa: true, rotulo: 'Mapa', Icone: MapTrifold },
+          ].map(({ mapa, rotulo, Icone }) => (
+            <button key={rotulo} type="button" aria-pressed={verMapa === mapa} onClick={() => setVerMapa(mapa)} className={`flex min-h-11 items-center gap-2 rounded-[9px] px-4 font-semibold ${verMapa === mapa ? 'bg-primaria text-sobre-primaria' : ''}`}>
+              <Icone size={18} /> {rotulo}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+          <div ref={refMapa} className={`${verMapa ? '' : 'max-lg:hidden'} h-80 md:h-[26rem] lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-[40rem]`}>
             {mapaVisivel ? (
               <Suspense fallback={<div className="esqueleto h-full rounded-cartao" aria-hidden="true" />}>
                 <Mapa
@@ -239,14 +264,14 @@ export function CelulasPublicas() {
           </div>
 
           {lista.length === 0 ? (
-            <div className="rounded-cartao bg-superficie-2 p-8">
+            <div className={`${verMapa ? 'max-lg:hidden' : ''} rounded-cartao bg-superficie p-8`}>
               <p className="font-semibold">Nenhuma célula com esses filtros.</p>
               <button type="button" onClick={() => (setPublico(TODOS), setDia(null))} className="mt-3 font-medium text-primaria underline decoration-linha underline-offset-4">
                 Ver todas
               </button>
             </div>
           ) : (
-            <ul className="grid gap-4">
+            <ul className={`${verMapa ? 'max-lg:hidden' : ''} grid gap-4`}>
               {lista.map((g) => {
                 const lider = porId(g.lider)
                 const fechada = g.aberta === false

@@ -35,22 +35,29 @@ function operar<T>(modo: IDBTransactionMode, acao: (loja: IDBObjectStore) => IDB
 export const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp']
 
 /** Reduz a foto para caber em 1600 px, grava e devolve a referência. Recusa o que não for imagem. */
-export async function guardarImagem(arquivo: File): Promise<string> {
+export async function guardarImagem(arquivo: File, transparente = false, privada = false): Promise<string> {
   if (!TIPOS_ACEITOS.includes(arquivo.type)) throw new Error('Envie uma foto em JPG, PNG ou WebP.')
   if (arquivo.size > 20 * 1024 * 1024) throw new Error('A foto passa de 20 MB. Escolha uma menor.')
   const bitmap = await createImageBitmap(arquivo).catch(() => {
     throw new Error('Não foi possível ler essa foto.')
   })
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(bitmap.width, bitmap.height))
+  const escala = Math.min(1, (transparente ? 512 : LADO_MAXIMO) / Math.max(bitmap.width, bitmap.height))
   const tela = document.createElement('canvas')
   tela.width = Math.round(bitmap.width * escala)
   tela.height = Math.round(bitmap.height * escala)
-  tela.getContext('2d')!.drawImage(bitmap, 0, 0, tela.width, tela.height)
+  const desenho = tela.getContext('2d')!
+  // JPG não tem transparência: sem um fundo branco ela sairia preta
+  if (!transparente) {
+    desenho.fillStyle = '#fff'
+    desenho.fillRect(0, 0, tela.width, tela.height)
+  }
+  desenho.drawImage(bitmap, 0, 0, tela.width, tela.height)
   bitmap.close()
-  const reduzida = await new Promise<Blob | null>((ok) => tela.toBlob(ok, 'image/jpeg', 0.82))
+  const tipo = transparente ? 'image/png' : 'image/jpeg'
+  const reduzida = await new Promise<Blob | null>((ok) => tela.toBlob(ok, tipo, 0.82))
   if (!reduzida) throw new Error('Não foi possível preparar essa foto.')
   if (emServidor) {
-    const r = await fetch('/api/imagens', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: reduzida })
+    const r = await fetch(privada ? '/api/imagens?privada=1' : '/api/imagens', { method: 'POST', headers: { 'content-type': tipo }, body: reduzida })
     const dados = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(dados.erro ?? 'Não foi possível enviar a foto.')
     return `srv:${dados.id}`

@@ -102,7 +102,7 @@ export function MembroForm() {
             <input id={`${id}-aniversario`} value={f.aniversario} onChange={(e) => rascunho.mudar({ aniversario: e.target.value })} placeholder="14/03" inputMode="numeric" className="campo num" aria-invalid={!!erros.aniversario} />
           </Campo>
         </div>
-        <CampoDeImagem rotulo="Foto" ajuda="Opcional. Aparece na ficha e nas escalas." valor={f.foto} aoMudar={(foto) => rascunho.mudar({ foto })} proporcao="1/1" opcional />
+        <CampoDeImagem privada rotulo="Foto" ajuda="Opcional. Aparece na ficha e nas escalas." valor={f.foto} aoMudar={(foto) => rascunho.mudar({ foto })} proporcao="1/1" opcional />
       </Secao>
 
       <Secao titulo="Contato">

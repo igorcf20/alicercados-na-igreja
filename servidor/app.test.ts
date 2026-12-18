@@ -189,6 +189,69 @@ describe('contas e arquivos', () => {
     expect((await enviar(ana, 'x')).status).toBe(403)
     expect((await enviar(pastor, '<html>')).status).toBe(415)
   })
+  it('foto de pessoa só abre para quem entrou; foto do site abre para todos', async () => {
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+    const enviar = async (privada: boolean) => (await (await fetch(`${base}/api/imagens${privada ? '?privada=1' : ''}`, { method: 'POST', headers: { cookie: pastor, 'content-type': 'image/jpeg' }, body: jpg })).json() as Json).id as string
+    const daPessoa = await enviar(true)
+    const doSite = await enviar(false)
+    expect((await pedir(`/api/imagens/${daPessoa}`)).status).toBe(404)
+    const comLogin = await pedir(`/api/imagens/${daPessoa}`, { cookie: ana })
+    expect(comLogin.status).toBe(200)
+    expect(comLogin.cabecalhos.get('cache-control')).toContain('private')
+    expect((await pedir(`/api/imagens/${doSite}`)).status).toBe(200)
+  })
+  it('foto de membro enviada como pública vai para a pasta privada ao salvar o cadastro', async () => {
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 4, 5, 6])
+    const id = (await (await fetch(`${base}/api/imagens`, { method: 'POST', headers: { cookie: pastor, 'content-type': 'image/jpeg' }, body: jpg })).json() as Json).id as string
+    expect((await pedir(`/api/imagens/${id}`)).status).toBe(200)
+    const lista = banco.ler('membros').valor as Json[]
+    await gravar('membros', lista.map((m) => (m.id === '1' ? { ...m, foto: `srv:${id}` } : m)), pastor)
+    expect((await pedir(`/api/imagens/${id}`)).status).toBe(404)
+    expect((await pedir(`/api/imagens/${id}`, { cookie: ana })).status).toBe(200)
+  })
+  it('biblioteca de músicas: a gestão grava, membro não altera, sem conta não lê', async () => {
+    const musica = { id: 'm1', titulo: 'Teste', tom: 'C', partes: [{ nome: 'Verso', linhas: ['a'] }] }
+    expect((await gravar('musicas', [musica], pastor)).status).toBe(200)
+    expect((await gravar('musicas', [], ana)).status).toBe(403)
+    expect((banco.ler('musicas').valor as Json[]).length).toBe(1)
+    expect((await pedir('/api/inicio')).json.dados.musicas?.valor).toBeUndefined()
+    expect((await pedir('/api/inicio', { cookie: secretaria })).json.dados.musicas.valor).toHaveLength(1)
+  })
+  it('telão ao vivo: só a equipe ouve e troca, e o servidor limpa o que chega', async () => {
+    expect((await pedir('/api/culto/sinal')).status).toBe(401)
+    expect((await pedir('/api/culto/sinal', { cookie: ana })).status).toBe(403)
+    expect((await pedir('/api/culto/sinal', { metodo: 'POST', cookie: ana, corpo: { slide: null } })).status).toBe(403)
+
+    const ouvir = await fetch(`${base}/api/culto/sinal`, { headers: { cookie: secretaria } })
+    expect(ouvir.headers.get('content-type')).toBe('text/event-stream')
+    const leitor = ouvir.body!.getReader()
+    const proximo = async () => {
+      let lido = ''
+      while (!lido.includes('\n\n')) lido += new TextDecoder().decode((await leitor.read()).value)
+      return JSON.parse(/data: (.*)/.exec(lido)![1]) as Json
+    }
+    expect((await proximo()).slide).toBeNull()
+
+    const enviado = { slide: { linhas: ['Graça', 42], rodape: 'Hino', intruso: 'x' }, escuro: 'sim', posicao: { item: 'a', indice: 2 }, extra: 1 }
+    expect((await pedir('/api/culto/sinal', { metodo: 'POST', cookie: pastor, corpo: enviado })).status).toBe(200)
+    expect(await proximo()).toEqual({ slide: { linhas: ['Graça'], rodape: 'Hino' }, escuro: false, tela: null, seguinte: null, posicao: { item: 'a', indice: 2 }, id: null })
+    await leitor.cancel()
+
+    // quem abre o telão depois recebe o que já está no ar
+    const depois = await fetch(`${base}/api/culto/sinal`, { headers: { cookie: pastor } })
+    const r2 = depois.body!.getReader()
+    const primeiro = new TextDecoder().decode((await r2.read()).value)
+    expect(primeiro).toContain('Graça')
+    await r2.cancel()
+  })
+  it('apagar uma conta apaga também o que só ela guardava', async () => {
+    const id = banco.criarUsuario({ email: 'some@t.exemplo', nome: 'Some', papel: 'membro', senha: 'senha-de-teste' })
+    const quem = await entrar('some@t.exemplo')
+    expect((await pedir('/api/dados/inscricoes', { metodo: 'PUT', cookie: quem, corpo: { versao: 0, valor: ['batismo'] } })).status).toBe(200)
+    expect(banco.ler(`u:${id}:inscricoes`).versao).toBe(1)
+    expect((await pedir(`/api/acessos/${id}`, { metodo: 'DELETE', cookie: pastor })).status).toBe(200)
+    expect(banco.ler(`u:${id}:inscricoes`).versao).toBe(0)
+  })
   it('entrega o site com a marca do servidor e não sai da pasta', async () => {
     expect((await pedir('/igreja')).texto).toContain(MARCA_DO_SERVIDOR)
     for (const caminho of ['/..%2f..%2fpackage.json', '/%2e%2e/%2e%2e/package.json', '/assets/..%5c..%5cpackage.json']) {

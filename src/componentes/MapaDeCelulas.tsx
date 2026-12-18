@@ -11,7 +11,7 @@ import type { Ponto } from '../lib/grupos'
 
 export type Marcador = { id: string; nome: string; ponto: Ponto; fechada?: boolean }
 
-const cor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#1d4a35'
+const cor = (nome: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || '#24221f'
 
 export default function MapaDeCelulas({
   marcadores,
@@ -72,7 +72,7 @@ export default function MapaDeCelulas({
       pontos.push(g.ponto)
     }
     if (voce) {
-      L.circleMarker(voce, { radius: 8, color: '#ffffff', weight: 3, fillColor: cor('--acento'), fillOpacity: 1 }).bindTooltip('Você', { direction: 'top' }).addTo(c)
+      L.circleMarker(voce, { radius: 8, color: '#ffffff', weight: 3, fillColor: cor('--marca'), fillOpacity: 1 }).bindTooltip('Você', { direction: 'top' }).addTo(c)
       pontos.push(voce)
     }
     const sel = marcadores.find((g) => g.id === selecionada)

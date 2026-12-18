@@ -14,6 +14,15 @@ export type DadosDaIgreja = {
   endereco: string
   bairro: string
   email: string
+  /** CNPJ da igreja, para a política de privacidade */
+  cnpj: string
+  /** quem responde pelos dados pessoais (encarregado da LGPD) */
+  encarregado: string
+  logo: string
+  fotoAbertura: string
+  fotoAoVivo: string
+  fotoVisita: string
+  fotoDevocional: string
   cultos: Culto[]
 }
 

@@ -82,6 +82,19 @@ export const formulariosIniciais: Formulario[] = [
     ],
   },
   {
+    id: 'pedido-de-oracao',
+    titulo: 'Pedido de oração',
+    descricao: 'A equipe de intercessão ora por cada pedido durante a semana. Se quiser conversar com alguém, deixe um telefone.',
+    capa: 'devocional',
+    onde: 'site',
+    ativo: true,
+    campos: [
+      { id: 'pedido', rotulo: 'Pelo que podemos orar?', tipo: 'paragrafo', obrigatorio: true },
+      { id: 'nome', rotulo: 'Seu nome', tipo: 'texto', obrigatorio: false, ajuda: 'Pode deixar em branco.' },
+      { id: 'telefone', rotulo: 'Telefone, se quiser que alguém ligue', tipo: 'telefone', obrigatorio: false },
+    ],
+  },
+  {
     id: 'novos-membros',
     titulo: 'Classe de novos membros',
     descricao: 'Quatro encontros para conhecer a história da igreja, o que cremos e como servir. Quem concluir pode se batizar em janeiro.',

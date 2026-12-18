@@ -6,13 +6,16 @@
   POST /api/entrar | /api/sair | /api/senha
   GET  /api/acessos           contas (só gestão); POST cria; DELETE /api/acessos/:id
   POST /api/imagens           foto JPG (só gestão); GET /api/imagens/:id
+  GET  /api/culto/sinal       o que está no telão, ao vivo (eventos do servidor; só gestão)
+  POST /api/culto/sinal       troca o que está no telão (só gestão)
 */
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { PAPEIS, senhaProvisoria, type Banco } from './banco.ts'
 import { gestao, gravar, PESSOAIS, VAZIO, ver, type Papel, type Quem } from './regras.ts'
+import { limparSinal, SINAL_VAZIO } from './sinal.ts'
 
 const COOKIE = 'sessao'
 const CORPO_MAXIMO = 2_000_000
@@ -75,6 +78,11 @@ async function corpo(req: IncomingMessage): Promise<Record<string, unknown>> {
 
 const tokenDe = (req: IncomingMessage) => new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(req.headers.cookie ?? '')?.[1]
 
+const FORMATOS: Record<string, { extensao: string; assinatura: number[] }> = {
+  'image/jpeg': { extensao: 'jpg', assinatura: [0xff, 0xd8] },
+  'image/png': { extensao: 'png', assinatura: [0x89, 0x50, 0x4e, 0x47] },
+}
+
 export function criarApp({ banco, site, fotos, atrasDeProxy = false }: { banco: Banco; site: string; fotos: string; atrasDeProxy?: boolean }) {
   // contagem em memória: tentativas de senha e envios sem conta, por endereço
   const contagens = new Map<string, { vezes: number; ate: number }>()
@@ -88,6 +96,31 @@ export function criarApp({ banco, site, fotos, atrasDeProxy = false }: { banco: 
   const endereco = (req: IncomingMessage) => (atrasDeProxy && String(req.headers['x-real-ip'] ?? '')) || req.socket.remoteAddress || '?'
 
   const ler = (chave: string) => banco.ler(chave).valor
+
+  // o telão ao vivo: fica só em memória; ao reiniciar o servidor, o telão volta vazio
+  let sinalDoTelao = JSON.stringify(SINAL_VAZIO)
+  const telas = new Set<ServerResponse>()
+  const transmitir = () => telas.forEach((t) => t.write(`data: ${sinalDoTelao}\n\n`))
+  // um comentário a cada 25 s mantém a conexão aberta através do proxy
+  const pulso = setInterval(() => telas.forEach((t) => t.write(': pulso\n\n')), 25_000)
+  pulso.unref()
+
+  /** a foto da ficha de um membro fica na pasta privada, mesmo a enviada antes dessa regra existir */
+  function protegerFotosDeMembros() {
+    const membros = ler('membros')
+    if (!Array.isArray(membros)) return
+    for (const m of membros as { foto?: unknown }[]) {
+      const id = typeof m.foto === 'string' ? /^srv:([0-9a-f-]{36})$/.exec(m.foto)?.[1] : undefined
+      if (!id) continue
+      for (const f of Object.values(FORMATOS)) {
+        const aberta = join(fotos, `${id}.${f.extensao}`)
+        if (!existsSync(aberta)) continue
+        mkdirSync(join(fotos, 'privadas'), { recursive: true })
+        renameSync(aberta, join(fotos, 'privadas', `${id}.${f.extensao}`))
+      }
+    }
+  }
+  protegerFotosDeMembros()
 
   const cookie = (req: IncomingMessage, token: string, segundos: number) => {
     const seguro = atrasDeProxy && req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
@@ -185,12 +218,34 @@ export function criarApp({ banco, site, fotos, atrasDeProxy = false }: { banco: 
         const resultado = gravar(chave, u, comContagens(chave, valor, u, -1), ler)
         if (!resultado) throw new Recusa(u ? 403 : 401, 'Sem permissão para essa mudança.')
         banco.escrever(chave, resultado.valor)
-        if (chave === 'membros') banco.soltarMembrosAusentes(new Set((resultado.valor as Item[]).map((m) => m.id)))
+        if (chave === 'membros') {
+          banco.soltarMembrosAusentes(new Set((resultado.valor as Item[]).map((m) => m.id)))
+          protegerFotosDeMembros()
+        }
       }
       return responder(res, 200, visao(chave, u) ?? { valor: VAZIO[chave], versao: banco.ler(chave).versao })
     }
 
     if (!u) throw new Recusa(401, 'Entre para continuar.')
+
+    if (caminho === '/api/culto/sinal') {
+      if (!gestao(u)) throw new Recusa(403, 'Só a equipe opera o telão.')
+      if (req.method === 'GET') {
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' })
+        res.write(`retry: 2000\ndata: ${sinalDoTelao}\n\n`)
+        telas.add(res)
+        req.on('close', () => telas.delete(res))
+        return
+      }
+      if (req.method === 'POST') {
+        limitar(`sinal:${u.id}`, 600, 60_000)
+        const limpo = limparSinal(await corpo(req))
+        if (!limpo) throw new Recusa(400, 'Sinal inválido.')
+        sinalDoTelao = JSON.stringify(limpo)
+        transmitir()
+        return responder(res, 200, {})
+      }
+    }
 
     if (rota === 'POST /api/senha') {
       limitar(`senha:${u.id}`, 10)
@@ -203,12 +258,16 @@ export function criarApp({ banco, site, fotos, atrasDeProxy = false }: { banco: 
 
     if (rota === 'POST /api/imagens') {
       if (!gestao(u)) throw new Recusa(403, 'Só a gestão envia fotos.')
-      if (req.headers['content-type'] !== 'image/jpeg') throw new Recusa(415, 'Envie um JPG.')
+      // foto de pessoa (ficha de membro) vai para a pasta privada: só abre para quem entrou
+      const privada = new URL(req.url ?? '/', 'http://local').searchParams.get('privada') === '1'
+      const formato = FORMATOS[req.headers['content-type'] ?? '']
+      if (!formato) throw new Recusa(415, 'Envie um JPG ou PNG.')
       const bytes = await receber(req, FOTO_MAXIMA)
-      if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Recusa(415, 'O arquivo não é um JPG.')
+      if (!formato.assinatura.every((b, i) => bytes[i] === b)) throw new Recusa(415, 'O arquivo não é a imagem que diz ser.')
       const id = randomUUID()
-      mkdirSync(fotos, { recursive: true })
-      writeFileSync(join(fotos, `${id}.jpg`), bytes)
+      const destino = privada ? join(fotos, 'privadas') : fotos
+      mkdirSync(destino, { recursive: true })
+      writeFileSync(join(destino, `${id}.${formato.extensao}`), bytes)
       return responder(res, 201, { id })
     }
 
@@ -271,9 +330,17 @@ export function criarApp({ banco, site, fotos, atrasDeProxy = false }: { banco: 
       const caminho = new URL(req.url ?? '/', 'http://local').pathname
       const foto = /^\/api\/imagens\/([0-9a-f-]{36})$/.exec(caminho)
       if (req.method === 'GET' && foto) {
-        const alvo = join(fotos, `${foto[1]}.jpg`)
-        if (!existsSync(alvo)) throw new Recusa(404, 'Foto não encontrada.')
-        res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable' })
+        const procurar = (pasta: string) =>
+          Object.entries(FORMATOS)
+            .map(([tipo, f]) => [tipo, join(pasta, `${foto[1]}.${f.extensao}`)] as const)
+            .find(([, a]) => existsSync(a))
+        const publica = procurar(fotos)
+        // foto privada sem login responde igual a uma que não existe, para não revelar que existe
+        const tokenDaFoto = publica ? undefined : tokenDe(req)
+        const privada = publica ? undefined : tokenDaFoto && banco.daSessao(tokenDaFoto) ? procurar(join(fotos, 'privadas')) : undefined
+        const [tipo, alvo] = publica ?? privada ?? ['', '']
+        if (!alvo) throw new Recusa(404, 'Foto não encontrada.')
+        res.writeHead(200, { 'content-type': tipo, 'cache-control': publica ? 'public, max-age=31536000, immutable' : 'private, max-age=86400' })
         return void res.end(readFileSync(alvo))
       }
       const token = tokenDe(req)

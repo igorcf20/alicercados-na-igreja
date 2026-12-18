@@ -4,6 +4,7 @@ import { Marca } from '../componentes/Marca'
 import { Campo } from '../componentes/ui'
 import { useIgreja } from '../lib/cadastroIgreja'
 import { usuario } from '../lib/armazem'
+import { limparRascunhos } from '../lib/rascunho'
 import { chamar } from '../lib/servidor'
 
 const destinoPadrao = () => (usuario?.papel === 'membro' ? '/membro' : '/painel')
@@ -35,7 +36,7 @@ export default function Entrar() {
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-sm content-center gap-6 px-5 py-10">
       <Link to="/igreja" aria-label={`${igreja.nome}, site`}>
-        <Marca nome={igreja.nome} className="text-lg text-primaria" />
+        <Marca nome={igreja.nome} logo={igreja.logo} className="text-lg text-primaria" />
       </Link>
 
       {!usuario ? (
@@ -91,7 +92,15 @@ export default function Entrar() {
           <button
             type="button"
             className="botao botao-quieto"
-            onClick={() => chamar('/api/sair').then(() => window.location.assign('/entrar'), (f: Error) => setErro(f.message))}
+            onClick={() =>
+              chamar('/api/sair').then(
+                () => {
+                  limparRascunhos(0)
+                  window.location.assign('/entrar')
+                },
+                (f: Error) => setErro(f.message),
+              )
+            }
           >
             Sair
           </button>

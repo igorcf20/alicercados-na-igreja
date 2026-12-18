@@ -14,7 +14,7 @@ export function FaixaDeBanner({ banner: b, previa, compacto }: { banner: Banner;
   const conteudo = (
     <div className={`grid overflow-hidden rounded-cartao bg-tom text-tinta ${compacto ? '' : 'md:grid-cols-2'}`}>
       <div className={`flex flex-col items-start justify-center ${compacto ? 'order-2 p-5' : 'max-md:order-2 p-6 md:p-12 lg:p-16'}`}>
-        <p className={`max-w-xl font-display leading-[1.02] font-semibold tracking-[-0.025em] text-balance ${compacto ? 'text-2xl' : 'text-3xl md:text-5xl'}`}>{b.titulo}</p>
+        <p className={`max-w-xl leading-[1.02] font-extrabold tracking-[-0.03em] text-balance ${compacto ? 'text-2xl' : 'text-3xl md:text-5xl'}`}>{b.titulo}</p>
         {b.texto && <p className={`mt-3 max-w-md leading-relaxed text-suave ${compacto ? 'text-sm' : 'md:text-lg'}`}>{b.texto}</p>}
         {botao}
       </div>

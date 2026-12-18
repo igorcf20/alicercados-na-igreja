@@ -82,7 +82,11 @@ export function abrirBanco(pasta: string) {
       sql('UPDATE usuarios SET senha = ? WHERE id = ?').run(guardarSenha(senha), id)
       sql('DELETE FROM sessoes WHERE usuario = ?').run(id)
     },
-    removerUsuario: (id: number) => void sql('DELETE FROM usuarios WHERE id = ?').run(id),
+    /** apaga a conta e, junto, o que só ela guardava (inscrições, avisos lidos, agenda pessoal...) */
+    removerUsuario(id: number) {
+      sql("DELETE FROM colecoes WHERE chave LIKE ?").run(`u:${id}:%`)
+      sql('DELETE FROM usuarios WHERE id = ?').run(id)
+    },
     /** quem foi apagado do cadastro perde o vínculo e sai; um id reaproveitado não herda a conta */
     soltarMembrosAusentes(ids: Set<string>) {
       for (const u of this.usuarios()) {

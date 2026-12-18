@@ -2,11 +2,10 @@ import { gsap, ScrollTrigger } from '../lib/animar'
 import { reais } from '../lib/dinheiro'
 
 /*
-  Movimento do site público. Cada efeito conta alguma coisa: o título chega, a foto se revela,
+  Movimento do site público. Cada efeito conta alguma coisa: o título chega e o pincel risca a palavra, a foto se revela,
   o número é somado, o menu mostra onde a pessoa está.
 */
 
-const um = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)
 const todos = <T extends Element = HTMLElement>(s: string) => gsap.utils.toArray<T>(s)
 
 /** Indica no menu a seção que está na tela. Vale mesmo para quem pediu menos movimento. */
@@ -44,8 +43,14 @@ export function movimentoDoSite() {
       .fromTo(c.firstElementChild, { scale: 1.25 }, { scale: 1, duration: 1.8, clearProps: 'transform' }, 0)
   })
 
-  // o fio acima dos horários é traçado quando eles aparecem
-  gsap.fromTo('[data-fio]', { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: 'saida', scrollTrigger: { trigger: '[data-fio]', start: 'top 95%', once: true } })
+  // o pincel amarelo risca a palavra logo depois que o título chega
+  todos('[data-titulo] [data-pincel]').forEach((p) => {
+    gsap.fromTo(
+      p,
+      { clipPath: 'inset(0 100% 0 0)' },
+      { clipPath: 'inset(0 0% 0 0)', duration: 0.8, delay: 0.45, ease: 'power2.out', scrollTrigger: { trigger: p, start: 'top 90%', once: true } },
+    )
+  })
 
   // entradas e saídas do mês somadas diante de quem lê; só o texto do nó muda, o React segue dono dele
   const contas = todos('[data-conta]')
@@ -66,26 +71,4 @@ export function movimentoDoSite() {
     })
   })
   return () => contas.forEach((el) => el.firstChild && (el.firstChild.nodeValue = reais(Number(el.dataset.conta))))
-}
-
-/** Computador: o passeio horizontal pelos ministérios, com profundidade nas fotos e uma barra do caminho. */
-export function passeioDosMinisterios() {
-  const trilho = um('[data-trilho]')
-  const palco = um('[data-palco]')
-  if (!trilho || !palco) return
-  const distancia = () => Math.max(0, trilho.scrollWidth - palco.clientWidth)
-  const passeio = gsap.to(trilho, {
-    x: () => -distancia(),
-    ease: 'none',
-    scrollTrigger: { trigger: palco, start: 'top top', end: () => `+=${distancia()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
-  })
-  gsap.fromTo('[data-progresso]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: palco, start: 'top top', end: () => `+=${distancia()}`, scrub: 0.6 } })
-  // cada foto desliza um pouco mais devagar que o quadro dela
-  todos('[data-deriva]').forEach((foto) => {
-    gsap.fromTo(
-      foto,
-      { xPercent: -7, scale: 1.16 },
-      { xPercent: 7, scale: 1.16, ease: 'none', scrollTrigger: { trigger: foto.parentElement, containerAnimation: passeio, start: 'left right', end: 'right left', scrub: true } },
-    )
-  })
 }

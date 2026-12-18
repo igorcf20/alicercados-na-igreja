@@ -1,3 +1,4 @@
+import { useIgreja } from '../lib/cadastroIgreja'
 import { ArrowLeft, Check, CheckCircle } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router-dom'
 import { Foto } from '../componentes/Foto'
@@ -64,6 +65,7 @@ function Leitura({ id }: { id: string }) {
 }
 
 export function Devocionais() {
+  const { fotoDevocional } = useIgreja()
   const { id } = useParams()
   const [lidos] = useArmazem<string[]>('devocionais-lidos', [])
   if (id && devocionais.some((d) => d.id === id)) return <Leitura id={id} />
@@ -77,7 +79,7 @@ export function Devocionais() {
       </p>
 
       <Link to={`/membro/devocionais/${primeiro.id}`} className="group mt-6 block">
-        <Foto chave="devocional" proporcao="3/2" className="rounded-cartao" />
+        <Foto chave={fotoDevocional} proporcao="3/2" className="rounded-cartao" />
         <p className="mt-4 text-sm text-suave">
           {primeiro.referencia} · {primeiro.minutos} min
         </p>

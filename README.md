@@ -29,18 +29,21 @@ O evento criado no painel aparece no site, abre inscrição no portal e entra na
 
 Endereço na demonstração: `/igreja`
 
-- Abertura clara, com fotos da igreja, horários e o próximo culto calculado sozinho.
+- Visual próprio: faixas em carvão e marfim, amarelo como única cor de destaque, fotos com corte diagonal e fita, e uma só família de letra (Plus Jakarta Sans). Tema claro e escuro, e as animações respeitam quem pede menos movimento no aparelho.
+- Abertura com a frase da igreja, foto da recepção, endereço e o botão para planejar a visita.
+- Horários dos cultos e os próximos sete dias, dia a dia, com os eventos públicos.
 - Banners de destaque, que a secretaria cria, ordena e pausa pelo painel.
-- Transmissão ao vivo e versículo do dia, numa faixa discreta.
+- **Podemos orar por você?:** pedido de oração direto no site, sem login. O pedido chega à equipe e não é publicado; o nome é opcional. Na instalação própria, basta criar em Formulários um formulário público com "oração" no título.
 - **Planeje sua visita:** em três passos curtos a pessoa escolhe o culto, diz quem vem (com a idade de cada criança, que já mostra a sala certa) e deixa o contato. Se a pessoa não fala português, diz o idioma, e a recepção é avisada para procurar alguém que fale com ela. No fim recebe um roteiro com o dia, o caminho no mapa, o arquivo para pôr na agenda do celular e um botão para mandar tudo a quem vem junto. O aviso chega ao painel.
 - **Células perto de casa:** a pessoa usa a localização do celular ou escolhe o bairro, e as células aparecem da mais perto para a mais longe, com a distância e um mapa (OpenStreetMap). No mapa cada célula é um círculo no bairro, nunca a porta da casa; o endereço fica com a liderança. Filtro por público e por dia, e um pedido para conhecer que vira ficha de visitante, já com o líder como responsável. A localização é usada só na página: não é enviada nem guardada.
 - Agenda com os próximos eventos. Só aparecem os eventos públicos.
 - **Dízimos e ofertas por Pix:** QR Code e "copia e cola" com o valor escolhido. A tesouraria define a chave em Finanças; a demonstração usa uma chave que não existe.
 - **Transmissão ao vivo:** a igreja cola em Site o endereço do canal ou de um vídeo do YouTube e o player aparece na página.
 - Ministérios, cada um com página própria: capa, texto, liderança, horário e galeria.
-- Prestação de contas resumida.
+- Prestação de contas resumida, com entradas, saídas e para onde foi cada parte.
 - Página de cada evento com foto de capa, data, local, vagas e galeria de fotos.
 - Formulários abertos ao público, como o pedido de visita pastoral, com link no rodapé.
+- **Privacidade e seus dados** (`/igreja/privacidade`): o que a igreja guarda, para quê, quem vê e como pedir para corrigir ou apagar, conforme a LGPD. A página usa o nome, o CNPJ, o endereço, o e-mail e quem responde pelos dados, preenchidos em Painel > Igreja. É um ponto de partida: revise com quem cuida da parte jurídica da igreja antes de receber dados reais.
 
 | Banners e horários | Agenda |
 | --- | --- |
@@ -88,11 +91,11 @@ Cada evento pode ser aberto a todos ou reservado a grupos: membros, líderes ou 
 
 #### Cadastros que guardam rascunho
 
-Pessoas, eventos, banners e páginas de ministério são preenchidos em páginas próprias. O que é digitado fica guardado como rascunho a cada alteração. Se a pessoa fechar a aba ou sair da página, o rascunho está lá quando ela voltar, e a lista avisa que há um cadastro por terminar.
+Pessoas, eventos, banners e páginas de ministério são preenchidos em páginas próprias. O que é digitado fica guardado como rascunho a cada alteração. Se a pessoa fechar a aba ou sair da página, o rascunho está lá quando ela voltar, e a lista avisa que há um cadastro por terminar. Como um rascunho pode ter dados de pessoas, ele é apagado do navegador depois de 7 dias e ao sair da conta.
 
 #### Capa, galeria e banners
 
-Eventos e ministérios aceitam foto de capa e galeria. As fotos podem ser enviadas do aparelho ou escolhidas na biblioteca da igreja. As enviadas são reduzidas antes de guardar, para não pesar.
+Eventos e ministérios aceitam foto de capa e galeria. As fotos podem ser enviadas do aparelho ou escolhidas na biblioteca da igreja. As enviadas são reduzidas antes de guardar, para não pesar. No servidor, a foto da ficha de um membro só abre para quem entrou com e-mail e senha; fotos de eventos, ministérios e do site abrem para todos.
 
 #### Membros
 
@@ -229,14 +232,23 @@ Pensado primeiro para o celular.
 
 ### 4. Central de culto
 
-Endereço na demonstração: `/culto` para o operador e `/culto/tela` para o telão.
+Endereço na demonstração: `/culto` para o operador, `/culto/tela` para o telão, `/culto/palco` para o monitor de palco e `/culto/controle` para o celular.
 
 - Roteiro do culto com músicas e passagens bíblicas.
-- Slides gerados a partir das partes da música ou dos versículos.
-- Prévia do que está no ar, botão de escurecer e atalhos de teclado.
-- O telão abre em outra janela e acompanha o operador em tempo real.
+- **Biblioteca de músicas da igreja:** cadastre e edite as letras ali mesmo. Basta colar a letra separando as partes com uma linha em branco; o nome da parte vai entre colchetes, como [Refrão]. Partes longas viram mais de um slide sozinhas. A busca encontra a música pelo título ou por um trecho da letra, sem precisar de acento. O que está sendo digitado fica como rascunho até salvar.
+- **Telas rápidas:** logo da igreja entre um momento e outro, contagem regressiva até o início do culto e mensagem rápida (um recado da recepção, um carro com o farol aceso).
+- **Tela de palco:** para quem canta e prega, com o que está no telão, o que vem a seguir e a hora.
+- Prévia do que está no ar e atalhos de teclado: setas ou espaço passam, 1 a 9 vão direto ao slide, L mostra o logo, B escurece e Esc limpa.
+- **Controle pelo celular:** o botão "Controlar pelo celular" mostra um QR code. No celular abre um controle com botões grandes embaixo, ao alcance do polegar: próximo, voltar, logo, escurecer e limpar, além da lista de slides e do roteiro.
+- Com o servidor da igreja, central, celular, telão e tela de palco ficam ligados em tempo real, cada um no seu aparelho: o que um troca, os outros acompanham. Se a internet cair, aparece o aviso "Sem conexão" e tudo se reconecta sozinho quando ela volta. Só contas da equipe operam o telão. Na demonstração, sem servidor, funciona entre janelas do mesmo navegador.
+- As letras de músicas de terceiros pedem licença para projeção (por exemplo, CCLI); cada igreja cuida da sua.
 
-![Central de culto](public/prints/culto.jpg)
+| | |
+|---|---|
+| ![Central de culto com a biblioteca de músicas e as telas rápidas](public/prints/culto.jpg) | ![Contagem regressiva no telão](public/prints/culto-contagem.jpg) |
+| ![Tela de palco com o slide atual, o próximo e a hora](public/prints/culto-palco.jpg) | ![Cadastro de música com a letra separada em partes](public/prints/culto-musica.jpg) |
+
+<img src="public/prints/culto-controle.jpg" alt="Controle do telão no celular, com o roteiro, os slides e os botões grandes embaixo" width="320">
 
 ### Tema claro e escuro
 
@@ -300,7 +312,7 @@ As regras ficam em `servidor/regras.ts` e o que não está liberado ali é negad
 | `DADOS` | `./dados` | onde ficam o banco e as fotos enviadas |
 | `PROXY` | | `1` atrás de um Nginx com HTTPS |
 
-**Na internet, use sempre HTTPS**, com um Nginx ou outro proxy na frente, `PROXY=1` e os cabeçalhos `X-Real-IP` e `X-Forwarded-Proto` repassados. **Backup:** pare o servidor e copie a pasta de dados.
+**Na internet, use sempre HTTPS**, com um Nginx ou outro proxy na frente, `PROXY=1` e os cabeçalhos `X-Real-IP` e `X-Forwarded-Proto` repassados. O telão ao vivo usa uma conexão que fica aberta (`/api/culto/sinal`); o servidor já pede ao Nginx para não segurar as mensagens e manda um sinal a cada 25 segundos, então o tempo de espera padrão do Nginx (60 s) basta. **Backup:** pare o servidor e copie a pasta de dados. Remover um acesso apaga também o que só aquela conta guardava (inscrições, avisos lidos, agenda pessoal).
 
 ## Como adaptar à sua igreja
 
@@ -321,7 +333,7 @@ src/
   site/           site público e páginas de evento e ministério
   painel/         gestão: agenda, membros, visitantes, grupos, crianças, oração, formulários, avisos, escalas, finanças, site
   membro/         portal do membro
-  culto/          central do operador e telão
+  culto/          central do operador, telão e tela de palco
   componentes/    peças usadas por mais de uma área (fotos, galeria, banner)
   lib/            regras e dados: visibilidade por grupo, formulários, grupos e chamadas, visitantes, crianças, avisos, escalas, visitas e convites, rascunhos, imagens, Bíblia
   data/           a igreja fictícia da demonstração
